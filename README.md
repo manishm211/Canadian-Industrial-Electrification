@@ -86,7 +86,7 @@ Place these files in the directory you run the pipeline from (already available 
 | `all_load_shapes_boiler.gzip`, `all_load_shapes_process_heat.gzip` | NREL industrial load-shape data (https://data.nlr.gov/submissions/118) |
 | `Macroeconomic_Indicators_Real_Gross_Domestic_Product_USA.csv` | EIA Annual Energy Outlook (AEO), GDP by case (https://www.eia.gov/outlooks/aeo/) |
 
-Optional:
+Optional (Since the Canada provincial boundary shapefile is big, it is not attached above; download it using the link below):
 
 | File | Purpose |
 |---|---|
