@@ -47,7 +47,25 @@ the pipeline:
    own terms, not as a stand-in for Canadian facilities) for direct
    Canada-vs-US comparison.
 
-## Installation
+## Getting started
+
+Follow these steps in order to get the pipeline running from scratch.
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/manishm211/Canadian-Industrial-Electrification.git
+cd Canadian-Industrial-Electrification
+```
+
+### 2. (Recommended) create a virtual environment
+
+```bash
+python -m venv venv
+source venv/bin/activate      # on Windows: venv\Scripts\activate
+```
+
+### 3. Install dependencies
 
 ```bash
 pip install -r requirements.txt
@@ -65,6 +83,24 @@ pip install -r requirements.txt   # remaining pure-Python packages
 other stage runs without them, but both are imported unconditionally at the
 top of the pipeline, so they need to be installed even if you don't need
 the maps.
+
+### 4. Add the required input data
+
+All required input files (listed in the table below) are already included in
+the repository, so no manual download is needed to reproduce the base
+results. The one optional exception is the provincial boundary shapefile
+used only for map borders - see the "Optional" note below the table.
+
+### 5. Run the pipeline
+
+```bash
+python main.py
+```
+
+This runs all 12 stages in order and prints a timing summary at the end.
+Outputs (Excel workbooks and PNG/HTML figures) are written to `./outputs`,
+created automatically on first run. See "Running the pipeline" further down
+for more detail on running individual stages.
 
 ## Required input data
 
@@ -103,18 +139,11 @@ directory you run the pipeline from, not nested inside anything else.
 
 ## Running the pipeline
 
-```bash
-python main.py
-```
-
-This runs all 12 stages in order and prints a timing summary at the end.
+`python main.py` (see "Getting started" above) runs all 12 stages in order.
 Each numbered stage file can also be run on its own - it will automatically
 execute its predecessors first (see the auto-chain docstring at the top of
 each file) - but running `main.py` once is the normal way to reproduce a
 full result set.
-
-Outputs (Excel workbooks and PNG/HTML figures) are written to `./outputs`,
-created automatically on first run.
 
 ## Repository structure
 
