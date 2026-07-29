@@ -51,6 +51,62 @@ the pipeline:
 
 Follow these steps in order to get the pipeline running from scratch.
 
+### 0. Open a terminal
+
+All the commands below are typed into a terminal (a text window you type
+commands into), not double-clicked. Pick whichever of the two options
+below is easier for you - both work fine.
+
+**Option A: Anaconda Prompt (recommended, handles Python + `geopandas`'s
+non-Python dependencies for you)**
+
+1. Download the Anaconda installer for your OS from
+   https://www.anaconda.com/download (free, no account required to
+   download - you can skip the sign-up form).
+2. Run the installer with the default options.
+3. Open **Anaconda Prompt**:
+   - **Windows**: click the Start menu, type "Anaconda Prompt", and open it.
+   - **macOS/Linux**: open a normal terminal - Anaconda adds `conda` to it
+     automatically.
+4. Create and activate a dedicated environment for this project (optional
+   but recommended, keeps this project's packages separate from everything
+   else):
+   ```bash
+   conda create -n canoe python=3.11
+   conda activate canoe
+   ```
+   You'll need to run `conda activate canoe` again each time you open a new
+   Anaconda Prompt to work on this project.
+
+**Option B: Windows Command Prompt (cmd) - no extra download if you
+already have Python and Git**
+
+1. Click the Start menu, type "cmd" (or "Command Prompt"), and open it.
+2. Check that Python and `pip` are available:
+   ```bash
+   python --version
+   pip --version
+   ```
+   If either is not recognized, install Python from
+   https://www.python.org/downloads/ - during setup, check the box labeled
+   "Add python.exe to PATH" - then close and reopen Command Prompt.
+3. Check that `git` is available:
+   ```bash
+   git --version
+   ```
+   If it's not recognized, install Git from https://git-scm.com/downloads
+   (default options are fine), then close and reopen Command Prompt.
+4. Note: with plain cmd, the `conda install` fallback mentioned in step 3
+   below won't be available if `geopandas` fails to install via `pip` - if
+   that happens, switch to Option A instead.
+
+(macOS/Linux users can use the built-in Terminal app the same way as
+Command Prompt - Python 3 and `git` are usually preinstalled or available
+via your OS package manager, e.g. `brew install python git` on macOS.)
+
+All commands below should be run inside this same terminal window (whichever
+option you chose).
+
 ### 1. Clone the repository
 
 ```bash
@@ -59,6 +115,10 @@ cd Canadian-Industrial-Electrification
 ```
 
 ### 2. (Recommended) create a virtual environment
+
+Skip this step if you already created and activated a `conda` environment
+in step 0 (Option A) - that's the same thing, and you shouldn't create a
+second one on top of it.
 
 ```bash
 python -m venv venv
