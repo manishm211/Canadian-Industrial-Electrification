@@ -28,15 +28,15 @@ and steel, and cement) reporting to the Canadian or US GHG reporting programs,
 the pipeline:
 
 1. Estimates fuel use and useful heat demand by temperature tier (Low
-   <200°C, Medium 200–700°C, High >700°C) and by end-use (boiler/steam,
-   direct-fired process heat, and CHP), using facility-level stationary
+   <200°C, Medium 200-700°C, High >700°C) and by end-use (boiler,
+   process heat, and CHP), using facility-level stationary
    combustion emissions plus industry-specific emission factors and
    NREL/NRCan boiler, process heat, and CHP share data.
 2. Estimates the LCOH for a natural-gas boiler baseline vs. an electrode-
    boiler alternative, and the breakeven grid carbon intensity at which
    electrification emits lower greenhouse gas emissions (GHGs) than fossil
    fuel boilers.
-3. Builds marginal abatement cost (MAC) curves for a phased electrification
+3. Builds MAC curves for a phased electrification
    pathway: Stage 1 (Low-temperature heat in 2030) → Stage 2 (Low- and Medium
    -temperature heat in 2040) → Stage 3 (Low-, Medium-, and High-temperature
    heat in 2050), under both "Current Measures" (baseline) and "Canada
