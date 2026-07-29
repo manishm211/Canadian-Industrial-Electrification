@@ -145,11 +145,7 @@ and process-share (direct-fired kilns, dryers, ovens, furnaces). CHP is
 ignored for electrification analysis. Technology is assigned as follows:
 
 - Boiler-share heat, at any tier, plus Low-tier process-share heat →
-  electrode-boiler-class technology. This model treats the
-  electrode-boiler/high-temperature-heat-pump replacement range as capped
-  at 200°C (per the UCSB report), but electrode boilers themselves are not
-  temperature-limited the way heat pumps are, so boiler-share heat above
-  200°C still uses this bucket.
+  electrode-boiler-class technology.
 - Medium/High-tier process-share heat → a generic direct-fired-process-heat
   electrification proxy (`MED_HIGH_ELEC_EFF` in the code), this model's own
   extension for process heat above 200°C (this bucket does not appear in
@@ -158,7 +154,7 @@ ignored for electrification analysis. Technology is assigned as follows:
   in-scope sector (pulp & paper, chemicals, cement, etc.), and no single
   named electric technology fits every medium/high-temp industrial process.
 
-**Scenarios.** Two grid-decarbonization trajectories are modeled for both
+**Scenarios.** Two grid-decarbonization trajectories are modelled for both
 countries: "Current Measures" (a business-as-usual decline in grid carbon
 intensity) and "Canada Net-Zero" (aggressive decarbonization towards 2050
 net-zero emissions future).
