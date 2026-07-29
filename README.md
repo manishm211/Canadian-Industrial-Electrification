@@ -147,9 +147,7 @@ ignored for electrification analysis. Technology is assigned as follows:
 - Boiler-share heat, at any tier, plus Low-tier process-share heat →
   electrode-boiler-class technology.
 - Medium/High-tier process-share heat → a generic direct-fired-process-heat
-  electrification proxy (`MED_HIGH_ELEC_EFF` in the code), this model's own
-  extension for process heat above 200°C (this bucket does not appear in
-  either source study). This is deliberately not named for any single named
+  electrification proxy (`MED_HIGH_ELEC_EFF` in the code). This is deliberately not named for any single named
   technology (e.g. electric-arc-furnace/EAF) - it applies across every
   in-scope sector (pulp & paper, chemicals, cement, etc.), and no single
   named electric technology fits every medium/high-temp industrial process.
