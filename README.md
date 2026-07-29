@@ -22,7 +22,7 @@ top of the underlying heat-demand estimates.
 
 ## What it does
 
-For every in-scope facility (NAICS 31–33 manufacturing subsectors, including
+For every in-scope facility (NAICS 31-33 manufacturing subsectors, including
 pulp and paper, smelting and refining, chemicals, other manufacturing, iron
 and steel, and cement) reporting to the Canadian or US GHG reporting programs,
 the pipeline:
