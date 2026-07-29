@@ -136,7 +136,7 @@ main.py                                          entry point - runs all 12 stage
 
 ## Methodology notes (detailed methodology available in the paper that will be published soon)
 
-**Temperature tiers** Facility heat demand is split into Low (<200°C),
+**Temperature tiers.** Facility heat demand is split into Low (<200°C),
 Medium (200–700°C), and High (>700°C) tiers.
 
 **Boiler vs. process-heat split, and technology assignment.** Within each
