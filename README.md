@@ -1,6 +1,6 @@
 # Canada Industrial Heat Decarbonization Pipeline
 
-Facility-level estimates of industrial boiler-and process-heat
+Facility-level estimates of industrial boiler- and process-heat
 demand, combined heat and power (CHP) demand, fuel use, and electrification
 economics (levelized cost of heat (LCOH), breakeven grid intensity,
 marginal abatement cost) for manufacturing facilities in Canada and the US.
