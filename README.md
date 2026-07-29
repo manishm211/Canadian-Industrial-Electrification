@@ -90,7 +90,7 @@ Optional (Since the Canada provincial boundary shapefile is big, it is not attac
 
 | File | Purpose |
 |---|---|
-| `Canada_Provinces/lpr_000b21a_e.shp` (+ associated `.dbf`/`.shx`/`.prj`) | StatCan provincial boundary shapefile, used only to draw province borders on the Stage 12 bubble maps. If absent, the maps render without borders — nothing else in the pipeline depends on this file. |
+| `Canada_Provinces/lpr_000b21a_e.shp` (+ associated `.dbf`/`.shx`/`.prj`) | StatCan provincial boundary shapefile, used only to draw province borders on the Stage 12 bubble maps. If absent, the maps render without borders - nothing else in the pipeline depends on this file. |
 
 To get the boundary shapefile, download Statistics Canada's 2021 Census
 boundary files ("Provinces/territories" cartographic boundary file) from
@@ -98,7 +98,7 @@ https://www12.statcan.gc.ca/census-recensement/2021/geo/sip-pis/boundary-limites
 then unzip the download and put all of its files (`.shp`, `.dbf`, `.shx`,
 `.prj`, etc.) into a folder named `Canada_Provinces`. That folder should sit
 right next to `main.py`, the other stage scripts, and the rest of the input
-files listed above — i.e. `Canada_Provinces/` is a subfolder of the same
+files listed above - i.e. `Canada_Provinces/` is a subfolder of the same
 directory you run the pipeline from, not nested inside anything else.
 
 ## Running the pipeline
@@ -119,7 +119,7 @@ created automatically on first run.
 ## Repository structure
 
 ```
-main.py                                          entry point — runs all 12 stages in order
+main.py                                          entry point - runs all 12 stages in order
 01_setup_constants_and_price_lookups.py          constants, emission factors, price tables, scope
 02_data_loading_and_ca_us_matching.py            load CA/US GHGRP data, CHP scope, CA-US matching
 03a_us_proxy_model_functions_stage2.py           US-proxy model: temperature/boiler-process split
@@ -171,13 +171,13 @@ the code:
   means no facility will ever be excluded as "fully out of scope" for being
   ~100% CHP-driven, and any such facility's full reported emissions will be
   counted as heat demand for the rest of the run. The pipeline prints an
-  explicit warning when this happens, but it does not stop the run — check
+  explicit warning when this happens, but it does not stop the run - check
   the console output for "rapidfuzz not installed" before trusting results.
 - The Canada-only fuel allocation reconciles facility-level emissions
   against provincial reported fuel totals. For cells where matched
   (US-proxy) facilities alone already meet or exceed the provincial reported
   total, there is no remaining budget to allocate to the unmatched facilities
-  in that cell — those facilities are assigned zero fuel for that cell,
+  in that cell - those facilities are assigned zero fuel for that cell,
   which is flagged in the reconciliation log rather than silently dropped.
 - The medium/high-temperature electrification proxy's capital cost is an
   approximation (`MED_TEMP_CAPEX_MULTIPLIER`/`HIGH_TEMP_CAPEX_MULTIPLIER`
