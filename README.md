@@ -1,4 +1,4 @@
-# US/Canada Industrial Heat Decarbonization Pipeline
+# Canada Industrial Heat Decarbonization Pipeline
 
 Facility-level estimates of industrial boiler-and process-heat
 demand, combined heat and power (CHP) demand, fuel use, and electrification
