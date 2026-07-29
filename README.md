@@ -134,7 +134,7 @@ main.py                                          entry point - runs all 12 stage
 10_bubble_maps_and_output_manifest_stage12.py    bubble maps, output manifest
 ```
 
-## Methodology notes
+## Methodology notes (detailed methodology in the paper that will be published soon)
 
 **Temperature tiers** Facility heat demand is split into Low (<200°C),
 Medium (200–700°C), and High (>700°C) tiers.
