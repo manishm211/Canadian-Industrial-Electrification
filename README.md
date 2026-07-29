@@ -1,4 +1,4 @@
-# Canada Industrial Heat Decarbonization Analysis
+# Canadian Industrial Heat Electrification Analysis
 
 Facility-level estimates of industrial boiler- and process-heat
 demand, combined heat and power (CHP) demand, fuel use, and electrification
@@ -6,7 +6,6 @@ economics (levelized cost of heat (LCOH), breakeven grid intensity,
 marginal abatement cost) for manufacturing facilities in Canada and the US.
 
 The methodology is grounded in two published sources:
-
 - Saad, D. M., Brandt, A. R., & Azevedo, I. M. L. (2026). *Facility-level
   estimates of demand for industrial process heat in California*.
   Environmental Research Letters, 21, 094023.
@@ -16,7 +15,7 @@ The methodology is grounded in two published sources:
   LCOH methodology, and breakeven-grid-intensity analysis.
   https://www.2035initiative.com/reports/clean-manufacturing.pdf
 
-This repository implements the analysis to facility-level Canadian GHGRP data,
+This repository implements the analysis on facility-level Canadian GHGRP data,
 matches Canadian facilities to US EPA GHGRP proxies where possible, and adds
 LCOH, breakeven, marginal abatement cost (MAC), and load-profile analysis on
 top of the underlying heat-demand estimates.
@@ -35,7 +34,7 @@ the pipeline:
    NREL/NRCan boiler, process heat, and CHP share data.
 2. Estimates the LCOH for a natural-gas boiler baseline vs. an electrode-
    boiler alternative, and the breakeven grid carbon intensity at which
-   electrification emits lesser greenhouse gas emissions (GHGs) than fossil
+   electrification emits lower greenhouse gas emissions (GHGs) than fossil
    fuel boilers.
 3. Builds marginal abatement cost (MAC) curves for a phased electrification
    pathway: Stage 1 (Low-temperature heat in 2030) → Stage 2 (Low- and Medium
