@@ -68,7 +68,7 @@ the maps.
 
 ## Required input data
 
-Place these files in the directory you run the pipeline from:
+Place these files in the directory you run the pipeline from (already available in the folder above):
 
 | File | Source |
 |---|---|
