@@ -76,7 +76,7 @@ Place these files in the directory you run the pipeline from (already available 
 | `ghgp_data_2023.xlsx` | [US EPA GHGRP facility-level data](https://www.epa.gov/ghgreporting/data-sets) |
 | `emissions_by_unit_and_fuel_type_c_d_aa.xlsb` | US EPA GHGRP unit-level data (same source as above) |
 | `chp_installations.xlsx` | [DOE/ICF CHP Installation Database](https://www.onsite-energy-installations.ornl.gov/content/dl/xlsx/chp_installations.xlsx) |
-| `End_-_Use_Prices_Current.xlsx`, `End_-_Use_Prices_Net_Zero.xlsx` | Canada Energy Regulator, *Canada's Energy Future 2026*, Industrial "End-Use Prices" appendix (2025-real C$/GJ, by province) — source for Canadian Electricity/Natural Gas/Oil prices used in this pipeline (https://apps.cer-rec.gc.ca/ftrppndc/dflt.aspx?GoCTemplateCulture=en-CA) |
+| `End_-_Use_Prices_Current.xlsx`, `End_-_Use_Prices_Net_Zero.xlsx` | Canada Energy Regulator, *Canada's Energy Future 2026*, Industrial "End-Use Prices" appendix (2025-real C$/GJ, by province) - source for Canadian Electricity/Natural Gas/Oil prices used in this pipeline (https://apps.cer-rec.gc.ca/ftrppndc/dflt.aspx?GoCTemplateCulture=en-CA) |
 | `energy-mapping-canada.xlsx` | NRCan sub-process fossil fuel mapping (https://open.canada.ca/data/en/dataset/a9409f3b-e00e-4b95-bc33-510ad8eb25d2) |
 | `agg_ab_e.xlsx`, `agg_bct_e.xlsx`, `agg_mb_e.xlsx`, `agg_on_e.xlsx`, `agg_qc_e.xlsx`, `agg_sk_e.xlsx` | Provincial energy-balance workbooks (Alberta, British Columbia, Manitoba, Ontario, Quebec, Saskatchewan) — StatCan-derived, sector x fuel x year PJ tables. These are the reported-total source for the Canada-only facility-level fuel allocation (https://oee.nrcan.gc.ca/corporate/statistics/neud/dpa/menus/trends/comprehensive_tables/list.cfm) |
 | `NAICS_EndUse_TempSummary.xlsx` | NREL industrial process-heat temperature data (Generated from McMillan et al., NREL MTEU/IPHDC) (https://data.nlr.gov/submissions/118) |
@@ -108,9 +108,9 @@ python main.py
 ```
 
 This runs all 12 stages in order and prints a timing summary at the end.
-Each numbered stage file can also be run on its own — it will automatically
+Each numbered stage file can also be run on its own - it will automatically
 execute its predecessors first (see the auto-chain docstring at the top of
-each file) — but running `main.py` once is the normal way to reproduce a
+each file) - but running `main.py` once is the normal way to reproduce a
 full result set.
 
 Outputs (Excel workbooks and PNG/HTML figures) are written to `./outputs`,
@@ -136,7 +136,7 @@ main.py                                          entry point — runs all 12 sta
 
 ## Methodology notes
 
-**Temperature tiers.** Facility heat demand is split into Low (<200°C),
+**Temperature tiers** Facility heat demand is split into Low (<200°C),
 Medium (200–700°C), and High (>700°C) tiers.
 
 **Boiler vs. process-heat split, and technology assignment.** Within each
@@ -154,7 +154,7 @@ ignored for electrification analysis. Technology is assigned as follows:
   electrification proxy (`MED_HIGH_ELEC_EFF` in the code), this model's own
   extension for process heat above 200°C (this bucket does not appear in
   either source study). This is deliberately not named for any single named
-  technology (e.g. electric-arc-furnace/EAF) — it applies across every
+  technology (e.g. electric-arc-furnace/EAF) - it applies across every
   in-scope sector (pulp & paper, chemicals, cement, etc.), and no single
   named electric technology fits every medium/high-temp industrial process.
 
