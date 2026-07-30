@@ -114,12 +114,16 @@ cd Canadian-Industrial-Electrification
 ### 2. (Recommended) Create a virtual environment
 
 Skip this step if you already created and activated a `conda` environment
-in step 0 (Option A) - that's the same thing, and you shouldn't create a
+in Step 0 (Option A)—that's the same thing, and you shouldn't create a
 second one on top of it.
 
 ```bash
+# Windows
 python -m venv venv
-source venv/bin/activate      # on Windows: venv\Scripts\activate
+venv\Scripts\activate
+
+# macOS/Linux
+# source venv/bin/activate
 ```
 
 ### 3. Install dependencies
