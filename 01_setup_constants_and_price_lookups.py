@@ -85,7 +85,7 @@ warnings.filterwarnings("ignore")
 # ── Reproducibility header ────────────────────────────────────────────────────
 _RUN_TIMESTAMP = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 print("=" * 70)
-print("US-PROXY ELECTRIFICATION PIPELINE")
+print("CANADIAN INDUSTRIAL ELECTRIFICATION PIPELINE")
 print(f"  Run timestamp : {_RUN_TIMESTAMP}")
 print(f"  Python        : {sys.version.split()[0]}")
 for _pkg in ("numpy", "pandas", "matplotlib", "seaborn", "openpyxl"):
