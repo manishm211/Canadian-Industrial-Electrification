@@ -1,5 +1,5 @@
 """
-main.py — US/Canada Industrial Heat Decarbonization Pipeline
+main.py — Canada/US Industrial Heat Decarbonization Pipeline
 =============================================================
 
 Single entry point for the full analysis. Run with:
@@ -98,7 +98,7 @@ def _fmt_duration(seconds: float) -> str:
 
 # ── Main ──────────────────────────────────────────────────────────────────────
 def main() -> None:
-    _banner("US/Canada Industrial Heat Decarbonization Pipeline", char="═")
+    _banner("Canada/US Industrial Heat Electrification Pipeline", char="═")
     print(f"  Root directory : {_ROOT}")
     print(f"  Stage files    : {len(PIPELINE)}")
 
