@@ -10,9 +10,7 @@ The methodology is grounded in two published sources:
   estimates of demand for industrial process heat in California*.
   Environmental Research Letters, 21, 094023.
   https://doi.org/10.1088/1748-9326/ae65ac
-- The 2035 Initiative, *The Clean Heat Climate Opportunity* report -
-  electrification technology assumptions (electrode boilers, EAF proxy),
-  LCOH methodology, and breakeven-grid-intensity analysis.
+- The 2035 Initiative, *The Clean Heat Climate Opportunity* report.
   https://www.2035initiative.com/reports/clean-manufacturing.pdf
 
 This repository implements the analysis on facility-level Canadian GHGRP data,
