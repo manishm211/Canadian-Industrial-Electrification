@@ -51,12 +51,11 @@ Follow these steps in order to get the pipeline running from scratch.
 
 ### 0. Open a terminal
 
-All the commands below are typed into a terminal (a text window you type
-commands into), not double-clicked. Pick whichever of the two options
+All the commands below are typed into a terminal. Pick whichever of the two options
 below is easier for you - both work fine.
 
 **Option A: Anaconda Prompt (recommended, handles Python + `geopandas`'s
-non-Python dependencies for you)**
+non-Python dependencies)**
 
 1. Download the Anaconda installer for your OS from
    https://www.anaconda.com/download (free, no account required to
@@ -67,7 +66,7 @@ non-Python dependencies for you)**
    - **macOS/Linux**: open a normal terminal - Anaconda adds `conda` to it
      automatically.
 4. Create and activate a dedicated environment for this project (optional
-   but recommended, keeps this project's packages separate from everything
+   but recommended; keeps this project's packages separate from everything
    else):
    ```bash
    conda create -n canoe python=3.11
@@ -86,7 +85,7 @@ already have Python and Git**
    pip --version
    ```
    If either is not recognized, install Python from
-   https://www.python.org/downloads/ - during setup, check the box labeled
+   https://www.python.org/downloads/ - during setup, check the box labelled
    "Add python.exe to PATH" - then close and reopen Command Prompt.
 3. Check that `git` is available:
    ```bash
@@ -112,7 +111,7 @@ git clone https://github.com/manishm211/Canadian-Industrial-Electrification.git
 cd Canadian-Industrial-Electrification
 ```
 
-### 2. (Recommended) create a virtual environment
+### 2. (Recommended) Create a virtual environment
 
 Skip this step if you already created and activated a `conda` environment
 in step 0 (Option A) - that's the same thing, and you shouldn't create a
