@@ -354,7 +354,7 @@ if not nat_hourly.empty:
     fig.subplots_adjust(bottom=0.10, hspace=0.45)
 
     ax = axes[0]
-    cmap = plt.cm.get_cmap("tab20", 12)
+    cmap = matplotlib.colormaps["tab20"].resampled(12)
     for mo in range(1, 13):
         sub = nat_hourly[nat_hourly["month"] == mo].groupby("hour")["heat_MW"].mean()
         ax.plot(sub.index, sub.apply(mw_to_gw).values,
@@ -601,7 +601,7 @@ if not df_monthly.empty:
 if not df_calendar.empty:
     fig, axes = plt.subplots(2, 4, figsize=(18, 8), sharey=True)
     axes_flat = axes.flatten()
-    cmap_dow  = plt.cm.get_cmap("tab10", 7)
+    cmap_dow  = matplotlib.colormaps["tab10"].resampled(7)
     for dow in range(7):
         ax  = axes_flat[dow]
         sub = (df_calendar[df_calendar["dayofweek"] == dow]
