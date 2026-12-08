@@ -9,8 +9,16 @@ CORE LOGIC: Stage 10 reuses the same LCOH/MAC formulas as Stages 2/8, applied
 directly to US facilities rather than through the CA proxy match, so Stage 11
 can compare Canadian and US results side by side on a consistent basis.
 
-This file is one stage in a 12-file pipeline (01-10, with 03/08 split into
-a/b parts). Normally it is executed by main.py. However, the AUTO-CHAIN mechanism
+IMPORTANT — this is genuinely a *US-native* analysis: it is run on every
+US EPA GHGRP facility in scope (us_direct / us_scope below), independent of
+whether that facility was ever used as a CA proxy match in Stage 1-2. It is
+NOT the diagnostic USD column already attached to CA-matched rows in
+ghgrp/sizing_df (those describe Canadian facilities priced as if they were
+in the matched US state — this is the reverse: real US facilities, US
+economics, US grid).
+
+This file is one of the 14 stage files (01-10, with 03 and 08 split into a/b
+parts, plus the 11_ and 12_ analysis stages). Normally it is executed by main.py. However, the AUTO-CHAIN mechanism
 below allows it to be run directly by automatically executing predecessor stages
 into the same namespace.
 """
@@ -23,13 +31,12 @@ into the same namespace.
 # separate globals dict per stage — that breaks any function defined in an
 # earlier stage that reads a name only assigned in a later one, e.g.
 # resolve_bp_shares_for_tier() [Stage 2] reading can_bp_lookup [Stage 3], a
-# forward reference that is perfectly valid in the original single-file
-# script since Python resolves function globals at call time). Using the
+# forward reference, valid because Python resolves function globals at
+# call time). Using the
 # same dict object throughout — and cascading via exec at every link — means
-# every function ends up bound to this one namespace, exactly like the
-# original monolithic script. Full accumulated namespace threads forward
+# every function ends up bound to this one namespace. Full accumulated namespace threads forward
 # automatically. Names this file specifically relies on:
-#   ABBR_TO_PROV, ANALYSIS_YEARS_US, BOILER_EFFICIENCY, CONV_FACTOR, DISCOUNT_RATE, MED_TEMP_CAPEX_MULTIPLIER, HIGH_TEMP_CAPEX_MULTIPLIER, LOW_PROCESS_ELEC_EFF, LOW_PROCESS_OVEN_PARAMS_USD, MED_HIGH_ELEC_EFF, ELECTRODE_BOILER_PARAMS_USD, ELECTRODE_EFF, GJ_PER_MMBTU, IN_SCOPE_SECTORS, LIFETIME, NG_BOILER_PARAMS_USD, NREL_TEMP_MATCH_LOG, PJ_TO_KW, PJ_TO_MMBTU, PROCESS_HEAT_EFFICIENCY, PROVINCES, SECTOR_DISPLAY, STAGE_PLOT_YEARS, STATE_TO_ISO_REGION, STEAM_DIST_EFF, TEMP_FUELS, USD_2025_TO_CAD, US_BASE_YEAR, US_BUCKET_EF_T_PJ, US_EPA_EF_T_PJ, US_FUEL_TO_CA, US_GRID_EF_DECLINE, _elec_potential, _fuel_emissions_for_us_facility, _fuel_pj_shares_for_us_facility, _ng_fallback_fac_ids, _other_heat_idx, _print_nonprocess_summary, _print_nrel_fallback_summary, _pv_annuity_factor, _scale_cost, _state_lookup_key, aggregate_mac, all_ca_breakeven_df, breakeven, calculate_electrode_boiler_lcoh_usd_components, calculate_ng_boiler_lcoh_usd_components, compute_blended_wef_eta_us, compute_total_boiler_heat_us, ef_cur, ef_df, ef_nz, flag_large_negative_macs, fuel_pj_to_useful_heat, gdp_scale, gdp_us_cur, gdp_us_nz, get_us_blended_ng_price, get_us_elec_price, mac_df, map_sector, mpatches, np, nrel_temp_shares, pd, plt, resolve_bp_shares, sizing_df, sns, us_direct, us_elec_price_usd_kwh, us_grid_ef_scenario
+#   ABBR_TO_PROV, ANALYSIS_YEARS_US, BOILER_EFFICIENCY, CONV_FACTOR, DISCOUNT_RATE, MED_TEMP_CAPEX_MULTIPLIER, HIGH_TEMP_CAPEX_MULTIPLIER, LOW_PROCESS_ELEC_EFF, LOW_PROCESS_OVEN_PARAMS_USD, MED_HIGH_ELEC_EFF, ELECTRODE_BOILER_PARAMS_USD, ELECTRODE_EFF, GJ_PER_MMBTU, IN_SCOPE_SECTORS, LEVEL_YEAR, LIFETIME, NG_BOILER_PARAMS_USD, NREL_TEMP_MATCH_LOG, OUTPUT_DIR, PJ_TO_KW, PJ_TO_MMBTU, PROCESS_HEAT_EFFICIENCY, PROVINCES, SECTOR_DISPLAY, STAGE_LEVELS, STAGE_PLOT_YEARS, STAGE_TERMINAL_YEAR, STATE_TO_ISO_REGION, STEAM_DIST_EFF, TEMP_FUELS, USD_2025_TO_CAD, US_BASE_YEAR, US_BUCKET_EF_T_PJ, US_EPA_EF_T_PJ, US_FUEL_TO_CA, US_GRID_EF_DECLINE, _elec_potential, _fuel_emissions_for_us_facility, _fuel_pj_shares_for_us_facility, _ng_fallback_fac_ids, _other_heat_idx, _print_nonprocess_summary, _print_nrel_fallback_summary, _pv_annuity_factor, _scale_cost, _state_lookup_key, aggregate_mac, all_ca_breakeven_df, breakeven, calculate_electrode_boiler_lcoh_usd_components, calculate_ng_boiler_lcoh_usd_components, compute_blended_wef_eta_us, compute_boiler_heat_by_fuel_us, compute_total_boiler_heat_us, get_us_ca_bucket_fuel_price, ef_cur, ef_df, ef_nz, flag_large_negative_macs, fuel_pj_to_useful_heat, gdp_scale, gdp_us_cur, gdp_us_nz, get_us_blended_ng_price, get_us_elec_price, mac_df, map_sector, mpatches, np, nrel_temp_shares, pd, plt, resolve_bp_shares, sizing_df, sns, us_direct, us_elec_price_usd_kwh, us_grid_ef_scenario
 # ═════════════════════════════════════════════════════════════════════════
 import pathlib as _pathlib
 
@@ -51,15 +58,19 @@ _REQUIRED_NAMES = [
     'ELECTRODE_EFF',
     'GJ_PER_MMBTU',
     'IN_SCOPE_SECTORS',
+    'LEVEL_YEAR',
     'LIFETIME',
     'NG_BOILER_PARAMS_USD',
     'NREL_TEMP_MATCH_LOG',
+    'OUTPUT_DIR',
     'PJ_TO_KW',
     'PJ_TO_MMBTU',
     'PROCESS_HEAT_EFFICIENCY',
     'PROVINCES',
     'SECTOR_DISPLAY',
+    'STAGE_LEVELS',
     'STAGE_PLOT_YEARS',
+    'STAGE_TERMINAL_YEAR',
     'STATE_TO_ISO_REGION',
     'STEAM_DIST_EFF',
     'TEMP_FUELS',
@@ -84,6 +95,8 @@ _REQUIRED_NAMES = [
     'breakeven',
     'calculate_electrode_boiler_lcoh_usd_components',
     'calculate_ng_boiler_lcoh_usd_components',
+    'compute_boiler_heat_by_fuel_us',
+    'get_us_ca_bucket_fuel_price',
     'compute_blended_wef_eta_us',
     'compute_total_boiler_heat_us',
     'ef_cur',
@@ -114,7 +127,7 @@ _REQUIRED_NAMES = [
 # has ALREADY executed in order (main.py's __name__ sentinel is '__pipeline__'),
 # so auto-chaining is unnecessary and unsafe to attempt: several names in
 # _REQUIRED_NAMES are only ever bound as function-local variables in the
-# original monolithic script (e.g. loop/helper variables inside def bodies),
+# the pipeline (e.g. loop/helper variables inside def bodies),
 # never as module-level globals, so a literal 'name in globals()' check on
 # them can never be satisfied even after a correct run — it exists purely as
 # a best-effort convenience check for standalone (`python 0X_....py`) use.
@@ -163,7 +176,7 @@ US_GRID_EF_TABLE_A7_KG_KWH = {
     "WYOMING": 0.8314, "WEST VIRGINIA": 0.8929,
 }
 # Overwrite the synthetic ISO-region-derived table built earlier so every
-# lookup via us_grid_ef_2023()/_state_lookup_key() now resolves to the real
+# lookup via us_grid_ef_2023()/_state_lookup_key() resolves to the real
 # eGRID 2023 state factors.
 # ORDERING DEPENDENCY: this mutation takes effect from this point forward.
 # Code that ran BEFORE Stage 10 (Stages 2d, 3b CA breakeven) used the ISO-
@@ -191,7 +204,7 @@ _us_decline_curve_current = {2023: 1.00, 2030: 0.88, 2040: 0.75, 2050: 0.65}
 US_GRID_EF_DECLINE["Current"]  = dict(_us_decline_curve_current)
 US_GRID_EF_DECLINE["Net_Zero"] = dict(_us_decline_curve_netzero)
 
-print(f"  US grid EF table replaced with real eGRID 2023 state values "
+print(f"  US grid EF table: eGRID 2023 state values "
       f"(US avg = {_US_BASE_2023:.4f} kg/kWh).")
 print(f"  US Net_Zero decline curve (fraction of 2023 US avg): "
       f"{ {y: round(v, 4) for y, v in _us_decline_curve_netzero.items()} }")
@@ -288,11 +301,12 @@ for idx, row in us_scope.iterrows():
         continue
     state_raw   = row["state_raw"]
     fac_id      = row["facility_id"]
-    # Use AEO-escalated blended fuel price for the baseline year (2025/2023)
-    fuel_shares = _fuel_pj_shares_for_us_facility(fac_id, row["sc_em_t"])
-    ng_price_blended = get_us_blended_ng_price(state_raw, "Current", 2025, fuel_shares)
+    # Real per-fuel efficiency AND price (not a blended price applied
+    # through a single Natural-Gas efficiency) — 2025 = AEO's own base year.
     elec_price  = us_elec_price_usd_kwh(state_raw)
-    ng_cap, ng_fom, ng_var = calculate_ng_boiler_lcoh_usd_components(boiler_heat_pj, boiler_capacity_kw, ng_price_blended)
+    ng_cap, ng_fom, ng_var = calculate_ng_boiler_lcoh_usd_components(
+        compute_boiler_heat_by_fuel_us(row), boiler_capacity_kw,
+        lambda f: get_us_ca_bucket_fuel_price(f, state_raw, "Current", 2025))
     eb_cap, eb_fom, eb_var = calculate_electrode_boiler_lcoh_usd_components(boiler_heat_pj, boiler_capacity_kw, elec_price)
     us_scope.loc[idx, "NG_Boiler_LCOH_USD_Capital_per_GJ"]  = ng_cap / GJ_PER_MMBTU
     us_scope.loc[idx, "NG_Boiler_LCOH_USD_FixedOM_per_GJ"]  = ng_fom / GJ_PER_MMBTU
@@ -396,21 +410,20 @@ if not us_native_breakeven_df.empty:
 # ═════════════════════════════════════════════════════════════════════════
 def compute_us_facility_mac(us_scope_df):
     pv_factor = _pv_annuity_factor(DISCOUNT_RATE, LIFETIME)
-    # Cumulative stage definition, consistent with compute_facility_mac:
-    # Stage 1 = Low only, Stage 2 = Low+Medium, Stage 3 = Low+Medium+High.
-    # Heat volume, fuel/electricity prices, and grid EF are all anchored to
-    # the stage's own year (2030/2040/2050) — no lag between them.
-    _STAGE_DEF_US = {
-        1: {"levels": ["Low"],                   "year": 2030},
-        2: {"levels": ["Low", "Medium"],          "year": 2040},
-        3: {"levels": ["Low", "Medium", "High"],  "year": 2050},
-    }
+    # VINTAGE-YEAR cumulative stage definition, consistent with
+    # compute_facility_mac (CA MAC, Stage 8): Stage 1 = Low only, Stage 2 =
+    # Low (still at its own 2030 vintage) + Medium (at its own 2040
+    # vintage), Stage 3 = Low@2030 + Medium@2040 + High@2050. Each tier's
+    # heat volume, fuel/electricity prices, and grid EF are anchored to
+    # THAT TIER'S OWN vintage year (LEVEL_YEAR), not the stage's terminal
+    # year — see STAGE_LEVELS/LEVEL_YEAR in
+    # 05_merge_reconciliation_shared_constants.py.
     rows = []
     for scenario in ["Current", "Net_Zero"]:
         gdp_us = gdp_us_cur if scenario == "Current" else gdp_us_nz
-        for sn, sdef in _STAGE_DEF_US.items():
-            yr, levels = sdef["year"], sdef["levels"]
-            scale_hyr_us = gdp_scale(gdp_us, US_BASE_YEAR, yr)
+        for sn, levels in STAGE_LEVELS.items():
+            LEVEL_SCALE_US = {level: gdp_scale(gdp_us, US_BASE_YEAR, LEVEL_YEAR[level]) for level in levels}
+            stage_terminal_yr = max(LEVEL_YEAR[level] for level in levels)
             for idx, row in us_scope_df.iterrows():
                 state_raw   = row["state_raw"]
                 naics_str_v = row["naics_str"]
@@ -419,18 +432,34 @@ def compute_us_facility_mac(us_scope_df):
                 # Separate boiler-share and process-share useful heat per
                 # level, matching the same technology split used in
                 # compute_facility_mac (CA MAC, Stage 8). resolve_bp_shares
-                # uses NREL (US NAICS) for all US-native facilities.
+                # uses NREL (US NAICS) for all US-native facilities. Also
+                # track PER-FUEL boiler/process useful heat, BOTH summed
+                # across levels (fuel_boiler_useful_us/fuel_process_useful_us,
+                # diagnostic-only now) and per-level (fuel_boiler_useful_us_
+                # by_level/fuel_process_useful_us_by_level) so the baseline
+                # ("keep burning fossil") cost below can be priced at EACH
+                # level's own vintage year using the facility's ACTUAL fuel
+                # mix, instead of a single Natural-Gas efficiency/year.
                 level_boiler_pj_us  = {}
                 level_process_pj_us = {}
+                fuel_boiler_useful_us  = {fuel: 0.0 for fuel in TEMP_FUELS}
+                fuel_process_useful_us = {fuel: 0.0 for fuel in TEMP_FUELS}
+                fuel_boiler_useful_us_by_level  = {level: {fuel: 0.0 for fuel in TEMP_FUELS} for level in levels}
+                fuel_process_useful_us_by_level = {level: {fuel: 0.0 for fuel in TEMP_FUELS} for level in levels}
                 for level in levels:
                     bp = resolve_bp_shares(naics_str_v, level)
                     b_tot = p_tot = 0.0
                     for fuel in TEMP_FUELS:
-                        pj = float(row.get(f"{fuel}_{level}", 0) or 0) * scale_hyr_us
+                        pj = float(row.get(f"{fuel}_{level}", 0) or 0) * LEVEL_SCALE_US[level]
                         if pj <= 0:
                             continue
-                        b_tot += pj * bp["Boiler_Share"]  * BOILER_EFFICIENCY.get(fuel, 0.70) * STEAM_DIST_EFF
-                        p_tot += pj * bp["Process_Share"] * PROCESS_HEAT_EFFICIENCY
+                        b = pj * bp["Boiler_Share"]  * BOILER_EFFICIENCY.get(fuel, 0.70) * STEAM_DIST_EFF
+                        p = pj * bp["Process_Share"] * PROCESS_HEAT_EFFICIENCY
+                        b_tot += b; p_tot += p
+                        fuel_boiler_useful_us[fuel]  += b
+                        fuel_process_useful_us[fuel] += p
+                        fuel_boiler_useful_us_by_level[level][fuel]  += b
+                        fuel_process_useful_us_by_level[level][fuel] += p
                     level_boiler_pj_us[level]  = b_tot
                     level_process_pj_us[level] = p_tot
 
@@ -513,25 +542,51 @@ def compute_us_facility_mac(us_scope_df):
                 eb_cap  = eb_cap_boiler + ov_cap_low_process + medhigh_cap
                 eb_om   = eb_om_boiler  + ov_om_low_process  + medhigh_om
 
-                # ── Price-escalated fuel cost using AEO granular trajectories ──
-                fuel_shares    = _fuel_pj_shares_for_us_facility(fac_id, row["sc_em_t"])
-                ng_price_esc   = get_us_blended_ng_price(state_raw, scenario, yr, fuel_shares)
-                elec_price_esc = get_us_elec_price(state_raw, scenario, yr)
+                # ── Price-escalated fuel cost ────────────────────────────
+                # Reference-only (diagnostic), evaluated at the stage's
+                # terminal year — NOT what drives eb_opex_yr/delta_cost_USD
+                # below (that's built per-level at each tier's own vintage
+                # year in the loops that follow).
+                elec_price_esc = get_us_elec_price(state_raw, scenario, stage_terminal_yr)
 
-                # Baseline NG fuel input, using the efficiency that matches
-                # each heat type: TRUE boiler heat is back-calculated through
-                # boiler efficiency + steam-distribution loss; ALL
-                # direct-fired process heat (including the Low-tier share)
-                # goes through PROCESS_HEAT_EFFICIENCY with no distribution
-                # loss.
-                process_total_pj_us = low_process_pj_us + medhigh_bucket_pj
-                ng_fuel_pj_boiler  = (boiler_true_pj_us
-                                      / (BOILER_EFFICIENCY["Natural Gas"] * STEAM_DIST_EFF)
-                                      if boiler_true_pj_us > 0 else 0.0)
-                ng_fuel_pj_process = (process_total_pj_us / PROCESS_HEAT_EFFICIENCY
-                                      if process_total_pj_us > 0 else 0.0)
-                ng_fuel_pj = ng_fuel_pj_boiler + ng_fuel_pj_process
-                ng_opex_yr = ng_fuel_pj * PJ_TO_MMBTU * ng_price_esc + ng_om
+                # Baseline fossil fuel cost — the facility's REAL per-fuel
+                # mix, not a single Natural-Gas efficiency/price applied to
+                # everything, AND at EACH level's own vintage year (not one
+                # shared year across levels). Each TEMP_FUELS fuel's own
+                # boiler-share/process-share useful-heat contribution
+                # (fuel_boiler_useful_us_by_level/fuel_process_useful_us_
+                # by_level, tracked per level above) is converted back to
+                # fuel INPUT using that SAME fuel's own efficiency
+                # (BOILER_EFFICIENCY[fuel] + STEAM_DIST_EFF for boiler-share;
+                # PROCESS_HEAT_EFFICIENCY, not fuel-specific, for process-
+                # share — no per-fuel process-heat efficiency data exists in
+                # this pipeline), then priced via get_us_ca_bucket_fuel_price
+                # (state-specific base + AEO escalation for Natural Gas; AEO
+                # absolute trajectory for every other TEMP_FUELS bucket,
+                # since no state-level price data exists for those) AT THAT
+                # LEVEL'S OWN VINTAGE YEAR. CAPEX above uses the NG boiler
+                # cost curve regardless of fuel mix.
+                ng_fuel_pj   = 0.0
+                ng_fuel_cost = 0.0
+                for level in levels:
+                    lvl_yr = LEVEL_YEAR[level]
+                    for _fuel in TEMP_FUELS:
+                        _b_useful = fuel_boiler_useful_us_by_level[level].get(_fuel, 0.0)
+                        _p_useful = fuel_process_useful_us_by_level[level].get(_fuel, 0.0)
+                        if _b_useful <= 0 and _p_useful <= 0:
+                            continue
+                        _eff = BOILER_EFFICIENCY.get(_fuel, 0.70)
+                        _fuel_input_pj = ((_b_useful / (_eff * STEAM_DIST_EFF) if _b_useful > 0 else 0.0)
+                                           + (_p_useful / PROCESS_HEAT_EFFICIENCY if _p_useful > 0 else 0.0))
+                        _fuel_price = get_us_ca_bucket_fuel_price(_fuel, state_raw, scenario, lvl_yr)
+                        ng_fuel_cost += _fuel_input_pj * PJ_TO_MMBTU * _fuel_price
+                        ng_fuel_pj   += _fuel_input_pj
+                ng_opex_yr = ng_fuel_cost + ng_om
+                # Reference-only figure (output as ng_price_USD_MMBtu below),
+                # evaluated at the stage's terminal year — NOT what drives
+                # ng_opex_yr/delta_cost_USD (see per-level loop above).
+                fuel_shares  = _fuel_pj_shares_for_us_facility(fac_id, row["sc_em_t"])
+                ng_price_esc = get_us_blended_ng_price(state_raw, scenario, stage_terminal_yr, fuel_shares)
 
                 # Electricity demand: TRUE boiler heat uses ELECTRODE_EFF with the
                 # steam-distribution loss (electrode boiler feeds the same steam
@@ -541,33 +596,58 @@ def compute_us_facility_mac(us_scope_df):
                 # electrode-boiler figure — also WITHOUT the distribution loss,
                 # since direct-fired heat never passed through a steam network.
                 # Medium/High process heat (the MED_HIGH_ELEC bucket) uses
-                # MED_HIGH_ELEC_EFF, also with no distribution loss.
+                # MED_HIGH_ELEC_EFF, also with no distribution loss. Each tier's
+                # electricity is broken out separately (not combined into one
+                # elec_pj) so it can be priced, and its emissions grid-EF'd, at
+                # THAT TIER'S OWN vintage year below.
                 # elec_price_esc is USD/kWh (US-native, unlike the CA block which
                 # uses CAD/MMBtu), so the cost path is elec_kwh * $/kWh.
-                elec_pj_boiler      = (boiler_true_pj_us / (ELECTRODE_EFF * STEAM_DIST_EFF)
-                                       if boiler_true_pj_us > 0 else 0.0)
-                elec_pj_low_process = (low_process_pj_us / LOW_PROCESS_ELEC_EFF
-                                       if low_process_pj_us > 0 else 0.0)
-                elec_pj_process     = (medhigh_bucket_pj / MED_HIGH_ELEC_EFF
-                                       if medhigh_bucket_pj > 0 else 0.0)
-                elec_pj  = elec_pj_boiler + elec_pj_low_process + elec_pj_process
-                elec_kwh = elec_pj * 1e15 / 3.6e6
-                eb_opex_yr = elec_kwh * elec_price_esc + eb_om
+                elec_pj_by_level_us = {
+                    "Low":    ((boiler_low_pj_us  / (ELECTRODE_EFF * STEAM_DIST_EFF) if boiler_low_pj_us  > 0 else 0.0)
+                               + (low_process_pj_us / LOW_PROCESS_ELEC_EFF if low_process_pj_us > 0 else 0.0)),
+                    "Medium": ((boiler_med_pj_us  / (ELECTRODE_EFF * STEAM_DIST_EFF) if boiler_med_pj_us  > 0 else 0.0)
+                               + (med_process_pj_us / MED_HIGH_ELEC_EFF if med_process_pj_us > 0 else 0.0)),
+                    "High":   ((boiler_high_pj_us / (ELECTRODE_EFF * STEAM_DIST_EFF) if boiler_high_pj_us > 0 else 0.0)
+                               + (high_process_pj_us / MED_HIGH_ELEC_EFF if high_process_pj_us > 0 else 0.0)),
+                }
+                elec_pj  = sum(elec_pj_by_level_us.get(level, 0.0) for level in levels)
+
+                eb_opex_cost = 0.0
+                adv_em_yr = 0.0
+                _ef_grid_weighted_num_us = 0.0
+                for level in levels:
+                    lvl_elec_pj = elec_pj_by_level_us.get(level, 0.0)
+                    if lvl_elec_pj <= 0:
+                        continue
+                    lvl_yr = LEVEL_YEAR[level]
+                    lvl_elec_kwh = lvl_elec_pj * 1e15 / 3.6e6
+                    lvl_elec_price = get_us_elec_price(state_raw, scenario, lvl_yr)
+                    eb_opex_cost += lvl_elec_kwh * lvl_elec_price
+                    lvl_ef_grid = us_grid_ef_scenario(state_raw, lvl_yr, scenario)
+                    adv_em_yr += lvl_elec_kwh * lvl_ef_grid * 1e-3
+                    _ef_grid_weighted_num_us += lvl_ef_grid * lvl_elec_pj
+                # Diagnostic-only blend of the per-level grid EFs actually
+                # used above (NOT what drives adv_em_yr/delta_em/MAC).
+                ef_grid = (_ef_grid_weighted_num_us / elec_pj) if elec_pj > 0 else np.nan
+                eb_opex_yr = eb_opex_cost + eb_om
 
                 delta_cost = (eb_cap + eb_opex_yr * pv_factor) - (ng_cap + ng_opex_yr * pv_factor)
 
+                # Baseline ("keep burning fossil") emissions, likewise summed
+                # per level at THAT level's own vintage-year GDP-scaled heat
+                # demand (LEVEL_SCALE_US[level]).
                 baseline_em_yr = sum(
-                    float(row.get(f"{fuel}_{level}", 0) or 0) * scale_hyr_us
+                    float(row.get(f"{fuel}_{level}", 0) or 0) * LEVEL_SCALE_US[level]
                     * US_BUCKET_EF_T_PJ.get(fuel, US_BUCKET_EF_T_PJ["Natural Gas"])
                     for level in levels for fuel in TEMP_FUELS)
 
-                ef_grid   = us_grid_ef_scenario(state_raw, yr, scenario)
-                adv_em_yr = elec_kwh * ef_grid * 1e-3
                 delta_em  = (baseline_em_yr - adv_em_yr) * LIFETIME
                 mac = np.nan if delta_em == 0 else delta_cost / delta_em
+                vintage_years_us = ", ".join(f"{level}@{LEVEL_YEAR[level]}" for level in levels)
 
                 rows.append({
-                    "scenario": scenario, "stage": sn, "stage_year": yr,
+                    "scenario": scenario, "stage": sn, "stage_year": stage_terminal_yr,
+                    "vintage_years":     vintage_years_us,
                     "facility_id":       row["facility_id"],
                     "state":             state_raw,
                     "sector":            row["sector_lower"],
@@ -582,7 +662,7 @@ def compute_us_facility_mac(us_scope_df):
                     "adv_em_t_yr":         round(adv_em_yr, 4),
                     "delta_em_t_CO2e":     round(delta_em, 4),
                     "MAC_USD_per_tCO2e":   round(mac, 4) if not np.isnan(mac) else np.nan,
-                    "ef_grid_kg_per_kWh":  round(ef_grid, 6),
+                    "ef_grid_kg_per_kWh":  round(ef_grid, 6) if not np.isnan(ef_grid) else np.nan,
                 })
     return pd.DataFrame(rows)
 us_mac_df = compute_us_facility_mac(us_scope)
@@ -602,8 +682,11 @@ if not us_mac_df.empty:
             print(f"  Sanity check — Facility {fac_id}")
             print(f"    Reported sc_em_t:          {reported_total_em_t:,.0f} t CO2e/yr")
             print(f"    Stage-1 baseline_em_t_yr:  {test_fac['baseline_em_t_yr']:,.0f} t CO2e/yr")
-            print(f"    Ratio (expect ≤ 1.0):      "
-                  f"{test_fac['baseline_em_t_yr'] / reported_total_em_t:.3f}")
+            if reported_total_em_t != 0:
+                print(f"    Ratio (expect ≤ 1.0):      "
+                      f"{test_fac['baseline_em_t_yr'] / reported_total_em_t:.3f}")
+            else:
+                print("    Ratio (expect ≤ 1.0):      undefined (reported sc_em_t is 0)")
 n_ca_excluded = (mac_df["delta_em_t_CO2e"] == 0).sum()
 n_us_excluded = (us_mac_df["delta_em_t_CO2e"] == 0).sum()
 print(f"  CA MAC: {n_ca_excluded} of {len(mac_df)} rows with delta_em == 0 (undefined MAC, excluded)")
@@ -724,83 +807,6 @@ pd.DataFrame(NREL_TEMP_MATCH_LOG).drop_duplicates().to_excel(OUTPUT_DIR / "nrel_
 print("  Saved: nrel_temp_match_log.xlsx")
 print("✓ Stage 10 complete.")
 
-def fig2_margin_heatmaps(fac_all, ef_cur, ef_nz,
-                          out_path=None):
-    """
-    Two-panel heatmap (Current vs Net-Zero) of:
-        margin = breakeven grid EF − actual grid EF   (kg CO2e / kWh)
- 
-    Green  (+margin) → electrification reduces emissions
-    Red    (−margin) → fossil fuel is still the lower-emission choice
-    Parameters
-    ----------
-    fac_all : pd.DataFrame
-        Combined CA breakeven frame (all_ca_breakeven_df).  Must have columns:
-        scenario, year, province (Title Case), Blended_EF_fuel_kg_per_MMBtu,
-        Blended_eta_boiler, Blended_elec_eff.
-    ef_cur, ef_nz : pd.DataFrame
-        Grid-EF CSVs loaded upstream (columns: Year + province abbrs AB BC …).
-    """
-    if out_path is None:
-        out_path = OUTPUT_DIR / "fig2_breakeven_margin_heatmap.png"
-    required = {"scenario", "year", "province",
-                "Blended_EF_fuel_kg_per_MMBtu",
-                "Blended_eta_boiler", "Blended_elec_eff"}
-    missing = required - set(fac_all.columns)
-    if missing:
-        print(f"  [fig2_margin_heatmaps] Missing columns: {missing} — skipping."); return
- 
-    # Electrification only begins in 2030 (2023 is the historical/base year,
-    # not a stage), so the breakeven margin heatmap only ever shows the three
-    # electrification-stage years, regardless of what STAGE_PLOT_YEARS (which
-    # also carries the 2023 base year for other uses) contains.
-    _heatmap_years = [yr for yr in STAGE_PLOT_YEARS if yr != 2023]
-
-    def build_matrix(fac_sub, ef_df):
-        mat = pd.DataFrame(index=PROVINCES, columns=_heatmap_years, dtype=float)
-        for abbr in PROVINCES:
-            prov_full = ABBR_TO_PROV[abbr]
-            for yr in _heatmap_years:
-                sub = fac_sub[
-                    (fac_sub["year"]     == yr) &
-                    (fac_sub["province"] == prov_full)
-                ]
-                if sub.empty:
-                    mat.loc[abbr, yr] = np.nan; continue
-                # breakeven grid EF: the grid EF at which electrode boiler
-                # emissions equal fossil boiler emissions
-                #   fuel_ef [kg/MMBtu] / (eta_boiler * CONV_FACTOR [kWh/MMBtu])
-                #   × elec_eff  →  kg CO2e / kWh of grid electricity
-                be_ef = (
-                    sub["Blended_EF_fuel_kg_per_MMBtu"]
-                    / (sub["Blended_eta_boiler"] * CONV_FACTOR)
-                    * sub["Blended_elec_eff"]
-                ).mean()
-                r = ef_df[ef_df["Year"] == yr]
-                grid_ef = float(r[abbr].values[0]) if (not r.empty and abbr in r.columns) else np.nan
-                mat.loc[abbr, yr] = round(be_ef - grid_ef, 4)
-        return mat.astype(float)
-    mat_cur = build_matrix(fac_all[fac_all["scenario"] == "Current"],         ef_cur)
-    mat_nz  = build_matrix(fac_all[fac_all["scenario"] == "Canada_Net_Zero"], ef_nz)
-    abs_max = max(
-        mat_cur.abs().max().max() if not mat_cur.isnull().all().all() else 0,
-        mat_nz.abs().max().max()  if not mat_nz.isnull().all().all()  else 0,)
-    vmax = abs_max * 1.05 if abs_max > 0 else 0.1
-    fig, axes = plt.subplots(1, 2, figsize=(13, 5), sharey=True)
-    for ax, mat, title in [
-        (axes[0], mat_cur, "Current Measures"),
-        (axes[1], mat_nz,  "Canada Net-Zero"),
-    ]:
-        sns.heatmap(
-            mat, ax=ax, cmap="RdYlGn", center=0, vmin=-vmax, vmax=vmax,
-            annot=True, fmt=".3f", linewidths=0.5,
-            cbar_kws={"label": r"Margin (kg CO$_2$e/kWh)"},
-        )
-        ax.set_title(title, fontsize=12, fontweight="bold")
-        ax.set_ylabel("Province", fontsize=12)
-    plt.savefig(out_path, dpi=300, bbox_inches="tight")
-    plt.close()
-    print(f"  Saved: {out_path}")
 # ═════════════════════════════════════════════════════════════════════════
 # STAGE 11 — CANADA vs. US COMPARISON FIGURES
 # ═════════════════════════════════════════════════════════════════════════
@@ -849,7 +855,7 @@ if not us_mac_df.empty:
         if len(em_r):
             _region_hatch_info[(sc_r, stage_r, region_r)] = (em_r < 0).mean()
 
-_STAGE_YEAR_H = {1: 2030, 2: 2040, 3: 2050}
+_STAGE_YEAR_H = STAGE_TERMINAL_YEAR  # shared with CA MAC/LCOH/load-profile/sensitivity (05_merge_reconciliation_shared_constants.py); label-only here
 _STAGE_COLORS_US = {1: "#9ecae1", 2: "#4292c6", 3: "#08519c"}
 _us_scenarios = [s for s in ["Current", "Net_Zero"] if s in us_region_summary["scenario"].unique()]
 
@@ -894,9 +900,8 @@ for panel_idx, sc_h in enumerate(_us_scenarios):
                 continue
             if hatched:
                 bar.set_hatch("//")
-            # Rotated (vertical) labels take up much less horizontal space
-            # than the old horizontal two-line labels, which is what was
-            # causing neighbouring bars' labels to run into each other.
+            # Rotated (vertical) labels take up much less horizontal space,
+            # so neighbouring bars' labels don't run into each other.
             ax.text(bar.get_x() + bar.get_width() / 2, val, f"{val:,.0f} (n={n})",
                     ha="center", va="bottom" if val >= 0 else "top",
                     rotation=90, fontsize=6.5)
@@ -917,7 +922,6 @@ plt.tight_layout()
 plt.savefig(OUTPUT_DIR / "FigH_MAC_US_by_Region.png", dpi=300, bbox_inches="tight")
 plt.close()
 print("  Saved: FigH_MAC_US_by_Region.png")
-fig2_margin_heatmaps(all_ca_breakeven_df, ef_cur, ef_nz)
 print("✓ Stage 11 complete.")
 
 # ══════════════════════════════════════════════════════════════════════════════
