@@ -10,8 +10,8 @@ CORE LOGIC: the STATE_TO_ISO_REGION mapping, the EF/price tables themselves
 (hardcoded reference data), and _state_lookup_key(), which resolves both
 full state names and abbreviations to the same lookup key.
 
-This file is one stage in a 12-file pipeline (01-10, with 03/08 split into
-a/b parts). Normally it is executed by main.py. However, the AUTO-CHAIN mechanism
+This file is one of the 14 stage files (01-10, with 03 and 08 split into a/b
+parts, plus the 11_ and 12_ analysis stages). Normally it is executed by main.py. However, the AUTO-CHAIN mechanism
 below allows it to be run directly by automatically executing predecessor stages
 into the same namespace.
 """
@@ -50,15 +50,51 @@ Required input files
   agg_ab_e.xlsx, agg_bct_e.xlsx, agg_mb_e.xlsx,
   agg_on_e.xlsx, agg_qc_e.xlsx, agg_sk_e.xlsx            (provincial energy-balance
                                                           workbooks)
-  End_-_Use_Prices_Current.xlsx                          (CER CA fuel/electricity prices)
-  End_-_Use_Prices_Net_Zero.xlsx
-  Macro_Indicators_Current.xlsx
-  Macro_Indicators_Canada_Net_Zero.xlsx
+  End_-_Use_Prices_Current.xlsx                          (CER CA fuel/electricity 2023
+                                                          price anchor only -- see
+                                                          get_ca_fuel_price() in 03b)
+  Macro_Indicators_Current.xlsx                          (CER 2023-vintage)
+  Macro_Indicators_Global_Net_Zero.xlsx                  (CER 2023-vintage)
+  Macro_Indicators_Lower_Scenario.xlsx                   (CER 2026-vintage --
+                                                          not read anywhere in
+                                                          this pipeline; kept
+                                                          in the data folder only
+                                                          for provenance/reference)
+  Table_1__Total_Energy_Supply_Disposition_and_Price_Summary.csv
+                                                          (US EIA AEO 2026, id=1-AEO2026,
+                                                          cases cb2026~highZTC~lowZTC --
+                                                          PROVENANCE ONLY, not read at
+                                                          runtime.)
+  Table_3__Energy_Prices_by_Sector_and_Source.csv
+                                                          (US EIA AEO 2026, id=3-AEO2026,
+                                                          cases cb2026~highZTC~lowZTC,
+                                                          Industrial sector rows --
+                                                          PROVENANCE ONLY, not read at
+                                                          runtime: its Natural Gas/
+                                                          Electricity/Oil/Heavy Fuel Oil/
+                                                          Coal/LPG values are hand-
+                                                          extracted into _AEO_PRICES in
+                                                          03a; kept in the repo so those
+                                                          numbers stay traceable to a
+                                                          source)
+  ngfs_snapshot (NGFS Phase 5 Scenario Explorer, IIASA, model "GCAM 6.0
+                                                          NGFS", region "Canada", Secondary Energy price
+                                                          variables for Natural Gas/Electricity/Oil/Coal, scenarios
+                                                          "Current Policies"/"Net Zero 2050" -- PROVENANCE ONLY,
+                                                          not read at runtime: hand-extracted into
+                                                          _GCAM_NGFS_CA_PRICES_USD2010_GJ in 03b, which supplies
+                                                          the post-CA_YEAR growth RATIO for those 4 fuels in
+                                                          get_ca_fuel_price(), replacing AEO for those fuels only --
+                                                          the other 5 TEMP_FUELS buckets and the High_ZTC scenario
+                                                          are AEO-ratio-based. Converted US$2010/GJ ->
+                                                          CAD2025/MMBtu using a 2010->2025 USD factor of 1.48 and
+                                                          USD_2025_TO_CAD below, both supplied directly rather than
+                                                          independently verified against FRED/BoC in this pipeline)
   Macroeconomic_Indicators_Real_Gross_Domestic_Product_USA.csv  (US GDP, AEO)
   intensity_multiregion_2023_Current_AR6_kgco2e_per_kwh.csv
-  intensity_multiregion_2023_Canada_Net_Zero_AR6_kgco2e_per_kwh.csv
-  electricity-generation-2026.csv
-  end-use-demand-2026.csv
+  intensity_multiregion_2023_Global_Net_Zero_AR6_kgco2e_per_kwh.csv
+  electricity-generation-2023.csv
+  end-use-demand-2023.csv
   all_load_shapes_boiler.gzip
   all_load_shapes_process_heat.gzip
 """
@@ -75,7 +111,6 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import matplotlib.patches as mpatches
-import matplotlib.lines as mlines
 import seaborn as sns
 import math
 import geopandas as gpd
@@ -115,14 +150,18 @@ GHGRP_CA_FILE    = "PDGES-GHGRP-GHGEmissionsSourcesGES-2022-Present.xlsx"
 US_DIRECT_FILE   = "ghgp_data_2023.xlsx"
 US_UNIT_FILE     = "emissions_by_unit_and_fuel_type_c_d_aa.xlsb"
 CHP_INSTALL_FILE = "chp_installations.xlsx"
-# Canada Energy Regulator, Canada's Energy Future 2026 — Industrial sector
-# "End-Use Prices" appendix (2025-real C$/GJ, by province, 2005-2050),
-# one workbook per scenario. These are the ONLY source for Canadian
-# Electricity / Natural Gas / Oil prices used anywhere in this pipeline —
-# see get_ca_fuel_price() in 03b, which reads them for every analysis year
-# instead of a hard-coded price + escalation ratio.
+# Canada Energy Regulator, Canada's Energy Future 2023 — Industrial sector
+# "End-Use Prices" appendix (2025-real C$/GJ, by province, 2005-2050).
+# Only the "Current" scenario workbook is read anywhere in this pipeline,
+# and only for its CA_YEAR (2023) row — a real, historical/observed
+# Canadian Electricity/Natural Gas/Oil price per province, used as the
+# base level get_ca_fuel_price() (03b) escalates forward using AEO 2026
+# growth ratios. No CER price FORECAST is used anywhere in this pipeline:
+# Every price scenario the pipeline uses — Current Measures, Global
+# Net-Zero, and Stage 8b's Optimistic/Pessimistic bundles — takes its
+# post-2023 trajectory from AEO-based growth ratios (see
+# get_ca_fuel_price() in 03b and 11_scenario_sensitivity_analysis.py).
 CA_FUEL_PRICE_CURRENT_FILE  = "End_-_Use_Prices_Current.xlsx"
-CA_FUEL_PRICE_NET_ZERO_FILE = "End_-_Use_Prices_Net_Zero.xlsx"
 CA_YEAR          = 2023
 US_YEAR          = 2023
 # Tiered emission tolerance for CA→US facility matching.
@@ -480,6 +519,16 @@ TEMP_FUELS = [f for f in FUELS if f != "Electricity"]
 # split is fossil-fuel-specific and does not apply to Electricity.
 CHEMICALS_FEEDSTOCK_FRACTION = 0.64          # avg of 58%-70% (https://doi.org/10.1016/j.joule.2022.12.008)
 CHEMICALS_ENERGY_FRACTION    = 1.0 - CHEMICALS_FEEDSTOCK_FRACTION   # 0.36
+# Subsectors whose facility-level fuel is allocated purely by reported
+# emissions share (Stage 3), instead of borrowing a US-matched facility's fuel
+# mix. In these subsectors much of the fuel is biomass or by-product fuel
+# (wood waste and pulping liquor, coke and coke-oven gas) whose emissions are
+# largely biogenic or process-related and are not captured in GHGRP totals, so
+# US proxy fuel mixes do not reconcile with the provincial reported fuel use.
+# Every facility in these subsectors, matched or not, receives each fuel's
+# provincial reported PJ in proportion to its share of the cell's emissions.
+# Set to an empty set to restore US-proxy matching for all subsectors.
+EMISSION_ALLOCATED_SECTORS = {"Pulp and Paper", "Iron and Steel"}
 BOILER_EFFICIENCY = {
     "Natural Gas": 0.80, "Coal": 0.81, "LPG and Gas Plant NGL": 0.82,
     "Diesel Fuel Oil, Light Fuel Oil and Kerosene": 0.83, "Heavy Fuel Oil": 0.92,
@@ -799,6 +848,32 @@ def us_elec_price_usd_kwh(state_raw):
         return US_ELEC_PRICE_USD_KWH_BY_ABBR[abbr]
     return float(np.mean(list(US_ELEC_PRICE_USD_KWH_BY_ABBR.values())))
 
+def _interp_year_series(series: dict, year: int) -> float:
+    """Piecewise-linear interpolation of a {year: value} series at *year*,
+    clamped to the series' endpoints outside its range (i.e. no
+    extrapolation — years before the first entry or after the last just
+    return that endpoint's value unchanged). Shared by every year-keyed
+    lookup in this pipeline that escalates a price or emission-factor
+    trajectory to an arbitrary year from a handful of tabulated sample
+    years (e.g. CER's 2005-2050 grid, or AEO's 2025/2030/2040/2050 grid) --
+    see get_ca_fuel_price(), _aeo_fuel_ratio(), get_price_ratio(),
+    get_us_fuel_price_ratio(), get_us_ca_bucket_fuel_price() (all in
+    03b_us_proxy_model_pricing_execution_stage2.py) and
+    us_grid_ef_scenario() below."""
+    if year in series:
+        return series[year]
+    yrs = sorted(series.keys())
+    if year <= yrs[0]:
+        return series[yrs[0]]
+    if year >= yrs[-1]:
+        return series[yrs[-1]]
+    lo = max(y for y in yrs if y <= year)
+    hi = min(y for y in yrs if y >= year)
+    if lo == hi:
+        return series[lo]
+    frac = (year - lo) / (hi - lo)
+    return series[lo] + frac * (series[hi] - series[lo])
+
 US_GRID_EF_DECLINE = {
     "Current":  {2023: 1.00, 2030: 0.88, 2040: 0.75, 2050: 0.65},
     "Net_Zero": {2023: 1.00, 2030: 0.65, 2040: 0.30, 2050: 0.05},}
@@ -806,16 +881,7 @@ US_GRID_EF_DECLINE = {
 def us_grid_ef_scenario(state_raw, year, scenario):
     base  = us_grid_ef_2023(state_raw)
     curve = US_GRID_EF_DECLINE[scenario]
-    yrs   = sorted(curve.keys())
-    if year <= yrs[0]:
-        factor = curve[yrs[0]]
-    elif year >= yrs[-1]:
-        factor = curve[yrs[-1]]
-    else:
-        lo = max(y for y in yrs if y <= year)
-        hi = min(y for y in yrs if y >= year)
-        frac = (year - lo) / (hi - lo) if hi != lo else 0.0
-        factor = curve[lo] + frac * (curve[hi] - curve[lo])
+    factor = _interp_year_series(curve, year)
     return base * factor
 
 PROVINCE_TO_ABBR = {"Alberta": "AB", "British Columbia": "BC", "Manitoba": "MB",
