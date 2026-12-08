@@ -10,8 +10,8 @@ CORE LOGIC: the breakeven() formula and the scenario/year price-scaling logic
 drive every downstream LCOH and MAC number, so they are the most important
 functions in this file to understand.
 
-This file is one stage in a 12-file pipeline (01-10, with 03/08 split into
-a/b parts). Normally it is executed by main.py. However, the AUTO-CHAIN mechanism
+This file is one of the 14 stage files (01-10, with 03 and 08 split into a/b
+parts, plus the 11_ and 12_ analysis stages). Normally it is executed by main.py. However, the AUTO-CHAIN mechanism
 below allows it to be run directly by automatically executing predecessor stages
 into the same namespace.
 """
@@ -24,13 +24,12 @@ into the same namespace.
 # separate globals dict per stage — that breaks any function defined in an
 # earlier stage that reads a name only assigned in a later one, e.g.
 # resolve_bp_shares_for_tier() [Stage 2] reading can_bp_lookup [Stage 3], a
-# forward reference that is perfectly valid in the original single-file
-# script since Python resolves function globals at call time). Using the
+# forward reference, valid because Python resolves function globals at
+# call time). Using the
 # same dict object throughout — and cascading via exec at every link — means
-# every function ends up bound to this one namespace, exactly like the
-# original monolithic script. Full accumulated namespace threads forward
+# every function ends up bound to this one namespace. Full accumulated namespace threads forward
 # automatically. Names this file specifically relies on:
-#   AEO_US_GRANULAR_RATIO, BOILER_EFFICIENCY, CA_EMISSION_FACTORS_T_PJ, CA_FUEL_PRICE_CURRENT_FILE, CA_FUEL_PRICE_NET_ZERO_FILE, CA_YEAR, DISCOUNT_RATE, MED_HIGH_ELEC_EFF, ELECTRODE_EFF, GJ_PER_MMBTU, LIFETIME, PJ_TO_KW, PJ_TO_MMBTU, STEAM_DIST_EFF, TEMP_FUELS, USD_2025_TO_CAD, US_EPA_EF_T_PJ, US_FUEL_TO_CA, _AEO_PRICES, _AEO_US_GRANULAR_PRICES, _US_GRANULAR_TO_AEO_KEY, _depreciation, _lcoh_pv_components, _scale_cost, calculate_electrode_boiler_lcoh_usd, calculate_ng_boiler_lcoh_usd, compute_total_boiler_heat_us, fuel_pj_to_useful_heat, ghgrp, np, pd, resolve_bp_shares, us_elec_price_usd_kwh, us_grid_ef_scenario, us_info_lookup, us_naics_lookup, us_ng_price_usd_mmbtu
+#   AEO_US_GRANULAR_RATIO, BOILER_EFFICIENCY, CA_EMISSION_FACTORS_T_PJ, CA_FUEL_PRICE_CURRENT_FILE, CA_YEAR, DISCOUNT_RATE, MED_HIGH_ELEC_EFF, ELECTRODE_EFF, GJ_PER_MMBTU, LIFETIME, OUTPUT_DIR, PJ_TO_KW, PJ_TO_MMBTU, STEAM_DIST_EFF, TEMP_FUELS, USD_2025_TO_CAD, US_EPA_EF_T_PJ, US_FUEL_TO_CA, _AEO_PRICES, _AEO_US_GRANULAR_PRICES, _US_GRANULAR_TO_AEO_KEY, _depreciation, _interp_year_series, _lcoh_pv_components, _scale_cost, calculate_electrode_boiler_lcoh_usd, calculate_ng_boiler_lcoh_usd, compute_boiler_heat_by_fuel_us, compute_total_boiler_heat_us, fuel_pj_to_useful_heat, ghgrp, np, pd, resolve_bp_shares, us_elec_price_usd_kwh, us_grid_ef_scenario, us_info_lookup, us_naics_lookup, us_ng_price_usd_mmbtu
 # ═════════════════════════════════════════════════════════════════════════
 import pathlib as _pathlib
 
@@ -41,14 +40,15 @@ _REQUIRED_NAMES = [
     'AEO_US_GRANULAR_RATIO',
     'BOILER_EFFICIENCY',
     'CA_EMISSION_FACTORS_T_PJ',
+    '_interp_year_series',
     'CA_FUEL_PRICE_CURRENT_FILE',
-    'CA_FUEL_PRICE_NET_ZERO_FILE',
     'CA_YEAR',
     'DISCOUNT_RATE',
     'MED_HIGH_ELEC_EFF',
     'ELECTRODE_EFF',
     'GJ_PER_MMBTU',
     'LIFETIME',
+    'OUTPUT_DIR',
     'PJ_TO_KW',
     'PJ_TO_MMBTU',
     'STEAM_DIST_EFF',
@@ -65,6 +65,7 @@ _REQUIRED_NAMES = [
     'calculate_electrode_boiler_lcoh_usd',
     'calculate_ng_boiler_lcoh_usd',
     'compute_total_boiler_heat_us',
+    'compute_boiler_heat_by_fuel_us',
     'fuel_pj_to_useful_heat',
     'ghgrp',
     'np',
@@ -80,7 +81,7 @@ _REQUIRED_NAMES = [
 # has ALREADY executed in order (main.py's __name__ sentinel is '__pipeline__'),
 # so auto-chaining is unnecessary and unsafe to attempt: several names in
 # _REQUIRED_NAMES are only ever bound as function-local variables in the
-# original monolithic script (e.g. loop/helper variables inside def bodies),
+# the pipeline (e.g. loop/helper variables inside def bodies),
 # never as module-level globals, so a literal 'name in globals()' check on
 # them can never be satisfied even after a correct run — it exists purely as
 # a best-effort convenience check for standalone (`python 0X_....py`) use.
@@ -113,23 +114,13 @@ def get_us_fuel_price_ratio(scenario: str, gen_fuel: str, year: int) -> float:
     *scenario* must be 'Current' or 'Net_Zero'.
     """
     aeo_key = _US_GRANULAR_TO_AEO_KEY.get(gen_fuel, "Natural Gas (AEO)")
-    # Also accept the CA-scenario name "Canada_Net_Zero" → "Net_Zero" for safety
-    sc = "Net_Zero" if scenario in ("Net_Zero", "Canada_Net_Zero") else "Current"
+    # Also accept the CA-scenario name "Global_Net_Zero" → "Net_Zero" for safety
+    sc = "Net_Zero" if scenario in ("Net_Zero", "Global_Net_Zero") else "Current"
     sc_ratios = AEO_US_GRANULAR_RATIO.get(sc, AEO_US_GRANULAR_RATIO.get("Current", {}))
     ratios = sc_ratios.get(aeo_key, sc_ratios.get("Natural Gas (AEO)", {}))
     if not ratios:
         return 1.0
-    yrs = sorted(ratios.keys())
-    if year <= yrs[0]:
-        return ratios[yrs[0]]
-    if year >= yrs[-1]:
-        return ratios[yrs[-1]]
-    lo = max(y for y in yrs if y <= year)
-    hi = min(y for y in yrs if y >= year)
-    if lo == hi:
-        return ratios[lo]
-    frac = (year - lo) / (hi - lo)
-    return ratios[lo] + frac * (ratios[hi] - ratios[lo])
+    return _interp_year_series(ratios, year)
 
 def get_us_granular_fuel_price_mmbtu(gen_fuel: str, base_price_usd_mmbtu: float,
                                       scenario: str, year: int) -> float:
@@ -141,7 +132,7 @@ def get_us_granular_fuel_price_mmbtu(gen_fuel: str, base_price_usd_mmbtu: float,
     we scale from that instead.
     """
     aeo_key = _US_GRANULAR_TO_AEO_KEY.get(gen_fuel, "Natural Gas (AEO)")
-    sc = "Net_Zero" if scenario in ("Net_Zero", "Canada_Net_Zero") else "Current"
+    sc = "Net_Zero" if scenario in ("Net_Zero", "Global_Net_Zero") else "Current"
     # Absolute 2025 AEO price for non-NG fuels (used as base when available)
     abs_prices = _AEO_US_GRANULAR_PRICES.get((sc, aeo_key)) or \
                  _AEO_US_GRANULAR_PRICES.get(("Current", aeo_key))
@@ -173,17 +164,7 @@ def get_price_ratio(scenario: str, fuel: str, year: int) -> float:
     ratios = sc_map.get(fuel, sc_map.get("Natural Gas", {}))
     if not ratios:
         return 1.0
-    yrs = sorted(ratios.keys())
-    if year <= yrs[0]:
-        return ratios[yrs[0]]
-    if year >= yrs[-1]:
-        return ratios[yrs[-1]]
-    lo = max(y for y in yrs if y <= year)
-    hi = min(y for y in yrs if y >= year)
-    if lo == hi:
-        return ratios[lo]
-    frac = (year - lo) / (hi - lo)
-    return ratios[lo] + frac * (ratios[hi] - ratios[lo])
+    return _interp_year_series(ratios, year)
 
 def get_us_ng_price(state_raw: str, scenario: str, year: int) -> float:
     """Return US NG price (2025 USD/MMBtu) escalated to *year*."""
@@ -205,6 +186,14 @@ def get_us_blended_ng_price(state_raw: str, scenario: str, year: int,
     for each fuel in *fuel_shares* (keyed by granular EPA fuel name).
     For NG/electricity, the state-level base price is used; for all other
     fuels, the AEO absolute price at 2025 is the anchor.
+
+    This PRICE-only blend (fuel_shares are whole-facility energy shares, not
+    a boiler-share-only or per-tier breakdown) is used where only a single
+    representative price is needed (e.g. base-year LCOH diagnostics). Where
+    the fuel MIX also needs its own EFFICIENCY per fuel (not just a blended
+    price applied through a single NG efficiency), see
+    get_us_ca_bucket_fuel_price() below instead, used together with
+    calculate_ng_boiler_lcoh_usd()'s per-fuel boiler_heat_by_fuel dict.
     """
     if not fuel_shares:
         return get_us_ng_price(state_raw, scenario, year)
@@ -224,6 +213,37 @@ def get_us_blended_ng_price(state_raw: str, scenario: str, year: int,
     if total_share <= 0:
         return get_us_ng_price(state_raw, scenario, year)
     return blended_price / total_share
+
+def get_us_ca_bucket_fuel_price(fuel: str, state_raw: str, scenario: str, year: int) -> float:
+    """
+    USD/MMBtu price for a single TEMP_FUELS bucket (CA-bucket-labeled, e.g.
+    'Natural Gas', 'Heavy Fuel Oil', 'Coal', ...) at a US facility.
+
+    Used together with calculate_ng_boiler_lcoh_usd()'s boiler_heat_by_fuel
+    dict so the US-side LCOH/MAC "keep burning fossil fuel" baseline can be
+    priced AND efficiency-converted per fuel — not just price-blended
+    through a single Natural-Gas efficiency the way get_us_blended_ng_price()
+    is used elsewhere. {fuel}_{level} PJ columns for US-matched/US-native
+    facilities are already populated by CA-bucket name (via US_FUEL_TO_CA,
+    see 03a_us_proxy_model_functions_stage2.py), so this reads by that same
+    CA-bucket name directly rather than a granular EPA fuel name.
+
+    Natural Gas uses the state-specific 2025 base price (get_us_ng_price) —
+    consistent with how NG is priced everywhere else on the US side. Every
+    other TEMP_FUELS bucket has no state-level price data in this pipeline,
+    so it uses the AEO 2025 absolute value as its anchor (_AEO_PRICES,
+    03a_us_proxy_model_functions_stage2.py — the same series
+    get_us_granular_fuel_price_mmbtu() uses for granular EPA categories),
+    escalated to *year* under *scenario*. Falls back to the NG price if a
+    fuel is somehow missing from _AEO_PRICES entirely.
+    """
+    if fuel == "Natural Gas":
+        return get_us_ng_price(state_raw, scenario, year)
+    sc = "Net_Zero" if scenario in ("Net_Zero", "Global_Net_Zero") else "Current"
+    series = _AEO_PRICES.get((sc, fuel)) or _AEO_PRICES.get(("Current", fuel))
+    if series is None:
+        return get_us_ng_price(state_raw, scenario, year)
+    return _interp_year_series(series, year)
 
 #    Electricity, Natural Gas, and Oil prices come from the CER's own
 #    industrial "End-Use Prices" workbooks (2025-real C$/GJ, one per
@@ -254,7 +274,12 @@ def _load_ca_end_use_prices_gj(filepath: str) -> dict:
     are kept; other provinces/territories in the workbook are skipped since
     no facility data exists for them in this pipeline.
     """
-    raw = pd.read_excel(filepath, sheet_name="End - Use Prices", header=None)
+    # Sheet naming varies by workbook vintage ("End Use Prices" vs.
+    # "End - Use Prices"); try both so either vintage loads correctly.
+    try:
+        raw = pd.read_excel(filepath, sheet_name="End Use Prices", header=None)
+    except ValueError:
+        raw = pd.read_excel(filepath, sheet_name="End - Use Prices", header=None)
     out: dict = {}
     n_rows = len(raw)
     for i in range(n_rows):
@@ -300,34 +325,70 @@ def _load_ca_end_use_prices_gj(filepath: str) -> dict:
     return out
 
 # CA_END_USE_PRICES_GJ[scenario][province][fuel][year] = 2025-real C$/GJ
-# scenario keys: "Current", "Net_Zero" (the file names / underlying CER
-# scenarios; "Canada_Net_Zero" used elsewhere in the pipeline is normalized
-# to "Net_Zero" by _ca_price_scenario_key() below).
+# "Current" is loaded for get_ca_fuel_price()'s CA_YEAR anchor as always
+# (see the block just above -- unchanged, still never used as a forecast
+# by get_ca_fuel_price() itself). "Global_Net_Zero" is loaded ADDITIONALLY
+# here, from CER's companion "Canada's Energy Future 2023" workbook for
+# that scenario -- used ONLY by 12_price_model_comparison_analysis.py's
+# CER price-model comparison (a genuine CER FORECAST, not just a CA_YEAR
+# anchor). Nothing in Stages 1-12 of the core pipeline reads this key, so
+# adding it here does not change get_ca_fuel_price()'s behavior or GCAM's
+# role as this pipeline's base case anywhere else.
+CA_FUEL_PRICE_GLOBAL_NET_ZERO_FILE = "End_-_Use_Prices_Global_Net_Zero.xlsx"
 CA_END_USE_PRICES_GJ = {
-    "Current":  _load_ca_end_use_prices_gj(CA_FUEL_PRICE_CURRENT_FILE),
-    "Net_Zero": _load_ca_end_use_prices_gj(CA_FUEL_PRICE_NET_ZERO_FILE),
+    "Current": _load_ca_end_use_prices_gj(CA_FUEL_PRICE_CURRENT_FILE),
 }
+try:
+    CA_END_USE_PRICES_GJ["Global_Net_Zero"] = _load_ca_end_use_prices_gj(CA_FUEL_PRICE_GLOBAL_NET_ZERO_FILE)
+except (FileNotFoundError, ValueError) as _e_cer_nz:
+    print(f"  [WARNING] Could not load {CA_FUEL_PRICE_GLOBAL_NET_ZERO_FILE!r} ({_e_cer_nz}); "
+          "CER-model price comparison (12_price_model_comparison_analysis.py) will be unavailable "
+          "this run, but nothing else in the pipeline depends on this file.")
 
-_CA_VALID_SCENARIOS = ("Current", "Net_Zero", "Canada_Net_Zero")
+_CA_VALID_SCENARIOS = ("Current", "Net_Zero", "Global_Net_Zero", "High_ZTC")
 
 def _ca_price_scenario_key(scenario: str) -> str:
     """Normalize any scenario label used across the pipeline ('Current',
-    'Net_Zero', 'Canada_Net_Zero') to the two keys CA_END_USE_PRICES_GJ uses.
-    Raises on anything else instead of silently defaulting to 'Current' —
-    a typo'd or new scenario label should be caught immediately, not
-    silently priced as business-as-usual."""
+    'Net_Zero', 'Global_Net_Zero', 'High_ZTC') to the keys _AEO_PRICES uses
+    ('Current', 'Net_Zero', 'High_ZTC'). Raises on anything else instead of
+    silently defaulting to 'Current' — a typo'd or stale scenario label
+    (e.g. the retired 'Lower' scenario) should be caught immediately, not
+    silently priced as business-as-usual.
+
+    'High_ZTC' (AEO's High Zero-Carbon Technology Cost side case) is used
+    ONLY for 11_scenario_sensitivity_analysis.py's Pessimistic scenario —
+    it is NOT a Canadian scenario CANOE reports on its own the way Current
+    Measures/Global Net-Zero are; it exists purely to give the Pessimistic
+    scenario its own price growth path (still anchored at the same CER
+    CA_YEAR-observed level as every other scenario), distinct from both
+    Current Measures (AEO's Counterfactual Baseline/CB2026) and Canada
+    Net-Zero (AEO's Low Zero-Carbon Technology Cost/LOWZTC)."""
     if scenario not in _CA_VALID_SCENARIOS:
         raise ValueError(
             f"Unrecognized CA price scenario {scenario!r}; expected one of {_CA_VALID_SCENARIOS}"
         )
-    return "Net_Zero" if scenario in ("Net_Zero", "Canada_Net_Zero") else "Current"
+    if scenario == "High_ZTC":
+        return "High_ZTC"
+    return "Net_Zero" if scenario in ("Net_Zero", "Global_Net_Zero") else "Current"
 
 # FUEL_PRICE keys -> CA_END_USE_PRICES_GJ fuel labels. "Diesel Fuel Oil,
 # Light Fuel Oil and Kerosene" is the TEMP_FUELS bucket this pipeline uses
 # for what StatCan/CER call "Oil" (see FUELS mapping in
 # 01_setup_constants_and_price_lookups.py / Stage 3's "Oil" -> that bucket).
+# Both the underscore-joined keys used by the rest of this pipeline
+# ('Natural_Gas') AND the raw TEMP_FUELS bucket names with a space
+# ('Natural Gas') are aliased here to the same CER series, since
+# get_ca_fuel_price() is called both ways: with 'Natural_Gas' by most of
+# the pipeline, and directly with the TEMP_FUELS bucket name by the
+# per-fuel LCOH/MAC blending added for Medium/High-tier real-fuel-mix
+# costing (compute_facility_mac() in 07_electrification_and_mac_stage7_8.py,
+# calculate_ng_boiler_lcoh_cad() in this file) — without this alias, a
+# 'Natural Gas' (space) lookup would silently miss _CA_PRICE_FUEL_KEY and
+# fall through to the "other fuel" branch below, which has no 'Natural Gas'
+# entry either and would raise.
 _CA_PRICE_FUEL_KEY = {
     "Natural_Gas": "Natural Gas",
+    "Natural Gas": "Natural Gas",
     "Electricity": "Electricity",
     "Oil": "Oil",
     "Diesel Fuel Oil, Light Fuel Oil and Kerosene": "Oil",
@@ -346,14 +407,18 @@ _CA_PRICE_FUEL_KEY = {
 #     comes from CA_END_USE_PRICES_GJ -- kept only for the "Other" average).
 #   - Coal: EIA AEO2026 (no province-level Canadian coal price found).
 #   - Coke: no separate Canadian coke price found; proxied with the Coal price.
-#   - Still Gas: proxied with the Gasoline price (both refinery products).
+#   - Still Gas and Petroleum Coke: priced as Natural Gas by
+#     get_ca_fuel_price() (same base level and growth path), since refinery
+#     still gas is used on-site and has no market price reference. The
+#     Still_Gas entries below are used only in the "Other" province average.
 #   - Wood Waste: EIA SEDS 2024 wood-waste fuel price, inflated 2024->2025
 #     USD then converted to CAD.
 #   - Other2: straight average of all fuels listed for that province.
-# Only Heavy_Fuel_Oil, Still_Gas, LPG, Coal, Coke, Wood_Waste, and Other are
-# actually used as fallback prices below -- Natural_Gas, Electricity, and
-# Diesel ("Oil") are excluded from the active lookup because those three
-# come from the dynamically-imported CER workbooks instead.
+# Only Heavy_Fuel_Oil, LPG, Coal, Coke, Wood_Waste, and Other are
+# actually used as fallback prices below (Still_Gas only enters "Other").
+# Natural_Gas, Electricity, and Diesel ("Oil") are excluded from the active
+# lookup because those three come from the dynamically-imported CER
+# workbooks instead.
 # ---------------------------------------------------------------------------
 USD_2024_TO_USD_2025 = 1.023   # US CPI inflation 2024->2025;
 USD_2025_TO_CAD_2025 = USD_2025_TO_CAD  # same 2025-average Bank of Canada FX rate
@@ -405,87 +470,255 @@ _CA_OTHER_FUEL_BASE_PRICE_MMBTU_BY_PROVINCE = {
 # CER series, so they're escalated relative to a 2025 anchor, not CA_YEAR.
 OTHER_FUEL_PRICE_BASE_YEAR = 2025
 
-def _ca_ng_ratio(scenario: str, year: int, base_year: int = CA_YEAR) -> float:
-    """CA-wide Natural Gas price ratio for *year* relative to *base_year*,
-    averaged across the 6 in-scope provinces, for the given scenario.
-    Used only to scale the "other" TEMP_FUELS that have no CER price series
-    of their own (see _CA_OTHER_FUEL_BASE_PRICE_MMBTU_BY_PROVINCE)."""
+def _aeo_fuel_ratio(fuel: str, scenario: str, year: int, base_year: int = OTHER_FUEL_PRICE_BASE_YEAR):
+    """Fuel-SPECIFIC US EIA AEO 2026 price ratio for *year* relative to
+    *base_year*, for the given scenario, from _AEO_PRICES (defined in
+    03a_us_proxy_model_functions_stage2.py — the same AEO price set already
+    used to escalate US-native prices for ALL fuels in this pipeline, per
+    CANOE convention). Returns None if *fuel* has no _AEO_PRICES entry at
+    all — doesn't happen for any of the 9 TEMP_FUELS buckets (see
+    _AEO_FALLBACK_FUELS in 03a), so callers treat a None here as a hard
+    error rather than falling back to anything CER-sourced.
+
+    _AEO_PRICES covers all 9 TEMP_FUELS buckets: Natural Gas, Electricity,
+    and "Diesel Fuel Oil, Light Fuel Oil and Kerosene" (Oil) have their own
+    AEO series and are used for BOTH the growth trajectory AND (as of the
+    pricing methodology below) provide the only forward-looking signal for
+    those three fuels; Heavy Fuel Oil and Coal have their OWN distinct AEO
+    trajectories; and LPG, Still Gas and Petroleum Coke, Coke and Coke Oven
+    Gas, Wood Waste and Pulping Liquor, and Other2 inherit the AEO Natural
+    Gas trajectory as their best available proxy (_AEO_FALLBACK_FUELS in
+    03a) — i.e. every TEMP_FUELS bucket is escalated from the SAME AEO 2026
+    outlook the US-native analysis uses, not a separately-sourced CA ratio."""
     sc = _ca_price_scenario_key(scenario)
-    provs = CA_END_USE_PRICES_GJ[sc]
-    base_vals = [provs[p]["Natural Gas"].get(base_year) for p in provs
-                 if provs[p]["Natural Gas"].get(base_year) is not None]
-    if not base_vals:
-        return 1.0
-    base = sum(base_vals) / len(base_vals)
-    yr_vals = [provs[p]["Natural Gas"].get(year) for p in provs if provs[p]["Natural Gas"].get(year) is not None]
-    if not yr_vals or base == 0:
-        return 1.0
-    yr_avg = sum(yr_vals) / len(yr_vals)
-    return yr_avg / base
+    series = _AEO_PRICES.get((sc, fuel))
+    if series is None:
+        return None
+    # _interp_year_series (not series.get()) so base_year values outside
+    # AEO's own tabulated years (2025/2030/2040/2050) -- e.g. CA_YEAR
+    # (2023), used as the base_year for Natural Gas/Electricity/Oil -- get
+    # the correct clamped-to-2025 value instead of an exact-key-match
+    # miss (series.get(2023) is always None, since 2023 isn't literally
+    # one of AEO's 4 tabulated years).
+    base = _interp_year_series(series, base_year)
+    if base is None or base == 0:
+        return None
+    p = _interp_year_series(series, year)
+    return p / base
+
+# Maps every fuel-name spelling get_ca_fuel_price() is called with (the
+# three price-key aliases AND the raw TEMP_FUELS bucket names) to its
+# _AEO_PRICES key. The 7 non-price-key buckets already share their exact
+# string with a native or fallback _AEO_PRICES entry (see
+# _AEO_FALLBACK_FUELS in 03a) -- only the three price-key fuels need
+# renaming (e.g. "Oil" -> the full AEO/TEMP_FUELS oil bucket name).
+_CA_FUEL_TO_AEO_KEY = {
+    "Natural_Gas": "Natural Gas",
+    "Natural Gas": "Natural Gas",
+    "Electricity": "Electricity",
+    "Oil": "Diesel Fuel Oil, Light Fuel Oil and Kerosene",
+    "Diesel Fuel Oil, Light Fuel Oil and Kerosene": "Diesel Fuel Oil, Light Fuel Oil and Kerosene",
+    "Heavy Fuel Oil": "Heavy Fuel Oil",
+    "Still Gas and Petroleum Coke": "Still Gas and Petroleum Coke",
+    "LPG and Gas Plant NGL": "LPG and Gas Plant NGL",
+    "Coal": "Coal",
+    "Coke and Coke Oven Gas": "Coke and Coke Oven Gas",
+    "Wood Waste and Pulping Liquor": "Wood Waste and Pulping Liquor",
+    "Other2": "Other2",
+}
+
+# CA_YEAR (2023)-real CAD/MMBtu base price for Natural Gas / Electricity /
+# Oil, BY PROVINCE, read directly off CER's own "Current" scenario at
+# CA_YEAR -- the one real, historical/OBSERVED price point this pipeline
+# still takes from CER (not a forecast: 2023 is GHGRP's own reporting year,
+# the same base year every other part of this pipeline anchors to).
+# Interpolation isn't actually needed here (CER's yearly grid has an exact
+# 2023 row), but _interp_year_series is used anyway for consistency with
+# every other price lookup in this file.
+_CA_PRICE_KEY_BASE_MMBTU_BY_PROVINCE = {
+    prov: {
+        price_key: _interp_year_series(prov_prices[price_key], CA_YEAR) * GJ_PER_MMBTU
+        for price_key in ("Natural Gas", "Electricity", "Oil")
+    }
+    for prov, prov_prices in CA_END_USE_PRICES_GJ["Current"].items()
+}
+
+# ─────────────────────────────────────────────────────────────────────────
+# GCAM 6.0 NGFS Canada-native price trajectories (replaces AEO 2026 as the
+# post-CA_YEAR growth-ratio source for Natural Gas, Electricity, Oil, and
+# Coal -- the 4 TEMP_FUELS buckets GCAM's Canada region reports a price
+# for). Still Gas and Petroleum Coke follows Natural Gas. The other 4
+# buckets (Heavy Fuel Oil, LPG, Coke, Wood Waste/Other2) have no GCAM
+# series and use the AEO ratio (_aeo_fuel_ratio()) below.
+#
+# SOURCE: NGFS Phase 5 Scenario Explorer (IIASA), region
+# "GCAM 6.0 NGFS|Canada", Secondary Energy price variables
+# (Price|Secondary Energy|Gases|Natural Gas, |Liquids|Oil, |Solids|Coal,
+# |Electricity -- delivered/end-use prices, the right basis to compare
+# against CER's own End-Use-Prices series, unlike Primary Energy which is
+# closer to a wellhead/commodity price). Units US$2010/GJ in the source;
+# converted to CAD2025/MMBtu at load time.
+#
+# The base-year price level is the SAME shared, CA_YEAR-anchored value
+# used for both scenarios elsewhere in this file
+# (_CA_PRICE_KEY_BASE_MMBTU_BY_PROVINCE for Gas/Electricity/Oil; the
+# hardcoded fallback for Coal) -- only the forward-growth ratio differs by
+# scenario, exactly like the AEO path it complements. No separate CER
+# file is needed for this.
+#
+# NGFS scenario name -> pipeline scenario key mapping used here:
+#   'Current Policies' -> Current Measures ('Current')
+#   'Net Zero 2050'     -> Global Net-Zero ('Net_Zero' / 'Global_Net_Zero')
+# High_ZTC (Stage 11's Pessimistic only) has no natural GCAM-scenario
+# counterpart and stays on the AEO ratio unconditionally -- see the
+# scenario check in get_ca_fuel_price() below.
+GCAM_USD2010_GJ_TO_CAD2025_MMBTU = 1.48 * USD_2025_TO_CAD * GJ_PER_MMBTU  # 1.48: 2010->2025 USD (given); USD_2025_TO_CAD: given (1.41)
+
+_GCAM_NGFS_CA_PRICES_USD2010_GJ = {
+    ("Current Policies", "Natural Gas"): {2020: 6.468772, 2025: 6.860668, 2030: 6.614724, 2035: 6.555595, 2040: 6.612142, 2045: 6.718234, 2050: 6.936807},
+    ("Net Zero 2050",    "Natural Gas"): {2020: 6.468772, 2025: 6.999907, 2030: 7.130399, 2035: 7.272608, 2040: 7.577036, 2045: 8.387875, 2050: 9.938354},
+    ("Current Policies", "Electricity"): {2020: 29.059672, 2025: 27.323703, 2030: 27.062105, 2035: 27.560319, 2040: 27.689520, 2045: 27.472657, 2050: 27.324058},
+    ("Net Zero 2050",    "Electricity"): {2020: 29.059672, 2025: 27.953151, 2030: 31.491384, 2035: 34.072244, 2040: 36.251848, 2045: 38.106431, 2050: 40.216318},
+    ("Current Policies", "Oil"):         {2020: 19.127838, 2025: 19.126418, 2030: 18.943090, 2035: 18.607322, 2040: 18.372545, 2045: 18.121728, 2050: 17.714856},
+    ("Net Zero 2050",    "Oil"):         {2020: 19.127838, 2025: 19.516668, 2030: 20.685094, 2035: 20.592914, 2040: 20.792509, 2045: 22.082713, 2050: 25.852624},
+    ("Current Policies", "Coal"):        {2020: 2.406889, 2025: 2.385322, 2030: 2.394059, 2035: 2.399623, 2040: 2.394511, 2045: 2.397703, 2050: 2.402957},
+    ("Net Zero 2050",    "Coal"):        {2020: 2.406889, 2025: 2.448705, 2030: 2.116117, 2035: 2.104710, 2040: 2.158776, 2045: 2.538226, 2050: 2.895768},
+}
+# Pre-converted to CAD2025/MMBtu so downstream lookups don't repeat the conversion.
+_GCAM_NGFS_CA_PRICES_CAD_MMBTU = {
+    key: {yr: v * GCAM_USD2010_GJ_TO_CAD2025_MMBTU for yr, v in series.items()}
+    for key, series in _GCAM_NGFS_CA_PRICES_USD2010_GJ.items()
+}
+
+# TEMP_FUELS/_CA_FUEL_TO_AEO_KEY spelling -> GCAM fuel name, for the 4
+# buckets GCAM covers. Anything not in this dict falls through to AEO.
+_CA_FUEL_TO_GCAM_KEY = {
+    "Natural Gas": "Natural Gas",
+    "Electricity": "Electricity",
+    "Diesel Fuel Oil, Light Fuel Oil and Kerosene": "Oil",
+    "Coal": "Coal",
+}
+_GCAM_SCENARIO_NAME = {"Current": "Current Policies", "Net_Zero": "Net Zero 2050"}
+
+def _gcam_fuel_ratio(gcam_fuel: str, scenario: str, year: int, base_year: int):
+    """
+    GCAM-sourced price ratio for *year* relative to *base_year*, for the
+    given pipeline *scenario* ('Current' or 'Net_Zero' -- as already
+    normalized by _ca_price_scenario_key()). Mirrors _aeo_fuel_ratio()'s
+    shape exactly (same _interp_year_series() clamping behavior for a
+    base_year like CA_YEAR/2023 that isn't one of GCAM's own tabulated
+    years). Returns None for 'High_ZTC' (no GCAM counterpart -- caller
+    falls back to AEO) or if the (scenario, fuel) pair has no series.
+    """
+    gcam_sc = _GCAM_SCENARIO_NAME.get(scenario)
+    if gcam_sc is None:
+        return None
+    series = _GCAM_NGFS_CA_PRICES_CAD_MMBTU.get((gcam_sc, gcam_fuel))
+    if series is None:
+        return None
+    base = _interp_year_series(series, base_year)
+    if base is None or base == 0:
+        return None
+    p = _interp_year_series(series, year)
+    return p / base
+# ─────────────────────────────────────────────────────────────────────────
 
 def get_ca_fuel_price(province: str, fuel: str, scenario: str, year: int) -> float:
     """
     Return a Canadian fuel price in 2025-real CAD/MMBtu for *province* /
     *fuel* / *scenario* / *year*.
 
-    *fuel* = 'Natural_Gas', 'Electricity', or 'Oil' (also accepts the raw
-    TEMP_FUELS bucket name 'Diesel Fuel Oil, Light Fuel Oil and Kerosene' as
-    an alias for 'Oil') are read DIRECTLY from CA_END_USE_PRICES_GJ — the CER
-    End-Use-Prices workbooks — for the requested year (2005-2050 all present,
-    no interpolation needed for this pipeline's ANALYSIS_YEARS_CA).
+    METHODOLOGY: every one of the 9 TEMP_FUELS buckets (Natural Gas,
+    Electricity, Oil, Heavy Fuel Oil, Coal, LPG, Still Gas, Coke, Wood
+    Waste, Other2) is priced as (a real, CA_YEAR-observed per-province
+    base level) x (a fuel-specific growth ratio for the requested
+    scenario/year, relative to CA_YEAR). Concretely --
+      - Natural Gas / Electricity / Oil: base level is CER's OWN "Current"
+        scenario at CA_YEAR (2023), by province
+        (_CA_PRICE_KEY_BASE_MMBTU_BY_PROVINCE) — CER's real observed price,
+        not any part of its forecast.
+      - Heavy Fuel Oil, LPG, Coal, Coke, Wood Waste, Other2: base level is
+        NRCan/EIA-SEDS-sourced per-province 2025 prices
+        (_CA_OTHER_FUEL_BASE_PRICE_MMBTU_BY_PROVINCE), since neither CER
+        nor GHGRP reports a price for any of them.
+      - Still Gas and Petroleum Coke: priced exactly as Natural Gas (same
+        base level and growth ratio), because refinery still gas has no
+        independent market price reference.
+    No CER price FORECAST is used anywhere in this pipeline — CER's
+    End-Use-Prices workbooks are read ONLY for the CA_YEAR anchor above,
+    and only the "Current" file at that. The SAME base-year level is used
+    for every scenario; only the forward-growth ratio differs by scenario.
 
-    Any other TEMP_FUELS bucket (Heavy Fuel Oil, Coal, LPG and Gas Plant NGL,
-    Still Gas and Petroleum Coke, Coke and Coke Oven Gas, Wood Waste and
-    Pulping Liquor, Other2) has no CER-reported CAD price of its own, so its
-    2025 per-province base price (see
-    _CA_OTHER_FUEL_BASE_PRICE_MMBTU_BY_PROVINCE) is escalated using this
-    pipeline's own CA Natural Gas ratio (_ca_ng_ratio) rather than a separate
-    US-AEO trajectory.
+    GROWTH RATIO SOURCE: for Natural Gas, Electricity, Oil, and Coal, the
+    growth ratio comes from GCAM 6.0 NGFS's Canada-native price
+    trajectories (_gcam_fuel_ratio(), NGFS Phase 5 Scenario Explorer)
+    rather than US EIA AEO 2026 (_aeo_fuel_ratio()) -- see the GCAM block
+    just above this function. This is a genuine Canada-specific,
+    carbon-price-bearing series (unlike AEO's US wellhead-price side
+    case -- see below), used for BOTH Current Measures ('Current' ->
+    GCAM's 'Current Policies') and Global Net-Zero
+    ('Net_Zero'/'Global_Net_Zero' -> GCAM's 'Net Zero 2050'). Still Gas
+    and Petroleum Coke follows Natural Gas. The other 4 TEMP_FUELS buckets
+    (Heavy Fuel Oil, LPG, Coke, Wood Waste/Other2) have no GCAM series and
+    use the AEO ratio, as does
+    every fuel under the 'High_ZTC' scenario (Stage 11's Pessimistic
+    only -- no GCAM counterpart exists for it).
 
-    *scenario* accepts 'Current', 'Net_Zero', or 'Canada_Net_Zero'
-    (normalized internally — see _ca_price_scenario_key()); an unrecognized
-    scenario raises rather than silently defaulting.
+    AEO's Net-Zero side case (used for the 4 non-GCAM buckets and
+    High_ZTC) represents a wellhead/commodity price under faster
+    clean-tech cost decline and does not embed a rising carbon price.
+    GCAM's Net Zero 2050 series, used for the other 4 buckets, does embed
+    one -- e.g. GCAM's Canada gas price rises ~40% under Net Zero 2050 by
+    2050 relative to Current Policies, versus AEO's Net-Zero gas price for
+    the same fuel coming out flat-to-lower than Current. Electrification's
+    cost advantage under Net-Zero in this pipeline therefore comes through
+    BOTH the grid emission factor (CanGrid-sourced) AND a fossil-fuel
+    carbon-price signal for Gas/Electricity/Oil/Coal (not the 5
+    AEO-only buckets).
+
+    *fuel* accepts 'Natural_Gas', 'Electricity', 'Oil', or any raw
+    TEMP_FUELS bucket name. *scenario* accepts 'Current', 'Net_Zero', or
+    'Global_Net_Zero' (normalized via _ca_price_scenario_key()); an
+    unrecognized scenario raises rather than silently defaulting.
     """
+    if fuel == "Still Gas and Petroleum Coke":
+        fuel = "Natural_Gas"
     sc = _ca_price_scenario_key(scenario)
     prov = str(province).upper().strip()
     price_key = _CA_PRICE_FUEL_KEY.get(fuel)
     if price_key is not None:
-        prov_prices = CA_END_USE_PRICES_GJ.get(sc, {}).get(prov)
-        if prov_prices is not None:
-            series = prov_prices[price_key]
-            if year in series:
-                price_gj = series[year]
-            else:
-                yrs = sorted(series.keys())
-                if year <= yrs[0]:
-                    price_gj = series[yrs[0]]
-                elif year >= yrs[-1]:
-                    price_gj = series[yrs[-1]]
-                else:
-                    lo = max(y for y in yrs if y <= year)
-                    hi = min(y for y in yrs if y >= year)
-                    frac = (year - lo) / (hi - lo) if hi != lo else 0.0
-                    price_gj = series[lo] + frac * (series[hi] - series[lo])
-            return price_gj * GJ_PER_MMBTU
-        # price_key matched (Natural_Gas/Electricity/Oil) but the province
-        # itself is missing from CA_END_USE_PRICES_GJ. This shouldn't happen
-        # given the fail-fast check in _load_ca_end_use_prices_gj(), but
-        # raise explicitly rather than falling through to the "other fuel"
-        # branch below, which has no entry for these three fuel keys and
-        # would otherwise recurse into this same call forever.
-        raise ValueError(f"No CER price series for province {prov!r} ({fuel!r}, scenario {sc!r}).")
-    # "Other" fuel fallback: 2025-anchored per-province absolute price, scaled by the CA NG ratio.
-    base_mmbtu = _CA_OTHER_FUEL_BASE_PRICE_MMBTU_BY_PROVINCE.get(prov, {}).get(fuel)
-    if base_mmbtu is None:
-        raise ValueError(f"Unrecognized fuel bucket {fuel!r} for province {prov!r} in get_ca_fuel_price().")
-    return base_mmbtu * _ca_ng_ratio(scenario, year, base_year=OTHER_FUEL_PRICE_BASE_YEAR)
+        base_mmbtu = _CA_PRICE_KEY_BASE_MMBTU_BY_PROVINCE.get(prov, {}).get(price_key)
+        if base_mmbtu is None:
+            raise ValueError(f"No CER {CA_YEAR} base price for province {prov!r} ({fuel!r}).")
+    else:
+        base_mmbtu = _CA_OTHER_FUEL_BASE_PRICE_MMBTU_BY_PROVINCE.get(prov, {}).get(fuel)
+        if base_mmbtu is None:
+            raise ValueError(f"Unrecognized fuel bucket {fuel!r} for province {prov!r} in get_ca_fuel_price().")
+    aeo_key = _CA_FUEL_TO_AEO_KEY.get(fuel)
+    if aeo_key is None:
+        raise ValueError(f"Unrecognized fuel bucket {fuel!r} in get_ca_fuel_price().")
+    base_year = CA_YEAR if price_key is not None else OTHER_FUEL_PRICE_BASE_YEAR
+
+    # Prefer GCAM's Canada-native ratio for the 4 fuels it covers, under
+    # 'Current'/'Net_Zero' only (High_ZTC has no GCAM counterpart and
+    # always falls through to AEO below).
+    ratio = None
+    gcam_fuel = _CA_FUEL_TO_GCAM_KEY.get(aeo_key)
+    if gcam_fuel is not None and sc != "High_ZTC":
+        ratio = _gcam_fuel_ratio(gcam_fuel, sc, year, base_year=base_year)
+    if ratio is None:
+        ratio = _aeo_fuel_ratio(aeo_key, scenario, year, base_year=base_year)
+    if ratio is None:
+        raise ValueError(f"No price ratio (GCAM or AEO) for fuel {aeo_key!r}, scenario {sc!r}.")
+    return base_mmbtu * ratio
 
 # FUEL_PRICE[province] = {"Natural_Gas", "Electricity", "Oil"} in 2025-real
 # CAD/MMBtu at CA_YEAR (2023) — the base-year price used wherever a function
 # is called without an explicit scenario/year override (matched-facility
 # Stage 2c diagnostics, unmatched-facility Stage 3b baseline LCOH). Current
-# and Net_Zero are identical at CA_YEAR since the two CER scenarios only
-# diverge from ~2026 onward, so either scenario's file gives the same value.
+# and Net_Zero are identical at CA_YEAR (both clamp to the 2025 AEO ratio of
+# 1.0 at that year, times the CER-observed 2025 province base): the base
+# price itself, not just the ratio, is defined at 2025.
 FUEL_PRICE = {
     prov: {
         "Natural_Gas": get_ca_fuel_price(prov, "Natural_Gas", "Current", CA_YEAR),
@@ -519,26 +752,54 @@ NG_BOILER_PARAMS        = NG_BOILER_PARAMS_CAD
 ELECTRODE_BOILER_PARAMS = ELECTRODE_BOILER_PARAMS_CAD
 LOW_PROCESS_OVEN_PARAMS = LOW_PROCESS_OVEN_PARAMS_CAD
 
-def calculate_ng_boiler_lcoh_cad(useful_heat_pj, capacity_kw, province,
-                                    ng_price_override=None):
-    """Return NG boiler LCOH in 2025 CAD/MMBtu.
-    *ng_price_override*: if supplied, replaces the base-year 2025 price from
-    FUEL_PRICE so callers can pass a scenario/year-escalated price (still in
-    real 2025 CAD — e.g. from get_ca_fuel_price(), CER-sourced) for
-    future-year comparisons.
+def calculate_ng_boiler_lcoh_cad(boiler_heat_by_fuel, capacity_kw, province,
+                                    scenario="Current", year=CA_YEAR, price_fn=None):
+    """Return NG-boiler-CAPEX-curve LCOH in 2025 CAD/MMBtu.
+
+    *boiler_heat_by_fuel*: {fuel: useful_heat_pj} for the facility's ACTUAL
+    reported boiler-share fuel mix (see compute_boiler_heat_by_fuel_ca()/
+    compute_boiler_heat_by_fuel_us() in
+    03a_us_proxy_model_functions_stage2.py) — NOT an assumption that the
+    facility burns 100% Natural Gas. Each fuel's own useful-heat share is
+    converted back to fuel-input PJ using that SAME fuel's own
+    BOILER_EFFICIENCY (+ STEAM_DIST_EFF), then priced at that fuel's own
+    CAD/MMBtu trajectory. A plain float is also accepted as a shortcut for
+    quick one-off calls, and is treated as a 100% Natural Gas price.
+
+    CAPEX and fixed O&M are the same regardless of fuel mix: every facility
+    is costed on the NG boiler cost curve (NG_BOILER_PARAMS_CAD), since no
+    dedicated boiler capex curve exists in this pipeline for the other 8
+    TEMP_FUELS buckets (see README "Known limitations"). Only the fuel/opex
+    side is fuel-mix-specific.
+
+    *scenario*/*year*: which CAD/MMBtu price trajectory to read each fuel
+    at (via *price_fn*, default get_ca_fuel_price — still real 2025 CAD
+    either way). Defaults to the base year (CA_YEAR) under the Current
+    Measures scenario, i.e. the same price point FUEL_PRICE was built from,
+    so callers that don't need scenario/year escalation get equivalent
+    base-year pricing without having to pass it explicitly.
     """
-    if useful_heat_pj <= 0 or capacity_kw <= 0: return np.nan
+    if isinstance(boiler_heat_by_fuel, dict):
+        boiler_heat_by_fuel = {f: v for f, v in boiler_heat_by_fuel.items() if v}
+    else:
+        boiler_heat_by_fuel = {"Natural Gas": float(boiler_heat_by_fuel or 0.0)}
+    total_heat_pj = sum(boiler_heat_by_fuel.values())
+    if total_heat_pj <= 0 or capacity_kw <= 0: return np.nan
+    price_fn = price_fn or get_ca_fuel_price
     capital_cost, fixed_om = _scale_cost(NG_BOILER_PARAMS_CAD, capacity_kw)
-    fuel_burned_pj = useful_heat_pj / (BOILER_EFFICIENCY["Natural Gas"] * STEAM_DIST_EFF)
-    ng_price = ng_price_override if ng_price_override is not None else FUEL_PRICE[province]["Natural_Gas"]
-    fuel_cost_yr   = fuel_burned_pj * PJ_TO_MMBTU * ng_price
-    annual_heat_mmbtu = useful_heat_pj * PJ_TO_MMBTU
+    fuel_cost_yr = 0.0
+    for fuel, heat_pj in boiler_heat_by_fuel.items():
+        if heat_pj <= 0: continue
+        eff = BOILER_EFFICIENCY.get(fuel, 0.70)
+        fuel_burned_pj = heat_pj / (eff * STEAM_DIST_EFF)
+        fuel_cost_yr += fuel_burned_pj * PJ_TO_MMBTU * price_fn(province, fuel, scenario, year)
+    annual_heat_mmbtu = total_heat_pj * PJ_TO_MMBTU
     tax_rate = FEDERAL_TAX + PROVINCE_TAX[province]
     pv_costs, pv_heat = capital_cost, 0.0
-    for year in range(1, LIFETIME + 1):
-        tax_shield = capital_cost * _depreciation(year) * tax_rate
-        pv_costs += (fuel_cost_yr + fixed_om - tax_shield) / ((1 + DISCOUNT_RATE) ** year)
-        pv_heat  += annual_heat_mmbtu / ((1 + DISCOUNT_RATE) ** year)
+    for yr_i in range(1, LIFETIME + 1):
+        tax_shield = capital_cost * _depreciation(yr_i) * tax_rate
+        pv_costs += (fuel_cost_yr + fixed_om - tax_shield) / ((1 + DISCOUNT_RATE) ** yr_i)
+        pv_heat  += annual_heat_mmbtu / ((1 + DISCOUNT_RATE) ** yr_i)
     return np.nan if pv_heat == 0 else pv_costs / pv_heat
 
 def calculate_electrode_boiler_lcoh_cad(useful_heat_pj, capacity_kw, province,
@@ -566,19 +827,28 @@ def calculate_electrode_boiler_lcoh_cad(useful_heat_pj, capacity_kw, province,
         pv_heat  += annual_heat_mmbtu / ((1 + DISCOUNT_RATE) ** year)
     return np.nan if pv_heat == 0 else pv_costs / pv_heat
 
-def calculate_ng_boiler_lcoh_cad_components(useful_heat_pj, capacity_kw, province,
-                                             ng_price_override=None):
+def calculate_ng_boiler_lcoh_cad_components(boiler_heat_by_fuel, capacity_kw, province,
+                                             scenario="Current", year=CA_YEAR, price_fn=None):
     """Same inputs as calculate_ng_boiler_lcoh_cad(), but returns the
     (capital, fixed_om, variable) levelized CAD/MMBtu breakdown instead of
     the single total. Uses the same shared _lcoh_pv_components() engine as
     the USD *_components() functions, so capital + fixed_om + variable ==
     calculate_ng_boiler_lcoh_cad(...) exactly."""
-    if useful_heat_pj <= 0 or capacity_kw <= 0: return np.nan, np.nan, np.nan
+    if isinstance(boiler_heat_by_fuel, dict):
+        boiler_heat_by_fuel = {f: v for f, v in boiler_heat_by_fuel.items() if v}
+    else:
+        boiler_heat_by_fuel = {"Natural Gas": float(boiler_heat_by_fuel or 0.0)}
+    total_heat_pj = sum(boiler_heat_by_fuel.values())
+    if total_heat_pj <= 0 or capacity_kw <= 0: return np.nan, np.nan, np.nan
+    price_fn = price_fn or get_ca_fuel_price
     capital_cost, fixed_om = _scale_cost(NG_BOILER_PARAMS_CAD, capacity_kw)
-    fuel_burned_pj = useful_heat_pj / (BOILER_EFFICIENCY["Natural Gas"] * STEAM_DIST_EFF)
-    ng_price = ng_price_override if ng_price_override is not None else FUEL_PRICE[province]["Natural_Gas"]
-    fuel_cost_yr = fuel_burned_pj * PJ_TO_MMBTU * ng_price
-    annual_heat_mmbtu = useful_heat_pj * PJ_TO_MMBTU
+    fuel_cost_yr = 0.0
+    for fuel, heat_pj in boiler_heat_by_fuel.items():
+        if heat_pj <= 0: continue
+        eff = BOILER_EFFICIENCY.get(fuel, 0.70)
+        fuel_burned_pj = heat_pj / (eff * STEAM_DIST_EFF)
+        fuel_cost_yr += fuel_burned_pj * PJ_TO_MMBTU * price_fn(province, fuel, scenario, year)
+    annual_heat_mmbtu = total_heat_pj * PJ_TO_MMBTU
     tax_rate = FEDERAL_TAX + PROVINCE_TAX[province]
     return _lcoh_pv_components(capital_cost, fixed_om, fuel_cost_yr,
                                 annual_heat_mmbtu, tax_rate)
@@ -654,9 +924,12 @@ for idx, row in ghgrp[ghgrp["is_us_matched"]].iterrows():
         continue
 
     # ── Diagnostic USD LCOH (stored for reference only, not used downstream) ──
-    ng_price_usd   = us_ng_price_usd_mmbtu(state_raw)
+    # 2025 = AEO's own base year (all _AEO_PRICES/AEO_PRICE_RATIO series are
+    # normalized to 2025=1.0), so this is an unescalated base-year price.
     elec_price_usd = us_elec_price_usd_kwh(state_raw)
-    ng_lcoh_usd    = calculate_ng_boiler_lcoh_usd(boiler_heat_pj, boiler_capacity_kw, ng_price_usd)
+    ng_lcoh_usd    = calculate_ng_boiler_lcoh_usd(
+        compute_boiler_heat_by_fuel_us(row), boiler_capacity_kw,
+        lambda f: get_us_ca_bucket_fuel_price(f, state_raw, "Current", 2025))
     eb_lcoh_usd    = calculate_electrode_boiler_lcoh_usd(boiler_heat_pj, boiler_capacity_kw, elec_price_usd)
     ghgrp.loc[idx, "NG_Boiler_LCOH_USD_per_GJ"]        = (ng_lcoh_usd  / GJ_PER_MMBTU if not np.isnan(ng_lcoh_usd)  else np.nan)
     ghgrp.loc[idx, "Electrode_Boiler_LCOH_USD_per_GJ"] = (eb_lcoh_usd  / GJ_PER_MMBTU if not np.isnan(eb_lcoh_usd)  else np.nan)
@@ -666,7 +939,8 @@ for idx, row in ghgrp[ghgrp["is_us_matched"]].iterrows():
     province = row["province"]   # already upper-stripped in Stage 1
     if province not in FUEL_PRICE:
         continue
-    ng_cap, ng_fom, ng_var = calculate_ng_boiler_lcoh_cad_components(boiler_heat_pj, boiler_capacity_kw, province)
+    ng_cap, ng_fom, ng_var = calculate_ng_boiler_lcoh_cad_components(
+        compute_boiler_heat_by_fuel_us(row), boiler_capacity_kw, province)
     eb_cap, eb_fom, eb_var = calculate_electrode_boiler_lcoh_cad_components(boiler_heat_pj, boiler_capacity_kw, province)
     ghgrp.loc[idx, "NG_Boiler_LCOH_CAD_Capital_per_GJ"]  = ng_cap / GJ_PER_MMBTU
     ghgrp.loc[idx, "NG_Boiler_LCOH_CAD_FixedOM_per_GJ"]  = ng_fom / GJ_PER_MMBTU
@@ -730,6 +1004,19 @@ def compute_blended_wef_eta_us(row):
     return num_ef / den, num_eta / den
 
 def breakeven(ef_fuel_kg_mmbtu, eta_boiler, ef_grid_kg_kwh, elec_eff):
+    """Fossil-boiler vs. electrode-boiler emissions breakeven, per Eq. A27's
+    grid-EF threshold: electrifying reduces emissions iff ef_grid_kg_kwh is
+    below eboiler_rhs_kg_per_kWh (equivalently, fuel_term > eb_rhs below).
+    PRECONDITION (not checked here): eta_boiler and elec_eff must both be
+    > 0, since both are divisors. This holds at every current call site --
+    eta_boiler always comes from compute_blended_wef_eta_ca()/_us() (both
+    guarded to fall back to BOILER_EFFICIENCY["Natural Gas"], never 0, when
+    their own denominator would be 0), and elec_eff is always the fixed
+    constant ELECTRODE_EFF -- but that safety lives in the CALLERS, not
+    here. A future caller passing either as 0 would raise ZeroDivisionError
+    rather than fail silently, which is preferable to a NaN/inf sneaking
+    into a breakeven result -- but if a caller ever legitimately needs to
+    pass an unguaranteed value, guard it before calling, not after."""
     fuel_term = ef_fuel_kg_mmbtu / (eta_boiler * CONV_FACTOR)
     eb_rhs = ef_grid_kg_kwh / elec_eff
     return {"fuel_term_kg_per_kWh": round(fuel_term, 8), "eboiler_rhs_kg_per_kWh": round(eb_rhs, 8),
@@ -754,10 +1041,11 @@ for idx, row in ghgrp[ghgrp["is_us_matched"]].iterrows():
     for scenario in ["Current", "Net_Zero"]:
         for year in ANALYSIS_YEARS_US:
             ef_grid = us_grid_ef_scenario(state_raw, year, scenario)
-            # Breakeven now spans all tiers' boiler share (see gate above), so
-            # the electrical efficiency is still ELECTRODE_EFF — this breakeven
-            # compares fossil boiler vs. electrode boiler specifically, not an
-            # EAF (MED_HIGH_ELEC_EFF applies only to the separate MAC electrification stage).
+            # The breakeven spans all tiers' boiler share (per the gate above),
+            # so the electrical efficiency used here is ELECTRODE_EFF — this
+            # breakeven compares fossil boiler vs. electrode boiler
+            # specifically, not an EAF (MED_HIGH_ELEC_EFF applies only to the
+            # separate MAC electrification stage).
             stage_eff = ELECTRODE_EFF
             bk = breakeven(wef_kg_mmbtu, eta_boiler, ef_grid, stage_eff)
             us_breakeven_rows.append({"ca_facility_id": row["facility_id"], "us_facility_id": us_id,
