@@ -1,0 +1,7 @@
+unit,unit_or_coeff_temp_C,steam_inflow_temp_C_python,steam_inflow_temp_C_units_csv,resolved_temp_C,temp_source,steam_generated_in_unit_kJ_hr,steam_generated_temp_C
+Clarification,4.0,,,4.0,unit/coefficient,0.0,
+Seperator,4.0,,,4.0,unit/coefficient,0.0,
+Pasturization,100,100.0,25.0,100.0,unit/coefficient,0.0,
+Homogenization,70.0,,,70.0,unit/coefficient,0.0,
+Cooler,7.0,,,7.0,unit/coefficient,0.0,
+Packaging,7.0,,,7.0,unit/coefficient,0.0,

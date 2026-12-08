@@ -1,0 +1,59 @@
+name,components,flow_type,temperature,pressure,composition,origin,destination,mass_flow_rate,elec_flow_rate,heat_flow_rate,combustion_energy_content,Set shear,In or out,Set calc
+Beet,"['soil', 'stone', 'organic matter', 'water', 'sucrose', 'pulp']",input,25,1,"[np.float64(0.0853314527503526), np.float64(0.011283497884344145), np.float64(0.010578279266572637), np.float64(0.669605077574048), np.float64(0.1874894217207334), np.float64(0.035712270803949224)]",,Fluming washing,48561.537000000004,nan,0,0,,,
+Limestone,['CaCO3'],input,25,1,[1],,Lime kiln,1820.1244645591864,nan,0,0,,,
+Electricity (fluming),,Electricity,25,1,[1],,Fluming washing,0,56.927912840508014,0,0,False,In,False
+Water (fluming),['water'],Water,25,1,[1],,Fluming washing,62385.70750000001,0,0,0,False,In,False
+Pure beet,"['water', 'sucrose', 'pulp']",Process flow,25,1,"[np.float64(0.75), np.float64(0.21), np.float64(0.04)]",Fluming washing,Slicing,43356.069,0,0,0,False,Out,True
+Wastewater,"['water', 'soil', 'stone', 'organic matter']",Waste water,25,1,"[np.float64(0.9229859820976186), np.float64(0.06130721161965883), np.float64(0.008106738726566457), np.float64(0.007600067556156053)]",Fluming washing,,67591.17550000001,0,0,0,False,Out,False
+Electricity (slicing),,Electricity,25,1,[1],,Slicing,0,152.47722482334,0,0,False,In,False
+Cossette,"['water', 'sucrose', 'pulp']",Process flow,25,1,"[np.float64(0.75), np.float64(0.21), np.float64(0.04)]",Slicing,Diffuser,43356.069,0,0,0,False,Out,True
+Electricity (diffuser),,Electricity,25,1,[1],,Diffuser,0,50.82562599159601,0,0,False,In,False
+Hot water (diffuser),['water'],Hot water,60,1,[1],,Diffuser,41188.26555000001,0,6031609.607142002,0,False,In,False
+Steam (diffuser),['water'],Steam,121,1,[1],,Diffuser,4355.839644607464,0,11368488.620814443,0,False,In,False
+Raw juice,"['sucrose', 'water']",Process flow,71.1,1,"[np.float64(0.12), np.float64(0.88)]",Diffuser,Juice heater,75873.12075,0,13399743.65981416,0,False,Out,True
+Sugar beet pulp,"['pulp', 'water']",Process flow,71.1,1,"[np.float64(0.19999999999999998), np.float64(0.8000000000000002)]",Diffuser,Pulp press,8671.213800000001,0,1607886.0926428144,0,False,Out,True
+Steam condensate (from diffuser),['water'],Condensate,82.2,1,[1],Diffuser,,4355.839644607464,0,1042460.4517777524,0,False,Out,False
+Steam (Juice heater),['water'],Steam,121,1,[1],,Juice heater,2351.5484095300026,0,6137404.8441228345,0,False,In,False
+Condensate (Juice heater),['water'],Condensate,82.2,1,[1],Juice heater,,2351.5484095300026,0,562783.852801086,0,False,Out,False
+Heated juice,"['water', 'sucrose']",Process flow,85,1,"[np.float64(0.88), np.float64(0.12)]",Juice heater,Carbonation,75873.12075,0,17440013.4401052,0,False,Out,True
+Thin juice,"['water', 'sucrose']",Process flow,84.59251973034172,1,"[np.float64(0.88), np.float64(0.12)]",Carbonation,Sulfonation,75873.12075,0,17321572.4171149,0,False,Out,True
+Exhaust (Lime kiln),"['Air', 'CO2']",Process flow,315.6,1,"[np.float64(0.9546211404247), np.float64(0.045378859575300017)]",Lime kiln,Carbonation,17636.47439201091,0,5241948.811591447,0,True,In,False
+Calcium hydroxide,['CaO2H2'],Process flow,126,1,[1],Lime slaker,Carbonation,1347.413916832111,0,164387.29841426868,0,True,In,False
+Exhaust (Carbonation),"['Air', 'water']",Exhaust,204.4,1,"[np.float64(0.9809074537824896), np.float64(0.019092546217510453)]",Carbonation,,17163.85295294717,0,3976478.1099844156,0,False,Out,False
+Precipitate,['CaCO3'],Waste,204.4,1,[1],Carbonation,,1820.1244645591864,0,302092.95398874616,0,False,Out,False
+Electricity (Carbonation),,Electricity,25,1,[1],,Carbonation,0,81.70415766931242,0,0,False,In,False
+Quicklime,['CaO'],Process flow,121.1,1,[1],Lime kiln,Lime slaker,1019.7922770000001,0,78682.34185556759,0,False,Out,True
+Air (Lime kiln),['Air'],Air,25,1,[1],,Lime kiln,16836.151297172473,0,0,0,False,In,False
+Natural gas (Lime kiln),['Natural gas'],Fuel,25,1,[1],,Lime kiln,0,0,0,9532735.85521895,False,In,False
+Water (Lime slaker),['water'],Water,87.5,1,[1],,Lime slaker,327.70165577469714,0,85693.9829850833,0,False,In,False
+Sulfonated juice,"['water', 'sucrose']",Process flow,[79.49345924],1,"[np.float64(0.88), np.float64(0.12)]",Sulfonation,Evaporator,75873.12075,0,[15839444.35994041],0,False,Out,True
+Sludge,"['water', 'SO2']",Waste water,[79.49345924],1,"[np.float64(0.1), np.float64(0.9)]",Sulfonation,,1.2645520125,0,[68.38512188],0,False,Out,False
+Sulfur,['SO2'],Process flow,25,1,[1],,Sulfonation,1.13809681125,0,0,0,False,In,False
+Water (Sulfonation),['water'],Water,25,1,[1],,Sulfonation,0.12645520125,0,0,0,False,In,False
+Thick juice,"['water', 'sucrose']",Process flow,93.3,1,"[np.float64(0.28), np.float64(0.72)]",Evaporator,Crystallizer,12645.520125000001,0,1784174.239328586,0,False,Out,True
+Steam (Evaporator),['water'],Steam,121.1,1,[1],,Evaporator,21075.866875000003,0,55010812.226465255,0,False,In,False
+Cooling water (Into evaporator),['water'],Cooling water,25,1,[1],,Evaporator,758731.2075,0,0,0,False,In,False
+Cooling water (Out of evaporator),['water'],Cooling water,37.8,1,[1],Evaporator,,758731.2075,0,40634001.563903995,0,False,Out,False
+Moisture,['water'],Waste water,[72.42354027],1,[1],Evaporator,,63227.60062500001,0,[12545626.36448026],0,False,Out,False
+Condensate (Evaporator),['water'],Condensate,82.2,1,[1],Evaporator,,21075.866875000003,0,5043977.624686002,0,False,Out,False
+Massecuite,"['water', 'sucrose']",Process flow,54.4,1,"[np.float64(0.08000000000000004), np.float64(0.9199999999999998)]",Crystallizer,Centrifuge,9896.494010869566,0,429848.1211218089,0,False,Out,True
+Steam (Crystallizer),['water'],Steam,137.8,1,[1],,Crystallizer,5498.05222826087,0,14526283.957615076,0,False,In,False
+Condensate (Crystallizer),['water'],Condensate,82.2,1,[1],Crystallizer,,5498.05222826087,0,1315820.2499180872,0,False,Out,False
+Wastewater (Crystallizer),['water'],Waste water,35,1,[1],Crystallizer,,2749.026114130435,0,115019.25261521741,0,False,Out,False
+Electricity (Crystallizer),,Electricity,25,1,[1],,Crystallizer,0,99.2000877066694,0,0,False,In,False
+Molasses,"['water', 'sucrose']",Process flow,37.8,1,"[0.5, 0.5]",Centrifuge,,1415.1986435543479,0,49144.754175525704,0,False,Out,False
+Sugar (From centrifuge),"['water', 'sucrose']",Process flow,37.8,1,"[np.float64(0.009918319719953382), np.float64(0.9900816802800467)]",Centrifuge,Granulator,8481.295367315217,0,138000.00604077204,0,False,Out,True
+Electricity (Centrifuge),,Electricity,25,1,[1],,Centrifuge,0,119.49777767186286,0,0,False,In,False
+Final sugar,"['water', 'sucrose']",Product,67.6828697391736,1,"[0.0004999999999999449, 0.9995]",Granulator,,8401.3758561509,0,445902.27346886456,0,False,Out,False
+Exhaust (Granulator),"['water', 'Air']",Exhaust,104.4,1,"[np.float64(0.08873142640724284), np.float64(0.9112685735927571)]",Granulator,,900.6900305819183,0,271727.5112348707,0,False,Out,False
+Steam (Granulator),['water'],Steam,121.1,1,[1],,Granulator,273.59017313920054,0,714106.6951518537,0,False,In,False
+Condensate (Granulator),['water'],Condensate,82.2,1,[1],Granulator,,273.59017313920054,0,65476.91346850455,0,False,Out,False
+Air (Granulator),['Air'],Air,25,1,[1],,Granulator,820.7705194176016,0,0,0,False,In,False
+Pressed pulp,"['water', 'pulp']",Process flow,71.1,1,"[np.float64(0.5333333333333334), np.float64(0.4666666666666665)]",Pulp press,Pulp drying,3716.234485714287,0,652157.7905530314,0,False,Out,True
+Wastewater (Pulp press),['water'],Waste water,71.1,1,[1],Pulp press,,4954.979314285715,0,955728.3020897829,0,False,Out,False
+Electricity (Pulp press),,Electricity,25,1,[1],,Pulp press,0,99.96633662245739,0,0,False,In,False
+Final pulp,"['water', 'pulp']",Product,25,1,"[0.020000000000000018, 0.98]",Pulp drying,,1769.6354693877552,0,0,0,False,Out,False
+Exhaust (Pulp drying),"['water', 'Air']",Exhaust,[235.19619223],1,"[np.float64(0.039313795568263046), np.float64(0.960686204431737)]",Pulp drying,,49514.40043346941,0,15695338.308230901,0,False,Out,False
+Fuel (Pulp drying),['Natural gas'],Fuel,25,1,[1],,Pulp drying,0,0,0,17132618.09906137,False,In,False
+Air (Pulp drying),['Air'],Air,25,1,[1],,Pulp drying,47567.80141714288,0,0,0,False,In,False
+Electricity (Pulp drying),,Electricity,25,1,[1],,Pulp drying,0,105.6115722953841,0,0,False,In,False

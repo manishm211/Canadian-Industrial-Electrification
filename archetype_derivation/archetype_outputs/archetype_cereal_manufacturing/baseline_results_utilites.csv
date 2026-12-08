@@ -1,0 +1,12 @@
+Unit name,Temperature,Heat demand (Steam kJ),Heat demand (Fuel kJ),Electricity demand (kWh),Heat produced (kJ),Fuel produced (kJ),Electricity produced (kWh),Waste heat (kJ),Compressed air demand (kg),Compressed air produced (kg)
+Grain Cleaning,20,0,0,0.0,0,0,0,0,0,0
+Miller,20,0,0,0.0,0,0,0,0,0,0
+Mixer,75,121848.0374736842,0,0,0,0,0,0,0,0
+Cooker,120,147284.47999999998,0,0,0,0,0,0,0,0
+Delumper,95,0,0,0.0,0,0,0,0,0,0
+Dryer,100,0,434113.33271748654,0,0,0,0,445099.0242757333,0,0
+Cooler,20,0,0,0,0,0,0,0,0,0
+Flaker,20,0,0,0.0,0,0,0,0,0,0
+Toaster,105,194266.1264010228,0,0,0,0,0,0,0,0
+Coating,80,6267.458160683762,0,0,0,0,0,0,0,0
+Cooler 2,20,0,0,0,0,0,0,0,0,0

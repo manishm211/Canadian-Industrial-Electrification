@@ -1,0 +1,50 @@
+name,components,flow_type,temperature,pressure,composition,origin,destination,mass_flow_rate,elec_flow_rate,heat_flow_rate,combustion_energy_content,Set shear,In or out,Set calc
+Feed Oil,['Oil'],input,25,1,[1],,Crude Oil Storage,100000,0,0,0,,,
+Electricity (Storage),,Electricity,25,1,[1],,Crude Oil Storage,0,0.0,0,0,,In,False
+Crude Oil,['Oil'],Process Stream,25,1,[1],Crude Oil Storage,Degumming,100000,0,0,0,,Out,True
+Oil,['Oil'],Process Stream,25,1,[1],Degumming,Gum Seperator,100400.0,0,13137208.0,0,,Out,True
+Steam (Degumming),Water,Steam,25,1,[1],,Degumming,6458.804326450344,0,14596897.777777778,0,,In,False
+Condensate (Degumming),Water,Condensate,25,1,[1],Degumming,,6458.804326450344,0,0,0,,Out,False
+Water (Degumming),['Water'],Water,25,1,[1],,Degumming,100.0,0,0,0,,In,False
+Phosphoric Acid,['H2SO4'],Process Stream,25,1,[1],,Degumming,300.0,0,0,0,,In,False
+Electricity (Gum Seperator),,Electricity,25,1,[1],,Gum Seperator,0,0.0,0,0,,In,False
+Gum,['Oil'],Waste,25,1,[1],Gum Seperator,,1004.0,0,131372.08000000007,0,,Out,False
+Degummed Oil,['Oil'],Process Stream,25,1,[1],Gum Seperator,Bleach Tank,99396.0,0,13005835.92,0,,Out,True
+Steam (Bleach Tank),Water,Steam,25,1,[1],,Bleach Tank,1805.0741061946906,0,4079467.480000001,0,,In,False
+Condensate (Bleach Tank),Water,Condensate,25,1,[1],Bleach Tank,,1805.0741061946906,0,0,0,,Out,False
+Electricity (Bleach Tank),,Electricity,25,1,[1],,Bleach Tank,0,0.0,0,0,,In,False
+Bleaching Earth,['Bleach'],Process Stream,25,1,[1],,Bleach Tank,496.98,0,0,0,,In,False
+Bleaching Oil,['Oil'],Process Stream,25,1,[1],Bleach Tank,Bleach Filter,99892.98,0,16677356.652,0,,Out,True
+Electricity (Bleach Filter),,Electricity,25,1,[1],,Bleach Filter,0,0.0,0,0,,In,False
+Bleach,['Waste'],Waste,25,1,[1],Bleach Filter,,699.25086,0,116741.49656400084,0,,Out,False
+Debleached Oil,['Oil'],Process Stream,25,1,[1],Bleach Filter,Deodorizer,99193.72914,0,16560615.155436,0,,Out,True
+Electricity (Deodorizer),,Electricity,25,1,[1],,Deodorizer,0,0.0,0,0,,In,False
+Steam (Deodorizer),Water,Steam,25,1,[1],,Deodorizer,10739.902926902654,0,24272180.6148,0,,In,False
+Condensate (Deodorizer),Water,Condensate,25,1,[1],Deodorizer,,10739.902926902654,0,0,0,,Out,False
+Vapors,['PFAD'],Process Stream,25,1,[1],Deodorizer,Fatty Acid Condenser,4166.13662388,0,1704783.106491696,0,,Out,True
+Refined Oil,['Oil'],Process Stream,25,1,[1],Deodorizer,Conditioning Tank,95027.59251612,0,38885290.85759631,0,,Out,True
+Electricity (Fatty Acid Condenser),,Electricity,25,1,[1],,Fatty Acid Condenser,0,0.0,0,0,,In,False
+Fatty Acids,['Fatty Acids'],Product,25,1,[1],Fatty Acid Condenser,,4166.13662388,0,232470.423612504,0,,Out,False
+Waste Heat (Fatty Acid Condenser),,Waste heat,25,1,[1],Fatty Acid Condenser,,0,0,1472312.682879192,0,,Out,False
+Waste Heat (Conditioning Tank),,Waste heat,25,1,[1],Conditioning Tank,,0,0,30047724.753597148,0,,Out,False
+Conditioned Oil,['Oil'],Process Stream,25,1,[1],Conditioning Tank,Crystallizer,95027.59251612,0,8837566.10399916,0,,Out,True
+Crystallized Oil,"['Olein', 'Stearin']",Process Stream,25,1,"[0.75, 0.25]",Crystallizer,Filter Membrane,95027.59251612,0,2651269.8311997484,0,,Out,True
+Electricity (Crystallizer),,Electricity,25,1,[1],,Crystallizer,0,0.0,0,0,,In,False
+Cooling Water (Crystallizer),['Water'],Cooling water,25,1,[1],,Crystallizer,147785.386354501,0,-6186296.272799412,0,,In,False
+Water (Crystallizer),['Water'],Water,25,1,[1],Crystallizer,,147785.386354501,0,0,0,,Out,False
+Stearin,['Stearin'],Process Stream,25,1,[1],Filter Membrane,Stearin Melting,23756.89812903,0,0,0,,Out,True
+Olein,['Olein'],Process Stream,25,1,[1],Filter Membrane,Olein Polish Filter,71270.69438709,0,0,0,,Out,True
+Electricity (Olein Filter),,Electricity,25,1,[1],,Olein Polish Filter,0,0.0,0,0,,In,False
+Clean Olein,['Olein'],Process Stream,25,1,[1],Olein Polish Filter,Preheater,71270.69438709,0,0,0,,Out,True
+Electricity (Stearin Melting),,Electricity,25,1,[1],,Stearin Melting,0,0.0,0,0,,In,False
+Steam (Stearin Melting),Water,Steam,25,1,[1],,Stearin Melting,2838.2134932911945,0,6414362.4948381,0,,In,False
+Condensate (Stearin Melting),Water,Condensate,25,1,[1],Stearin Melting,,2838.2134932911945,0,0,0,,Out,False
+Liquid Stearin,['Stearin'],Process Stream,25,1,[1],Stearin Melting,Blender,23756.89812903,0,5772926.24535429,0,,Out,True
+Steam (Olein Preaheat),Water,Steam,25,1,[1],,Preheater,3258.6895663713713,0,7364638.419999299,0,,In,False
+Condensate (Olein Preaheat),Water,Condensate,25,1,[1],Preheater,,3258.6895663713713,0,0,0,,Out,False
+Hot Olein,['Olein'],Process Stream,25,1,[1],Preheater,Blender,71270.69438709,0,6628174.577999369,0,,Out,True
+Blended Oil,['Oil'],Process Stream,25,1,[1],Blender,Polisher,95027.59251612,0,12401100.82335366,0,,Out,True
+Electricity (Blender),,Electricity,25,1,[1],,Blender,0,0.0,0,0,,In,False
+Additives,['Additives'],Process Stream,25,1,[1],,Blender,95.02759251612,0,0,0,,In,False
+Electricity (Polishing),,Electricity,25,1,[1],,Polisher,0,0.0,0,0,,In,False
+Finished Oil,['Oil'],Product,25,1,[1],Polisher,,95027.59251612,0,0,0,,Out,False

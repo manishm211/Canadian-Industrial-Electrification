@@ -1,0 +1,31 @@
+name,components,flow_type,temperature,pressure,composition,origin,destination,mass_flow_rate,elec_flow_rate,heat_flow_rate,combustion_energy_content,Set shear,In or out,Set calc
+Phosphate Rock,['Phosphate'],input,25,1,[1],,Blending and Grinding,10000,0,0,0,,,
+Electricity (Grinding),,Electricity,0,1,[1],,Blending and Grinding,0,300.0,0,0,,In,
+Phosphate Powder,['Phosphate'],Process stream,20,1,[1],Blending and Grinding,Reactor,10000,0,0,0,,Out,True
+Electricity (Reactor),,Electricity,0,1,[1],,Reactor,0,230.0,0,0,,In,
+Water (Reactor),['Water'],Water,20,1,[1],,Reactor,3333.333333333333,0,0,0,,In,False
+Sulfuric Acid,['H2SO4'],Process stream,20,1,[1],,Reactor,10752.640845070422,0,0,0,,In,False
+Process Stream 1,"['H3PO4', 'Other']",Process stream,75,1,"[0.3442366652453758, 0.6557633347546242]",Reactor,Filtration,24085.974178403754,0,1600000,0,,Out,True
+Electricity (Filtration),,Electricity,0,1,[1],,Filtration,0,313.1176643192488,0,0,,In,
+Process Stream 2,"['H3PO4', 'Water']",Process stream,75,1,"[0.5, 0.5]",Filtration,Evaporator,24085.974178403754,0,1600000,0,,Out,True
+Water (Filtration),['Water'],Water,20,1,[1],,Filtration,9115.989963032302,0,0,0,,In,False
+Wastewater (Filtration),['Water'],Water,20,1,[1],Filtration,,9115.989963032302,0,0,0,,Out,False
+Steam (Evaporator),Water,Steam,25,1,[1],,Evaporator,2293.9023027051194,0,5184219.20411357,0,,In,False
+Condensate (Evaporator),Water,Condensate,25,1,[1],Evaporator,,10322.560362173037,0,0,0,,Out,False
+Electricity (Evaporator),,Electricity,0,1,[1],,Evaporator,0,0.02,0,0,,In,
+Process Stream 3,"['H3PO4', 'Water']",Process stream,102.5,1,"[0.75, 0.25]",Evaporator,MAP Reactor,16057.316118935836,0,6265797.283702213,0,,Out,True
+Electricity (MAP Reactor),,Electricity,0,1,[1],,MAP Reactor,0,112.40121283255085,0,0,,In,
+Process Stream 4,"['MAP', 'DAP', 'Water']",Process stream,110,1,"[0.355, 0.433, 0.212]",MAP Reactor,Granulation,19213.370294143577,0,13987487.630924433,0,,Out,True
+Ammonia,['NH3'],Process stream,102.5,1,[1],,MAP Reactor,3156.0541752077406,0,0,0,,In,False
+Electricity (Granulation),,Electricity,0,1,[1],,Granulation,0,153.7069623531486,0,0,,In,
+Granules,"['MAP', 'DAP', 'Water']",Process stream,110,1,"[0.355, 0.433, 0.212]",Granulation,Dryer,19213.370294143577,0,13987487.630924433,0,,Out,True
+Electricity (Dryer),,Electricity,0,1,[1],,Dryer,0,115.28022176486147,0,0,,In,
+Dried Granules,"['MAP', 'DAP', 'Water']",Process stream,110,1,"[0.444, 0.541, 0.015]",Dryer,Cooler,15370.696235314861,0,31279520.895653654,0,,Out,True
+Fuel (Dryer),['Fuel'],Fuel,25,1,[1],,Dryer,3694.878902719919,0,19213370.29414358,19213370.29414358,,In,False
+Exhaust (Dryer),['Fuel'],Exhaust,25,1,[1],Dryer,,7537.552961548635,0,0,0,,Out,False
+Electricity (Cooler),,Electricity,0,1,[1],,Cooler,0,61.482784941259446,0,0,,In,
+Cool Granules,"['MAP', 'DAP', 'Water']",Process stream,20,1,"[0.444, 0.541, 0.015]",Cooler,Blending and Grinding,15370.696235314861,0,0,0,,Out,True
+Cool Air (Cooler),['Air'],Air,10,1,[1],,Cooler,153706.9623531486,0,-31279520.895653654,0,,In,False
+Air (Cooler),['Air'],Air,20,1,[1],Cooler,,153706.9623531486,0,0,0,,Out,False
+Electricity (Finishing),,Electricity,0,1,[1],,Blending and Grinding,0,46.112088705944586,0,0,,In,
+Product Granules,['Product'],Product,20,1,[1],Blending and Grinding,,15370.696235314861,0,0,0,,Out,False

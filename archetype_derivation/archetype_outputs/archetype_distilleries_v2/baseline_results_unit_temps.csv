@@ -1,0 +1,13 @@
+unit,unit_or_coeff_temp_C,steam_inflow_temp_C_python,steam_inflow_temp_C_units_csv,resolved_temp_C,temp_source,steam_generated_in_unit_kJ_hr,steam_generated_temp_C
+Miller,,,,,none,0.0,
+Mash Tub,,,,,none,0.0,
+Mash Cooker,100,124.0,25.0,124.0,steam_inflow,0.0,
+Mash Cooler,27.5,,,27.5,unit/coefficient,0.0,
+Fermentor,29.444,,,29.444,unit/coefficient,0.0,
+Preheater,71.1,,25.0,71.1,unit/coefficient,0.0,
+Distillation Column,95.0,,25.0,95.0,unit/coefficient,0.0,
+Centrifuge,,,,,none,0.0,
+Evaporator,90,,25.0,90.0,unit/coefficient,0.0,
+Drum Dryer,107.0,,25.0,107.0,unit/coefficient,0.0,
+Rectifyer,95,,,95.0,unit/coefficient,0.0,
+Bottler,,,25.0,110.0,MANUAL_OVERRIDE,0.0,

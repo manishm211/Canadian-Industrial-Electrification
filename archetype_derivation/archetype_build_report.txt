@@ -1,0 +1,11 @@
+archetype end-use / temperature build
+  steam distribution efficiency : 0.8  (20% loss)
+  boiler combustion efficiency  : 0.8
+  net internal steam            : False
+  archetype files used          : 29  NAICS covered: 28
+  notes / flagged units: 1
+  CHP/boiler units detected (name or on-site production columns): 0
+    archetype_meat_byproducts.py: fuel for 'Cooking and Rendering' read from flows CSV heat_flow_rate (utilities CSV shows 0)
+  CHP fuel rows: 0  -> archetypes contain no CHP; NREL CHP share is applied on top in 03a
+  fuel kJ/hr by end use: {'Boiler': 2615152188.0, 'Process heat': 1284736673.0}
+  steam heat netted against internal steam generation (kJ/hr): 0

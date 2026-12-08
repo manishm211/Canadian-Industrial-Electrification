@@ -1,0 +1,14 @@
+Unit name,Temperature,Heat demand (Steam kJ),Heat demand (Fuel kJ),Electricity demand (kWh),Heat produced (kJ),Fuel produced (kJ),Electricity produced (kWh),Waste heat (kJ),Compressed air demand (kg),Compressed air produced (kg)
+Pulper,40,503664.00000000006,0,25.0,0,0,0,0,0,0
+Screening,20,0,0,23000.0,0,0,0,10080.000000000002,0,0
+Deinking,45,6638397.500000002,0,686.0000000000001,0,0,0,0,0,0
+Washing,20,0,0,686.0000000000001,0,0,0,3558328.8666577702,0,0
+Pulp Mixer,20,0,0,0,0,0,0,0,0,0
+Stock preparation,,773341.2755142549,0,272.4370836311647,0,0,0,0,0,0
+Stock Splitter,20,0,0,0,0,0,0,0,0,0
+Forming and press,30,0,0,380.9943127948535,0,0,0,0,0,0
+Other Dryer,45,19460662.070670784,0,33.61714524660472,0,0,0,17509519.59041797,0,0
+Fourdrinier Wire,30,0,0,2001.0205503931384,0,0,0,0,0,0
+Through Air Dryer,170,0,22359517.97412431,26013.267155110723,0,0,0,19140504.800714742,0,0
+Other Paper Finishing,20,0,0,219.059091832512,0,0,0,0,0,0
+Tissue Paper Finishing,20,0,0,297.2944817726939,0,0,0,0,0,0

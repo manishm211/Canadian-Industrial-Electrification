@@ -1,0 +1,41 @@
+name,components,flow_type,temperature,pressure,composition,origin,destination,mass_flow_rate,elec_flow_rate,heat_flow_rate,combustion_energy_content,Set shear,In or out,Set calc
+Feed Potatoes,['Potatoes'],input,25,1,[1],,Washer,10000,0,0,0,,,
+Water (Washer),['Water'],Water,20,1,[1],,Washer,6500.0,0,0,0,,In,False
+Wastewater (Washer),['Water'],Wastewater,20,1,[1],Washer,,6500.0,0,0,0,,Out,False
+Clean Potatoes,['Potatoe'],Process Stream,20,1,[1],Washer,Steam Preheater,10000,0,0,0,,Out,True
+Peeled Potatoes,['Potatoe'],Process Stream,25,1,[1],Steam Preheater,Scrubber,9268.6,0,176103.4,0,,Out,True
+Peels,['Potatoe'],Process Stream,100,1,[1],Steam Preheater,,731.4,0,222345.59999999998,0,,Out,False
+Steam (Steam Preheater),Water,Steam,25,1,[1],,Steam Preheater,195.8942969518191,0,442721.1111111111,0,,In,False
+Condensate (Steam Preheater),Water,Condensate,25,1,[1],Steam Preheater,,195.8942969518191,0,0,0,,Out,False
+Water (Scrubber),['Water'],Water,20,1,[1],,Scrubber,1000.9287257019439,0,0,0,,In,False
+Wastewater (Scrubber),['Water'],Wastewater,20,1,[1],Scrubber,,1000.9287257019439,0,0,0,,Out,False
+Scrubbed Potatoes,['Potatoe'],Process Stream,20,1,[1],Scrubber,Slicer,9268.6,0,0,0,,Out,True
+Sliced Potatoes,['Potatoe'],Process Stream,20,1,[1],Slicer,Precooker,9268.6,0,0,0,,Out,True
+Hot Water (Precooker),Water,Steam,25,1,[1],,Precooker,7790.669073277769,0,1956704.4444444445,0,,In,False
+Water (Precooker),Water,Condensate,25,1,[1],Precooker,,7790.669073277769,0,0,0,,Out,False
+Blanched Potatoes,['Potatoe'],Process Stream,70,1,[1],Precooker,Cooler,9268.6,0,1761034.0,0,,Out,True
+Cooled Potatoes,['Potatoe'],Process Stream,25,1,[1],Cooler,Cooker,9268.6,0,176103.4,0,,Out,True
+Chilling (Cooler),,Chilling,20,1,,,Cooler,0,0,-1584930.6,0,,In,False
+Steam (Cooker),Water,Steam,25,1,[1],,Cooker,865.7984267453294,0,1956704.4444444445,0,,In,False
+Condensate (Cooker),Water,Condensate,25,1,[1],Cooker,,865.7984267453294,0,0,0,,Out,False
+Potatoes to Ricer,['Potatoe'],Process Stream,75,1,[1],Cooker,Ricer,4634.3,0,968568.7,0,,Out,True
+Potatoes to Mixer,['Potatoe'],Process Stream,75,1,[1],Cooker,Mixer,4634.3,0,968568.7,0,,Out,True
+Riced Potatoes,['Potatoe'],Process Stream,75,1,[1],Ricer,Drum Dryer,4634.3,0,968568.7,0,,Out,True
+Steam (Drum Dryer),Water,Steam,25,1,[1],,Drum Dryer,4187.868971399256,0,9464583.87536232,0,,In,False
+Condensate (Drum Dryer),Water,Condensate,25,1,[1],Drum Dryer,,4187.868971399256,0,0,0,,Out,False
+Dry Riced Potatoes,['Potatoe'],Process Stream,100,1,[1],Drum Dryer,Grinding and Milling,1108.2021739130432,0,336893.4608695651,0,,Out,True
+Exhaust (Drum Dryer),['Water'],Exhaust,100,1,[1],Drum Dryer,,3526.097826086957,0,9149800.726956522,0,,Out,False
+Electricity (Grinding),,Electricity,0,1,[1],,Grinding and Milling,0,110.82021739130433,0,0,,In,
+Potatoe Flakes,['Potatoe'],Product,20,1,[1],Grinding and Milling,,1108.2021739130432,0,336893.4608695651,0,,Out,False
+Mixed Potatoe,['Potatoe'],Product Stream,75,1,[1],Mixer,Conditioner,4634.3,0,968568.7,0,,Out,True
+Conditioned Potatoes,['Potatoe'],Product Stream,75,1,[1],Conditioner,Pre-Dryer,4634.3,0,968568.7,0,,Out,True
+Electricity (Conditioner),,Electricity,0,1,[1],,Conditioner,0,13.9029,0,0,,In,
+Steam (Pre Dryer),Water,Steam,25,1,[1],,Pre-Dryer,4000.644915634219,0,9041457.509333335,0,,In,False
+Condensate (Pre Dryer),Water,Condensate,25,1,[1],Pre-Dryer,,4000.644915634219,0,0,0,,Out,False
+Dry Granule Potatoes,['Potatoe'],Process Stream,100,1,[1],Pre-Dryer,Sifter,1274.4324999999997,0,387427.47999999986,0,,Out,True
+Exhaust (Pre Dryer),['Water'],Exhaust,100,1,[1],Pre-Dryer,,3359.8675000000003,0,8718452.978400001,0,,Out,False
+Sifted Potatoes,['Potatoe'],Process Stream,100,1,[1],Sifter,Dryer,1274.4324999999997,0,387427.47999999986,0,,Out,True
+Steam (Dryer),Water,Steam,25,1,[1],,Dryer,173.5080077236431,0,392128.0974554334,0,,In,False
+Condensate (Dryer),Water,Condensate,25,1,[1],Dryer,,173.5080077236431,0,0,0,,Out,False
+Product Granules,['Potatoe'],Product,100,1,[1],Dryer,,1120.3802197802195,0,340595.58681318664,0,,Out,True
+Exhaust (Dryer),['Water'],Exhaust,100,1,[1],Dryer,,154.0522802197802,0,399747.1808967032,0,,Out,False

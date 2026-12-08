@@ -1,0 +1,12 @@
+Unit name,Temperature,Heat demand (Steam kJ),Heat demand (Fuel kJ),Electricity demand (kWh),Heat produced (kJ),Fuel produced (kJ),Electricity produced (kWh),Waste heat (kJ),Compressed air demand (kg),Compressed air produced (kg)
+Feed Mixer,,0,0,0,0,0,0,0,0,0
+Feed Compressor,,0,0,0.0,0,0,0,0,0,0
+Recycle Mixer,,0,0,0,0,0,0,0,0,0
+Compressor 2,,0,0,0.0,0,0,0,0,0,0
+Pre-Heater,,272880.2648,0,0,0,0,0,0,0,0
+Reactor,,0,0,0,0,0,0,0,0,0
+High Pressure Seperator,,1109793.2481726317,0,0,0,0,0,0,0,0
+Low Pressure Seperator,,24.577139078035707,0,0,0,0,0,0,0,0
+Ethylene Cooler (1),,0,0,0,0,0,0,0,0,0
+Ethylene Cooler (2),,0,0,0,0,0,0,0,0,0
+Pelletizer,,0,0,0,0,0,0,0,0,0

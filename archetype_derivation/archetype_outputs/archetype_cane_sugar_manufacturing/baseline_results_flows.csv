@@ -1,0 +1,43 @@
+name,components,flow_type,temperature,pressure,composition,origin,destination,mass_flow_rate,elec_flow_rate,heat_flow_rate,combustion_energy_content,Set shear,In or out,Set calc
+Cane Sugar Feed,"['Sugar', 'Water']",input,25,1,"[0.98, 0.02]",,Mingler,100000,0,0,0,,,
+Sugar Water,"['Sugar', 'Water']",Process Stream,25,1,"[0.88, 0.12]",Mingler,Mixer,143478.26086956522,0,10629500.869565219,0,,Out,True
+Syrup,"['Sugar', 'Water']",Process Stream,25,1,"[0.65, 0.35]",,Mingler,43478.26086956522,0,0,0,,In,False
+Steam (Mingler),Water,Steam,25,1,[1],,Mingler,5225.9099653712965,0,11810556.52173913,0,,In,False
+Condensate (Mingler),Water,Condensate,25,1,[1],Mingler,,5225.9099653712965,0,0,0,,Out,False
+Electricity (Mixer),,Electricity,25,1,[1],,Mixer,0,0.0,0,0,,In,False
+Magma,"['Sugar', 'Water']",Process Stream,25,1,"[0.88, 0.12]",Mixer,Centrifuge,143478.26086956522,0,10629500.869565219,0,,Out,True
+Electricity (Centrifuge),,Electricity,25,1,[1],,Centrifuge,0,0.0,0,0,,In,False
+Washed Sugar,"['Sugar', 'Water']",Process Stream,25,1,"[0.9113636363636364, 0.08863636363636362]",Centrifuge,Premelter,126260.86956521739,0,9353960.765217392,0,,Out,True
+Molasses,"['Sugar', 'Water']",Process Stream,25,1,"[0.65, 0.35]",Centrifuge,ReMelter,17217.391304347824,0,1275540.104347827,0,,Out,True
+Steam (ReMelter),Water,Steam,25,1,[1],,ReMelter,448.38945748364705,0,1013360.1739130423,0,,In,False
+Condensate (ReMelter),Water,Condensate,25,1,[1],ReMelter,,448.38945748364705,0,0,0,,Out,False
+Melted Molasses,"['Sugar', 'Water']",Process Stream,25,1,"[0.65, 0.35]",ReMelter,Melter,17217.391304347824,0,2187564.260869565,0,,Out,True
+Steam (Premelter),Water,Steam,25,1,[1],,Premelter,748.3370429408144,0,1691241.7170462406,0,,In,False
+Condensate (Premelter),Water,Condensate,25,1,[1],Premelter,,748.3370429408144,0,0,0,,Out,False
+Melted Sugar,['Sugar'],Process Stream,75,1,[1],Premelter,Melter,134859.44099378883,0,12251849.739130437,0,,Out,True
+Sweet Water,['Water'],Process Stream,60,1,[1],Water Wash,Premelter,8598.571428571428,0,1375771.4285714284,0,True,In,False
+Sugar to Clarifier,"['Sugar', 'Water']",Process Stream,75,1,"[0.681, 0.319]",Melter,Clarification,152076.83229813667,0,14439414.000000002,0,,Out,True
+Phosphoric Acid,['H2PO4'],Process Stream,20,1,[1],,Clarification,228.115248447205,0,0,0,,In,False
+Lime,['Lime'],Process Stream,20,1,[1],,Clarification,380.1920807453417,0,0,0,,In,False
+Steam (Clarifier),Water,Steam,25,1,[1],,Clarification,5512.138376298575,0,12457432.73043478,0,,In,False
+Condensate (Clarifier),Water,Condensate,25,1,[1],Clarification,,5512.138376298575,0,0,0,,Out,False
+Mud,"['Waste', 'Water']",Waste,80,1,"[0.25, 0.75]",Clarification,,2553.6036395643173,0,429005.4114468053,0,,Out,False
+Clarified Sugar,"['Sugar', 'Water']",Process Stream,80,1,"[0.6896234594094217, 0.31037654059057823]",Clarification,Decolorization,150131.53598776486,0,25222098.045944497,0,,Out,True
+Clean Sugar,"['Sugar', 'Water']",Process Stream,80,1,"[0.6896234594094217, 0.31037654059057823]",Decolorization,Heater,150131.53598776486,0,25222098.045944497,0,,Out,True
+Adsorbent,['GAC'],Process Stream,20,1,[1],,Decolorization,15013.153598776487,0,0,0,,In,False
+Used Adsorbent,['GAC'],Process Stream,20,1,[1],Decolorization,,15013.153598776487,0,0,0,,Out,False
+Steam (Heater),Water,Steam,25,1,[1],,Heater,7233.476168535374,0,16347656.140889946,0,,In,False
+Condensate (Heater),Water,Condensate,25,1,[1],Heater,,7233.476168535374,0,0,0,,Out,False
+Hot Sugar,"['Sugar', 'Water']",Process Stream,115,1,"[0.6896234594094217, 0.31037654059057823]",Heater,Evaporators,150131.53598776486,0,39934988.57274545,0,,Out,True
+Steam (Evaporators),Water,Steam,25,1,[1],,Evaporators,18638.922709372942,0,42123965.32318285,0,,In,False
+Condensate (Evaporator),Water,Condensate,25,1,[1],Evaporators,,65236.2294828053,0,42123965.32318285,0,,Out,False
+Rock Sugar,['Sugar'],Process Stream,100,1,[1],Evaporators,Vacuum Pans,103534.2292143325,0,39934988.57274545,0,,Out,True
+Massecuite,['Sugar'],Process Stream,60,1,[1],Vacuum Pans,Centrifuge 2,155301.34382149874,0,39934988.57274545,0,,Out,True
+Hot Water (Vacuum Pans),Water,Steam,60,1,[1],,Vacuum Pans,51767.11460716625,0,0,0,,In,False
+Processed Massecuite,['Sugar'],Process Stream,25,1,[1],Centrifuge 2,Water Wash,155301.34382149874,0,39934988.57274545,0,,Out,True
+Electricity (Centrifuge 2),,Electricity,25,1,[1],,Centrifuge 2,0,0.0,0,0,,In,False
+Warm Water (Water Wash),['Water'],Steam,25,1,[1],,Water Wash,6269.051271248929,0,1049689.9448579205,0,,In,False
+Cleaned Sugar,['Sugar'],Process Stream,25,1,[1],Water Wash,Refined Sugar Drying,152971.82366417625,0,8075669.878717935,0,,Out,True
+Steam (Sugar Drying),Water,Steam,25,1,[1],,Refined Sugar Drying,2299.207637653111,0,5196209.2610960305,0,,In,False
+Condensate (Sugar Drying),Water,Condensate,25,1,[1],Refined Sugar Drying,,3018.3909638726104,0,1866194.429540455,0,,Out,False
+Product Sugar,['Sugar'],Product,25,1,[1],Refined Sugar Drying,,152252.64033795675,0,10886063.784163907,0,,Out,False

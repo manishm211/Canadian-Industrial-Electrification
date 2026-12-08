@@ -1,0 +1,149 @@
+archetype,unit,end_use,carrier,temp_C,temp_source,tier,delivered_kJ_hr,fuel_kJ_hr,fuel_from_heat_flow_rate,steam_csv_kJ_hr,steam_offset_kJ_hr,naics,sector
+archetype_ammonia_manufacturing.py,Methane Preheater,Process heat,fuel,375.0,unit/coefficient,Medium,161629411.764706,161629411.764706,False,,,325311,Chemicals
+archetype_ammonia_manufacturing.py,Primary Reformer,Process heat,fuel,815.0,unit/coefficient,High,240699451.954695,240699451.954695,False,,,325311,Chemicals
+archetype_ammonia_manufacturing.py,Primary Reformer,Boiler,steam,250.0,steam_inflow,Medium,85259627.329193,133218167.701863,,85259627.329193,0.0,325311,Chemicals
+archetype_ammonia_manufacturing.py,Reaction Heater,Process heat,fuel,450.0,unit/coefficient,Medium,15600755.483058,15600755.483058,False,,,325311,Chemicals
+archetype_ammonia_manufacturing.py,Recycle Heater,Process heat,fuel,450.0,unit/coefficient,Medium,81434069.427722,81434069.427722,False,,,325311,Chemicals
+archetype_ammonia_manufacturing.py,Ostwald Preheater,Process heat,fuel,850.0,unit/coefficient,High,139803867.438022,139803867.438022,False,,,325311,Chemicals
+archetype_ammonia_manufacturing.py,AS Preheater,Boiler,steam,120.0,steam_inflow,Low,7056590.356119,11025922.431436,,7056590.356119,0.0,325311,Chemicals
+archetype_ammonia_manufacturing.py,Urea Preheater,Boiler,steam,120.0,steam_inflow,Low,4107533.272345,6418020.738039,,4107533.272345,0.0,325311,Chemicals
+archetype_animal_slaughtering.py,Blood Dryer,Boiler,steam,110.0,steam_inflow,Low,8509066.666667,13295416.666667,,8509066.666667,0.0,311611,Other Manufacturing
+archetype_animal_slaughtering.py,Cleaner,Boiler,steam,80.0,steam_inflow,Low,16055763.157895,25087129.934211,,16055763.157895,0.0,311611,Other Manufacturing
+archetype_animal_slaughtering.py,Evisceration,Boiler,steam,82.0,steam_inflow,Low,3766166.666667,5884635.416667,,3766166.666667,0.0,311611,Other Manufacturing
+archetype_animal_slaughtering.py,Visceria Proceser,Boiler,steam,90.0,steam_inflow,Low,101734.375,158959.960937,,101734.375,0.0,311611,Other Manufacturing
+archetype_animal_slaughtering.py,Inedible Renderer,Boiler,steam,120.0,steam_inflow,Low,1166392.089844,1822487.640381,,1166392.089844,0.0,311611,Other Manufacturing
+archetype_animal_slaughtering.py,Smoker,Boiler,steam,115.0,steam_inflow,Low,10367929.6875,16199890.136719,,10367929.6875,0.0,311611,Other Manufacturing
+archetype_animal_slaughtering.py,Edible Renderer,Boiler,steam,120.0,steam_inflow,Low,7253623.535156,11333786.773682,,7253623.535156,0.0,311611,Other Manufacturing
+archetype_beet_sugar.py,Diffuser,Boiler,steam,121.0,steam_inflow,Low,16357637.776179,25558809.025279,,16357637.776179,0.0,311313,Other Manufacturing
+archetype_beet_sugar.py,Juice heater,Boiler,steam,121.0,steam_inflow,Low,5574620.991322,8710345.29894,,5574620.991322,0.0,311313,Other Manufacturing
+archetype_beet_sugar.py,Lime kiln,Process heat,fuel,315.6,unit/coefficient,Medium,9532735.855219,9532735.855219,False,,,311313,Other Manufacturing
+archetype_beet_sugar.py,Evaporator,Boiler,steam,121.1,steam_inflow,Low,49966834.601779,78073179.06528,,49966834.601779,0.0,311313,Other Manufacturing
+archetype_beet_sugar.py,Crystallizer,Boiler,steam,137.8,steam_inflow,Low,13210463.707697,20641349.543277,,13210463.707697,0.0,311313,Other Manufacturing
+archetype_beet_sugar.py,Granulator,Boiler,steam,121.1,steam_inflow,Low,648629.781683,1013484.03388,,648629.781683,0.0,311313,Other Manufacturing
+archetype_beet_sugar.py,Pulp drying,Process heat,fuel,450.0,MANUAL_OVERRIDE,Medium,17132618.099061,17132618.099061,False,,,311313,Other Manufacturing
+archetype_breweries.py,Cooker,Boiler,steam,100.0,unit/coefficient,Low,21434289.882353,33491077.941176,,21434289.882353,0.0,312120,Other Manufacturing
+archetype_breweries.py,Mash Turn,Boiler,steam,100.0,steam_inflow,Low,6826659.435055,10666655.367274,,6826659.435055,0.0,312120,Other Manufacturing
+archetype_breweries.py,Wort Boiler,Boiler,steam,100.0,unit/coefficient,Low,254767242.605695,398073816.571399,,254767242.605695,0.0,312120,Other Manufacturing
+archetype_breweries.py,Pasteurizer,Boiler,steam,82.22,steam_inflow,Low,125290318.690106,195766122.953291,,125290318.690106,0.0,312120,Other Manufacturing
+archetype_breweries.py,Spent Grain Dryer,Process heat,fuel,93.3,unit/coefficient,Low,34873284.005312,34873284.005312,False,,,312120,Other Manufacturing
+archetype_cane_sugar_manufacturing.py,Mingler,Boiler,steam,100.0,steam_inflow,Low,11810556.521739,18453994.565217,,11810556.521739,0.0,311314,Other Manufacturing
+archetype_cane_sugar_manufacturing.py,ReMelter,Boiler,steam,100.0,steam_inflow,Low,1013360.173913,1583375.271739,,1013360.173913,0.0,311314,Other Manufacturing
+archetype_cane_sugar_manufacturing.py,Premelter,Boiler,steam,100.0,steam_inflow,Low,1691241.717046,2642565.182885,,1691241.717046,0.0,311314,Other Manufacturing
+archetype_cane_sugar_manufacturing.py,Clarification,Boiler,steam,100.0,steam_inflow,Low,12457432.730435,19464738.641304,,12457432.730435,0.0,311314,Other Manufacturing
+archetype_cane_sugar_manufacturing.py,Heater,Boiler,steam,120.0,steam_inflow,Low,16347656.14089,25543212.720141,,16347656.14089,0.0,311314,Other Manufacturing
+archetype_cane_sugar_manufacturing.py,Water Wash,Boiler,steam,60.0,unit/coefficient,Low,1049689.944858,1640140.538841,,1049689.944858,0.0,311314,Other Manufacturing
+archetype_cane_sugar_manufacturing.py,Refined Sugar Drying,Boiler,steam,110.0,steam_inflow,Low,3330014.831556,5203148.174306,,3330014.831556,0.0,311314,Other Manufacturing
+archetype_carbon_black_manufacturing.py,Feed Preheater,Boiler,steam,100.0,steam_inflow,Low,528888.0,826387.5,,528888.0,0.0,325180,Chemicals
+archetype_carbon_black_manufacturing.py,Reactor,Process heat,fuel,1400.0,unit/coefficient,High,5167630.0,5167630.0,False,,,325180,Chemicals
+archetype_carbon_black_manufacturing.py,Dryer,Boiler,steam,220.0,steam_inflow,Medium,908158.066667,1418996.979167,,908158.066667,0.0,325180,Chemicals
+archetype_carbon_black_manufacturing.py,Fire Box,Process heat,fuel,980.0,unit/coefficient,High,1899000.0,1899000.0,False,,,325180,Chemicals
+archetype_cereal_manufacturing.py,Mixer,Boiler,steam,100.0,steam_inflow,Low,121848.037474,190387.558553,,121848.037474,0.0,311230,Other Manufacturing
+archetype_cereal_manufacturing.py,Cooker,Boiler,steam,130.0,steam_inflow,Low,147284.48,230132.0,,147284.48,0.0,311230,Other Manufacturing
+archetype_cereal_manufacturing.py,Dryer,Process heat,fuel,100.0,unit/coefficient,Low,434113.332717,434113.332717,False,,,311230,Other Manufacturing
+archetype_cereal_manufacturing.py,Toaster,Boiler,steam,115.0,steam_inflow,Low,194266.126401,303540.822502,,194266.126401,0.0,311230,Other Manufacturing
+archetype_cereal_manufacturing.py,Coating,Boiler,steam,100.0,steam_inflow,Low,6267.458161,9792.903376,,6267.458161,0.0,311230,Other Manufacturing
+archetype_cheese_manufacturing.py,Pasteurization,Boiler,steam,100.0,steam_inflow,Low,29102436.0,45472556.25,,29102436.0,0.0,311513,Other Manufacturing
+archetype_cheese_manufacturing.py,Make Vats,Boiler,steam,100.0,steam_inflow,Low,6250594.664621,9766554.163471,,6250594.664621,0.0,311513,Other Manufacturing
+archetype_cheese_manufacturing.py,Whey Pasteurization,Boiler,steam,100.0,steam_inflow,Low,10137038.605794,15839122.821553,,10137038.605794,0.0,311513,Other Manufacturing
+archetype_cheese_manufacturing.py,Whey Evaporation,Boiler,steam,100.0,steam_inflow,Low,64616056.348848,100962588.045076,,64616056.348848,0.0,311513,Other Manufacturing
+archetype_cheese_manufacturing.py,Whey Spray Drying,Process heat,fuel,90.0,MANUAL_OVERRIDE,Low,363321508.627251,363321508.627251,False,,,311513,Other Manufacturing
+archetype_cornmeal_snacks_manufacturing.py,Extruder,Boiler,steam,130.0,steam_inflow,Low,1762298.364444,2753591.194444,,1762298.364444,0.0,311919,Other Manufacturing
+archetype_cornmeal_snacks_manufacturing.py,Fryer,Process heat,fuel,180.0,unit/coefficient,Low,2493333.333333,2493333.333333,False,,,311919,Other Manufacturing
+archetype_crude_cyclic_manufacturing.py,Vaporizer,Boiler,steam,247.0,steam_inflow,Medium,174537.208823,272714.388786,,174537.208823,0.0,325194,Chemicals
+archetype_crude_cyclic_manufacturing.py,Heater,Process heat,fuel,360.0,unit/coefficient,Medium,113019.995877,113019.995877,False,,,325194,Chemicals
+archetype_crude_cyclic_manufacturing.py,Benzene Distillation,Boiler,steam,224.0,steam_inflow,Medium,159846.629561,249760.358689,,159846.629561,0.0,325194,Chemicals
+archetype_crude_cyclic_manufacturing.py,Product Distillation,Boiler,steam,100.0,steam_inflow,Low,66.244018,103.506278,,66.244018,0.0,325194,Chemicals
+archetype_distilleries_v2.py,Mash Cooker,Boiler,steam,124.0,steam_inflow,Low,3951333.333333,6173958.333333,,3951333.333333,0.0,312140,Other Manufacturing
+archetype_distilleries_v2.py,Preheater,Boiler,steam,71.1,unit/coefficient,Low,4447842.883012,6949754.504706,,4447842.883012,0.0,312140,Other Manufacturing
+archetype_distilleries_v2.py,Distillation Column,Boiler,steam,95.0,unit/coefficient,Low,20281734.432838,31690210.05131,,20281734.432838,0.0,312140,Other Manufacturing
+archetype_distilleries_v2.py,Evaporator,Boiler,steam,90.0,unit/coefficient,Low,1585658.406486,2477591.260135,,1585658.406486,0.0,312140,Other Manufacturing
+archetype_distilleries_v2.py,Drum Dryer,Boiler,steam,107.0,unit/coefficient,Low,8631087.997645,13486074.99632,,8631087.997645,0.0,312140,Other Manufacturing
+archetype_distilleries_v2.py,Bottler,Boiler,steam,110.0,MANUAL_OVERRIDE,Low,1625752.80576,2540238.759,,1625752.80576,0.0,312140,Other Manufacturing
+archetype_dried_potatoes_manufacturing.py,Steam Preheater,Boiler,steam,100.0,steam_inflow,Low,442721.111111,691751.736111,,442721.111111,0.0,311423,Other Manufacturing
+archetype_dried_potatoes_manufacturing.py,Precooker,Boiler,steam,80.0,steam_inflow,Low,1956704.444444,3057350.694444,,1956704.444444,0.0,311423,Other Manufacturing
+archetype_dried_potatoes_manufacturing.py,Cooker,Boiler,steam,100.0,steam_inflow,Low,1956704.444444,3057350.694444,,1956704.444444,0.0,311423,Other Manufacturing
+archetype_dried_potatoes_manufacturing.py,Drum Dryer,Boiler,steam,110.0,steam_inflow,Low,9464583.875362,14788412.305254,,9464583.875362,0.0,311423,Other Manufacturing
+archetype_dried_potatoes_manufacturing.py,Pre-Dryer,Boiler,steam,110.0,steam_inflow,Low,9041457.509333,14127277.358333,,9041457.509333,0.0,311423,Other Manufacturing
+archetype_dried_potatoes_manufacturing.py,Dryer,Boiler,steam,110.0,steam_inflow,Low,392128.097455,612700.152274,,392128.097455,0.0,311423,Other Manufacturing
+archetype_ethanol_plant_final.py,Heater,Boiler,steam,85.0,unit/coefficient,Low,31126625.170232,48635351.828487,,31126625.170232,0.0,325193,Chemicals
+archetype_ethanol_plant_final.py,Liquifaction Tank,Boiler,steam,90.0,unit/coefficient,Low,2424524.665183,3788319.789348,,2424524.665183,0.0,325193,Chemicals
+archetype_ethanol_plant_final.py,Distillation Column,Boiler,steam,95.0,unit/coefficient,Low,42217538.723433,65964904.255364,,42217538.723433,0.0,325193,Chemicals
+archetype_ethanol_plant_final.py,Evaporator,Boiler,steam,90.0,unit/coefficient,Low,14803263.171223,23130098.705036,,14803263.171223,0.0,325193,Chemicals
+archetype_ethanol_plant_final.py,Drum Dryer,Boiler,steam,107.0,unit/coefficient,Low,54286935.182881,84823336.223251,,54286935.182881,0.0,325193,Chemicals
+archetype_ethanol_plant_final.py,Vaporizer,Boiler,steam,78.2,MANUAL_OVERRIDE,Low,37807587.742889,59074355.848265,,37807587.742889,0.0,325193,Chemicals
+archetype_ethanol_plant_final.py,Preheater,Boiler,steam,71.1,unit/coefficient,Low,19315876.262389,30181056.659982,,19315876.262389,0.0,325193,Chemicals
+archetype_fats_and_oil_blending.py,Degumming,Boiler,steam,100.0,steam_inflow,Low,14596897.777778,22807652.777778,,14596897.777778,0.0,311225,Other Manufacturing
+archetype_fats_and_oil_blending.py,Bleach Tank,Boiler,steam,110.0,steam_inflow,Low,4079467.48,6374167.9375,,4079467.48,0.0,311225,Other Manufacturing
+archetype_fats_and_oil_blending.py,Deodorizer,Boiler,steam,260.0,steam_inflow,Medium,24272180.6148,37925282.210625,,24272180.6148,0.0,311225,Other Manufacturing
+archetype_fats_and_oil_blending.py,Stearin Melting,Boiler,steam,100.0,steam_inflow,Low,6414362.494838,10022441.398185,,6414362.494838,0.0,311225,Other Manufacturing
+archetype_fats_and_oil_blending.py,Preheater,Boiler,steam,100.0,steam_inflow,Low,7364638.419999,11507247.531249,,7364638.419999,0.0,311225,Other Manufacturing
+archetype_fluid_milk_manufacturing.py,Pasturization,Boiler,steam,100.0,steam_inflow,Low,270362.4,422441.25,,270362.4,0.0,311511,Other Manufacturing
+archetype_frozen_vegetables_manufacturing.py,Washing,Boiler,steam,40.0,steam_inflow,Low,3808876.111111,5951368.923611,,3808876.111111,0.0,311411,Other Manufacturing
+archetype_frozen_vegetables_manufacturing.py,Scalding and Blanching,Boiler,steam,92.5,steam_inflow,Low,3518006.111111,5496884.548611,,3518006.111111,0.0,311411,Other Manufacturing
+archetype_frozen_vegetables_manufacturing.py,Cooker,Boiler,steam,105.0,steam_inflow,Low,3518006.111111,5496884.548611,,3518006.111111,0.0,311411,Other Manufacturing
+archetype_frozen_vegetables_manufacturing.py,Fryer,Process heat,fuel,170.0,unit/coefficient,Low,7185249.444444,7185249.444444,False,,,311411,Other Manufacturing
+archetype_meat_byproducts.py,Oil Processing,Boiler,steam,110.0,steam_inflow,Low,6000.0,9375.0,,6000.0,0.0,311613,Other Manufacturing
+archetype_meat_byproducts.py,Cooking and Rendering,Process heat,fuel,100.0,unit/coefficient,Low,1425900.0,1425900.0,True,,,311613,Other Manufacturing
+archetype_meat_byproducts.py,Lard Refiner,Boiler,steam,110.0,steam_inflow,Low,21210.2625,33141.035156,,21210.2625,0.0,311613,Other Manufacturing
+archetype_meat_byproducts.py,Grease Treatment,Boiler,steam,110.0,steam_inflow,Low,8484.105,13256.414062,,8484.105,0.0,311613,Other Manufacturing
+archetype_naphtha_petrochemicals.py,Feed Preheater,Boiler,steam,260.0,steam_inflow,Medium,5877777.777778,9184027.777778,,5877777.777778,0.0,325110,Chemicals
+archetype_naphtha_petrochemicals.py,Steam Cracking,Process heat,fuel,900.0,unit/coefficient,High,64380800.0,64380800.0,False,,,325110,Chemicals
+archetype_naphtha_petrochemicals.py,Steam Cracking,Boiler,steam,177.0,steam_inflow,Low,3782400.0,5910000.0,,3782400.0,0.0,325110,Chemicals
+archetype_naphtha_petrochemicals.py,Multi-Stage Gas Compression,Boiler,steam,121.0,steam_inflow,Low,1881600.0,2940000.0,,1881600.0,0.0,325110,Chemicals
+archetype_naphtha_petrochemicals.py,Heavy Seperator,Boiler,steam,149.0,steam_inflow,Low,5024000.0,7850000.0,,5024000.0,0.0,325110,Chemicals
+archetype_phosphatic_fertilizers_manufacturing.py,Evaporator,Boiler,steam,115.0,steam_inflow,Low,5184219.204114,8100342.506427,,5184219.204114,0.0,325312,Chemicals
+archetype_phosphatic_fertilizers_manufacturing.py,Dryer,Process heat,fuel,120.0,unit/coefficient,Low,19213370.294144,19213370.294144,False,,,325312,Chemicals
+archetype_polyethylene_manufacturing.py,Pre-Heater,Boiler,steam,100.0,steam_inflow,Low,272880.2648,426375.41375,,272880.2648,0.0,325211,Chemicals
+archetype_polyethylene_manufacturing.py,High Pressure Seperator,Boiler,steam,120.0,steam_inflow,Low,1109793.248173,1734051.95027,,1109793.248173,0.0,325211,Chemicals
+archetype_polyethylene_manufacturing.py,Low Pressure Seperator,Boiler,steam,110.0,steam_inflow,Low,24.577139,38.40178,,24.577139,0.0,325211,Chemicals
+archetype_potatoe_snacks_manufacturing.py,Prep,Boiler,steam,60.0,steam_inflow,Low,319815.574092,499711.834519,,319815.574092,0.0,311919,Other Manufacturing
+archetype_potatoe_snacks_manufacturing.py,Air Dryer,Process heat,fuel,32.0,unit/coefficient,Low,6732.959455,6732.959455,False,,,311919,Other Manufacturing
+archetype_potatoe_snacks_manufacturing.py,Fryer,Process heat,fuel,180.0,unit/coefficient,Low,510000.0,510000.0,False,,,311919,Other Manufacturing
+archetype_poultry_manufacturing.py,Scalding,Boiler,steam,100.0,steam_inflow,Low,115204.444444,180006.944444,,115204.444444,0.0,311615,Other Manufacturing
+archetype_poultry_manufacturing.py,Blood Dryer,Boiler,steam,110.0,steam_inflow,Low,158681.212121,247939.393939,,158681.212121,0.0,311615,Other Manufacturing
+archetype_poultry_manufacturing.py,Visceria Proceser,Boiler,steam,145.0,steam_inflow,Low,148725.234778,232383.17934,,148725.234778,0.0,311615,Other Manufacturing
+archetype_salt_manufacturing.py,Vacuum Pan Evaporators,Boiler,steam,120.0,MANUAL_OVERRIDE,Low,47685421.994885,74508471.867008,,47685421.994885,0.0,311942,Other Manufacturing
+archetype_salt_manufacturing.py,Dryer,Boiler,steam,30.0,unit/coefficient,Low,5067672.458402,7918238.216253,,5067672.458402,0.0,311942,Other Manufacturing
+archetype_sanitary_product_manufacturing.py,Pulper,Boiler,steam,100.0,steam_inflow,Low,503664.0,786975.0,,503664.0,0.0,322291,Pulp and Paper
+archetype_sanitary_product_manufacturing.py,Deinking,Boiler,steam,100.0,steam_inflow,Low,6638397.5,10372496.09375,,6638397.5,0.0,322291,Pulp and Paper
+archetype_sanitary_product_manufacturing.py,Stock preparation,Boiler,steam,100.0,steam_inflow,Low,773341.275514,1208345.742991,,773341.275514,0.0,322291,Pulp and Paper
+archetype_sanitary_product_manufacturing.py,Other Dryer,Boiler,steam,85.0,steam_inflow,Low,19460662.070671,30407284.485423,,19460662.070671,0.0,322291,Pulp and Paper
+archetype_sanitary_product_manufacturing.py,Through Air Dryer,Process heat,fuel,200.0,unit/coefficient,Medium,22359517.974124,22359517.974124,False,,,322291,Pulp and Paper
+archetype_soybean_manufacturing.py,Dryer,Boiler,steam,100.0,steam_inflow,Low,314043.92032,490693.6255,,314043.92032,0.0,311224,Other Manufacturing
+archetype_soybean_manufacturing.py,Conditioner,Boiler,steam,100.0,steam_inflow,Low,38429.272258,60045.737903,,38429.272258,0.0,311224,Other Manufacturing
+archetype_soybean_manufacturing.py,Desolventizer,Boiler,steam,100.0,steam_inflow,Low,416706.322354,651103.628678,,416706.322354,0.0,311224,Other Manufacturing
+archetype_soybean_manufacturing.py,Evaporator,Boiler,steam,100.0,steam_inflow,Low,35497.519562,55464.874316,,35497.519562,0.0,311224,Other Manufacturing
+archetype_soybean_manufacturing.py,Vacuum stripper,Boiler,steam,100.0,steam_inflow,Low,322.4854,503.883438,,322.4854,0.0,311224,Other Manufacturing
+archetype_speciality_canning.py,Washing,Boiler,steam,55.0,steam_inflow,Low,317116.222222,495494.097222,,317116.222222,0.0,311422,Other Manufacturing
+archetype_speciality_canning.py,Scalding and Blanching,Boiler,steam,100.0,steam_inflow,Low,154931.111111,242079.861111,,154931.111111,0.0,311422,Other Manufacturing
+archetype_speciality_canning.py,Cooker,Boiler,steam,105.0,steam_inflow,Low,292757.111111,457432.986111,,292757.111111,0.0,311422,Other Manufacturing
+archetype_speciality_canning.py,Concentrator,Boiler,steam,100.0,steam_inflow,Low,624560.444444,975875.694444,,624560.444444,0.0,311422,Other Manufacturing
+archetype_speciality_canning.py,Brine Heater,Boiler,steam,100.0,steam_inflow,Low,146423.333333,228786.458333,,146423.333333,0.0,311422,Other Manufacturing
+archetype_speciality_canning.py,Exhasting,Boiler,steam,100.0,steam_inflow,Low,150814.665813,235647.915332,,150814.665813,0.0,311422,Other Manufacturing
+archetype_speciality_canning.py,Retort,Boiler,steam,120.0,steam_inflow,Low,214184.49787,334663.277921,,214184.49787,0.0,311422,Other Manufacturing
+archetype_synthetic_rubber_manufacturing.py,Vacuum Distillation,Boiler,steam,100.0,steam_inflow,Low,2008888.888889,3138888.888889,,2008888.888889,0.0,325212,Chemicals
+archetype_synthetic_rubber_manufacturing.py,Steam Stripping,Boiler,steam,100.0,steam_inflow,Low,18582222.222222,29034722.222222,,18582222.222222,0.0,325212,Chemicals
+archetype_synthetic_rubber_manufacturing.py,Dryer,Boiler,steam,100.0,steam_inflow,Low,23574046.288258,36834447.325403,,23574046.288258,0.0,325212,Chemicals
+archetype_synthetic_rubber_manufacturing.py,Polymerization Preheater,Boiler,steam,100.0,steam_inflow,Low,4592262.470534,7175410.11021,,4592262.470534,0.0,325212,Chemicals
+archetype_tomatoe_processing.py,Washer,Boiler,steam,27.5,unit/coefficient,Low,9230130.0,14422078.125,,9230130.0,0.0,311421,Other Manufacturing
+archetype_tomatoe_processing.py,Peeler,Boiler,steam,100.0,steam_inflow,Low,339.0,529.6875,,339.0,0.0,311421,Other Manufacturing
+archetype_tomatoe_processing.py,Exhausting,Boiler,steam,0.0,steam_inflow,Low,29840300.28,46625469.1875,,29840300.28,0.0,311421,Other Manufacturing
+archetype_tomatoe_processing.py,Heat Sterlization,Boiler,steam,100.0,steam_inflow,Low,23395147.963152,36554918.692425,,23395147.963152,0.0,311421,Other Manufacturing
+archetype_tomatoe_processing.py,Evaporator,Boiler,steam,0.0,steam_inflow,Low,45575868.72095,71212294.876485,,45575868.72095,0.0,311421,Other Manufacturing
+archetype_tomatoe_processing.py,Heat Sterlization (2),Boiler,steam,0.0,steam_inflow,Low,1810667.68642,2829168.260032,,1810667.68642,0.0,311421,Other Manufacturing
+archetype_wet_corn_plant_v4.0.py,Steep Tank,Boiler,steam,51.0,unit/coefficient,Low,31042883.333333,48504505.208333,,31042883.333333,0.0,311221,Other Manufacturing
+archetype_wet_corn_plant_v4.0.py,Steep Water Evaporator,Boiler,steam,120.0,steam_inflow,Low,85603374.57799,133755272.77811,,85603374.57799,0.0,311221,Other Manufacturing
+archetype_wet_corn_plant_v4.0.py,Germ Dryer,Boiler,steam,90.0,MANUAL_OVERRIDE,Low,21810124.391814,34078319.36221,,21810124.391814,0.0,311221,Other Manufacturing
+archetype_wet_corn_plant_v4.0.py,Oil Extractor,Boiler,steam,90.0,unit/coefficient,Low,503381.744845,786533.976321,,503381.744845,0.0,311221,Other Manufacturing
+archetype_wet_corn_plant_v4.0.py,Feed Dryer,Process heat,fuel,120.0,unit/coefficient,Low,95520302.873276,95520302.873276,False,,,311221,Other Manufacturing
+archetype_wet_corn_plant_v4.0.py,Starch Dryer,Boiler,steam,71.1,unit/coefficient,Low,50682250.906843,79191017.041943,,50682250.906843,0.0,311221,Other Manufacturing
+archetype_wet_corn_plant_v4.0.py,Starch Converter,Boiler,steam,88.0,unit/coefficient,Low,9073867.047656,14177917.261963,,9073867.047656,0.0,311221,Other Manufacturing
+archetype_wet_corn_plant_v4.0.py,Light Refiner,Boiler,steam,93.3,unit/coefficient,Low,1784447.889966,2788199.828071,,1784447.889966,0.0,311221,Other Manufacturing
+archetype_wet_corn_plant_v4.0.py,HFCS Evaporator,Boiler,steam,121.1,unit/coefficient,Low,3658966.035148,5717134.42992,,3658966.035148,0.0,311221,Other Manufacturing
+archetype_wet_corn_plant_v4.0.py,Heater,Boiler,steam,85.0,unit/coefficient,Low,6372299.075599,9956717.305624,,6372299.075599,0.0,311221,Other Manufacturing
+archetype_wet_corn_plant_v4.0.py,Liquifaction Tank,Boiler,steam,90.0,unit/coefficient,Low,570696.236204,891712.869069,,570696.236204,0.0,311221,Other Manufacturing
+archetype_wet_corn_plant_v4.0.py,Preheater,Boiler,steam,71.1,unit/coefficient,Low,4546663.533775,7104161.771524,,4546663.533775,0.0,311221,Other Manufacturing
+archetype_wet_corn_plant_v4.0.py,Distillation Column,Boiler,steam,95.0,unit/coefficient,Low,16631180.838284,25986220.05982,,16631180.838284,0.0,311221,Other Manufacturing
+archetype_wet_corn_plant_v4.0.py,Vaporizer,Boiler,steam,78.2,MANUAL_OVERRIDE,Low,5915598.441678,9243122.565121,,5915598.441678,0.0,311221,Other Manufacturing
+archetype_wet_corn_plant_v4.0.py,Evaporator,Boiler,steam,90.0,unit/coefficient,Low,27710795.259166,43298117.592448,,27710795.259166,0.0,311221,Other Manufacturing
+archetype_wet_corn_plant_v4.0.py,Drum Dryer,Boiler,steam,107.0,unit/coefficient,Low,9301714.767177,14533929.323714,,9301714.767177,0.0,311221,Other Manufacturing

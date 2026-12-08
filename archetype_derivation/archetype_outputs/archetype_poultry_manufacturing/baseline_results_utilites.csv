@@ -1,0 +1,13 @@
+Unit name,Temperature,Heat demand (Steam kJ),Heat demand (Fuel kJ),Electricity demand (kWh),Heat produced (kJ),Fuel produced (kJ),Electricity produced (kWh),Waste heat (kJ),Compressed air demand (kg),Compressed air produced (kg)
+Recieving,20,0,0,0.0,0,0,0,0,0,0
+Stunning,20,0,0,0.0,0,0,0,0,0,0
+Slaughtering,20,0,0,0,0,0,0,0,0,0
+Scalding,55,115204.44444444444,0,0,0,0,0,0,0,0
+Defeathering,20,0,0,0,0,0,0,0,0,0
+Evisceration,20,0,0,0,0,0,0,0,0,0
+Cleaning,20,0,0,0,0,0,0,0,0,0
+Chilling,0,0,0,0,0,0,0,0,0,0
+Second Processing,0,0,0,0.0,0,0,0,0,0,0
+Blood Processer,20,0,0,12.0,0,0,0,0,0,0
+Blood Dryer,80,158681.21212121213,0,6.818181818181818,0,0,0,0,0,0
+Visceria Proceser,135,148725.23477777778,0,0,0,0,0,0,0,0

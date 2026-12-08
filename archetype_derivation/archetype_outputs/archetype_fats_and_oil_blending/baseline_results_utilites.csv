@@ -1,0 +1,16 @@
+Unit name,Temperature,Heat demand (Steam kJ),Heat demand (Fuel kJ),Electricity demand (kWh),Heat produced (kJ),Fuel produced (kJ),Electricity produced (kWh),Waste heat (kJ),Compressed air demand (kg),Compressed air produced (kg)
+Crude Oil Storage,,0,0,0.0,0,0,0,0,0,0
+Degumming,,14596897.777777778,0,0,0,0,0,0,0,0
+Gum Seperator,,0,0,0.0,0,0,0,131372.08000000007,0,0
+Bleach Tank,,4079467.480000001,0,0.0,0,0,0,0,0,0
+Bleach Filter,,0,0,0.0,0,0,0,116741.49656400084,0,0
+Deodorizer,,24272180.6148,0,0.0,0,0,0,0,0,0
+Fatty Acid Condenser,,0,0,0.0,0,0,0,0,0,0
+Conditioning Tank,,0,0,0,0,0,0,0,0,0
+Crystallizer,,0,0,0.0,0,0,0,0,0,0
+Filter Membrane,,0,0,0,0,0,0,0,0,0
+Olein Polish Filter,,0,0,0.0,0,0,0,0,0,0
+Stearin Melting,,6414362.4948381,0,0.0,0,0,0,0,0,0
+Preheater,,7364638.419999299,0,0,0,0,0,0,0,0
+Blender,,0,0,0.0,0,0,0,0,0,0
+Polisher,,0,0,0.0,0,0,0,0,0,0

@@ -1,0 +1,16 @@
+Unit name,Temperature,Heat demand (Steam kJ),Heat demand (Fuel kJ),Electricity demand (kWh),Heat produced (kJ),Fuel produced (kJ),Electricity produced (kWh),Waste heat (kJ),Compressed air demand (kg),Compressed air produced (kg)
+Washer,20,0,0,0,0,0,0,0,0,0
+Steam Preheater,20,442721.1111111111,0,0,0,0,0,0,0,0
+Scrubber,20,0,0,0,0,0,0,0,0,0
+Slicer,20,0,0,0,0,0,0,0,0,0
+Precooker,70,1956704.4444444445,0,0,0,0,0,0,0,0
+Cooler,25,0,0,0,0,0,0,0,0,0
+Cooker,75,1956704.4444444445,0,0,0,0,0,0,0,0
+Ricer,75,0,0,0,0,0,0,0,0,0
+Drum Dryer,100,9464583.87536232,0,0,0,0,0,9149800.726956522,0,0
+Grinding and Milling,,0,0,110.82021739130433,0,0,0,0,0,0
+Mixer,75,0,0,0,0,0,0,0,0,0
+Conditioner,75,0,0,13.9029,0,0,0,0,0,0
+Pre-Dryer,100,9041457.509333335,0,0,0,0,0,8718452.978400001,0,0
+Sifter,100,0,0,0,0,0,0,0,0,0
+Dryer,100,392128.0974554334,0,0,0,0,0,399747.1808967032,0,0

@@ -1,0 +1,15 @@
+Unit name,Temperature,Heat demand (Steam kJ),Heat demand (Fuel kJ),Electricity demand (kWh),Heat produced (kJ),Fuel produced (kJ),Electricity produced (kWh),Waste heat (kJ),Compressed air demand (kg),Compressed air produced (kg)
+Cleaner,,0,0,12729.488,0,0,0,0,0,0
+Miller,,0,0,1383.64,0,0,0,0,0,0
+Hydrolyzer,,0,0,0,0,0,0,0,0,0
+Heater,,31126625.170231614,0,0,0,0,0,0,0,0
+Liquifaction Tank,,2424524.665182812,0,0,0,0,0,0,0,0
+Knockout Tank,,0,0,0,0,0,0,0,0,0
+Fermentation,,0,0,0,0,0,0,0,0,0
+Distillation Column,,42217538.723432966,0,0,0,0,0,0,0,0
+Molecular Sieve,,0,0,0,0,0,0,35368513.173071586,0,0
+Centrifuge,,0,0,835.6722327784585,0,0,0,0,0,0
+Evaporator,,14803263.171223126,0,0,0,0,0,0,0,0
+Drum Dryer,,54286935.18288058,0,0,0,0,0,0,0,0
+Vaporizer,,37807587.742889464,0,0,0,0,0,0,0,0
+Preheater,,19315876.262388594,0,0,0,0,0,0,0,0

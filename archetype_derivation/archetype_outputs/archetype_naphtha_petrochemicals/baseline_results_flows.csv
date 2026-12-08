@@ -1,0 +1,34 @@
+name,components,flow_type,temperature,pressure,composition,origin,destination,mass_flow_rate,elec_flow_rate,heat_flow_rate,combustion_energy_content,Set shear,In or out,Set calc
+Feed,['Naphtha'],input,25,1,[1],,Feed Preheater,10000,0,0,0,,,
+Steam (Feed Preheater),Water,Steam,25,1,[1],,Feed Preheater,2600.7866273353,0,5877777.777777778,0,,In,False
+Condensate (Feed Preheater),Water,Condensate,25,1,[1],Feed Preheater,,2600.7866273353,0,0,0,,Out,False
+Preheated Feed,['Naphtha'],Process Stream,250.0,1,[1],Feed Preheater,Steam Cracking,10000,0,5290000.0,0,,Out,True
+Super Heated Steam (Steam Cracking),Water,Steam,25,1,[1],,Steam Cracking,1296.5848782497749,0,3782400.0,0,,In,False
+Cracked Gas Mixture,"['C2H4', 'C3H6', 'Butenes', 'BTX', 'H2', 'CH4', 'Fuel Oil', 'Gas Oil', 'Water']",Process Stream,850.0,1,"[0.2815705182964126, 0.13198618045144342, 0.08799078696762895, 0.08799078696762895, 0.035196314787051576, 0.07039262957410315, 0.05279447218057736, 0.08799078696762895, 0.164087523807525]",Steam Cracking,Quench,10796.584878249774,0,33951243.07692308,0,,Out,True
+Fuel (Steam Cracking),['Fuel'],Fuel,25,1,[1],,Steam Cracking,12380.923076923076,0,64380800.0,64380800.0,,In,False
+Air (Steam Cracking),['Air'],Air,20,1,[1],,Steam Cracking,37142.76923076923,0,0,0,,In,False
+Exhaust (Steam Cracking),['Air'],Exhaust,900,1,[1],Steam Cracking,,49523.692307692305,0,32685636.92307692,0,,Out,False
+Coke,['Coke'],Waste,20,1,[1],Steam Cracking,,500.0,0,0,0,,Out,False
+Fuel Oil,Fuel Oil,Process Stream,20,1,[1],,Quench,68021.9964423077,0,0,0,,In,False
+Fuel Oil Out,Fuel Oil,Process Stream,220,1,[1],Quench,,68021.9964423077,0,24487918.71923077,0,,Out,False
+Cooled Cracked Gas,"['C2H4', 'C3H6', 'Butenes', 'BTX', 'H2', 'CH4', 'Fuel Oil', 'Gas Oil', 'Coke']",Process Stream,350.0,1,"[0.40506329113924044, 0.18987341772151897, 0.12658227848101267, 0.12658227848101267, 0.050632911392405056, 0.10126582278481011]",Quench,Multi-Stage Gas Compression,7505.0,0,6742444.500000001,0,,Out,True
+Condensate (Quench),['Water'],Condensate,350.0,1,[1],Quench,,1771.5848782497742,0,0,0,,Out,False
+Heavy Carbon,['Fuel Oil'],Process Stream,220,1,[1],Quench,Heavy Seperator,1519.9999999999998,0,0,0,,Out,True
+Electricity (Compression),,Electricity,0,1,[1],,Multi-Stage Gas Compression,0,750.5,0,0,,In,
+Compressed Cracked Gas,"['C2H4', 'C3H6', 'Butenes', 'BTX', 'H2', 'CH4', 'Fuel Oil', 'Gas Oil', 'Coke']",Process Stream,45,25,"[0.40506329113924044, 0.18987341772151897, 0.12658227848101267, 0.12658227848101267, 0.050632911392405056, 0.10126582278481011]",Multi-Stage Gas Compression,Cryogenic Separation,7505.0,0,8435884.5,0,,Out,True
+Waste Heat (Compression),,Waste Heat,197.5,1,,Multi-Stage Gas Compression,,0,0,188160.0,0,,Out,False
+Steam (Acetylene Removal),Water,Steam,25,1,[1],,Multi-Stage Gas Compression,832.566371681416,0,1881600.0,0,,In,False
+Condensate (HAcetylene Removal),Water,Condensate,25,1,[1],Multi-Stage Gas Compression,,832.566371681416,0,0,0,,Out,False
+Product Stream 1,"['C2H4', 'C3H6', 'Butenes', 'BTX']",Process Stream,20,20,"[0.412, 0.235, 0.118, 0.235]",Cryogenic Separation,Deethanizer,6365.0,0,0,0,,Out,True
+Methane,['CH4'],Process Stream,20,20,[1],Cryogenic Separation,Flare,759.9999999999999,0,0,0,,Out,True
+Hydrogen,['H2'],Process Stream,20,20,[1],Cryogenic Separation,Flare,379.99999999999994,0,0,0,,Out,True
+Ethylene,['C2H4'],Product,0.0,0.0,[1],Deethanizer,,2622.3799999999997,0,0,0,,Out,False
+Product Stream 2,"['C3H6', 'Butenes', 'BTX']",Process Stream,0.0,0.0,"[0.4, 0.2, 0.4]",Deethanizer,Depropanizer,3742.6200000000003,0,0,0,,Out,True
+Propylene,['C3H6'],Product,0,0,[1],Depropanizer,,1497.0480000000002,0,0,0,,Out,False
+Product Stream 3,"['Butenes', 'BTX']",Process Stream,0,0,"[0.33, 0.67]",Depropanizer,Pygas Recovery,2245.572,0,0,0,,Out,True
+Butenes,['Butenes'],Product,0,0,[1],Pygas Recovery,,741.03876,0,0,0,,Out,False
+BTX,['BTX'],Product,0,0,[1],Pygas Recovery,,1504.5332400000002,0,0,0,,Out,False
+Product Fuel Oil,['Fuel Oil'],Product,20,1,[1],Heavy Seperator,,1519.9999999999998,0,5024000.0,0,,Out,False
+Steam (Heavy Seperator),Water,Steam,25,1,[1],,Heavy Seperator,2223.008849557522,0,5024000.0,0,,In,False
+Condensate (Heavy Seperator),Water,Condensate,25,1,[1],Heavy Seperator,,2223.008849557522,0,0,0,,Out,False
+Flare Gas,['Waste'],Exhaust,25,1,[1],Flare,,1139.9999999999998,0,0,0,,Out,False

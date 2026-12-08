@@ -1,0 +1,362 @@
+Cleaner
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Dirty Corn,25,100000,0,0
+Electricity (Cleaner),25,0,0,3490000.0
+Compressed Air (Cleaner),25,100000.0,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Corn,25,100000,0,0
+Compressed Air (Cleaner),25,100000.0,0,0
+Steep Tank
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Corn,25,100000,0,0
+Steam (steep tank),25,13735.789085545723,31042883.333333332,0
+Water (steep tank),25,150000.0,0,0
+SO2,25,300.0,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Condensate (steep tank),25,13735.789085545723,0,0
+Hydrated Corn,51.0,143035.45454545453,13636408.38227273,0
+Light Steep Water,51.0,107264.54545454547,14302186.61772727,0
+Losses,Heat loss
+,3104288.3333333335
+Steep Water Evaporator
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Light Steep Water,51.0,107264.54545454547,14302186.61772727,0
+Steam (MEE),120,37875.923444976084,101511262.4248804,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Steep Concentrate,93.3,12274.736842105263,3018171.8272105264,0
+"Condensate (MLE, process)",263.621001860279,94989.8086124402,96887389.36850718,0
+"Condensate (MLE, utility)",120,37875.923444976084,15907887.846889956,0
+Degerminator
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Hydrated Corn,51.0,143035.45454545453,13636408.38227273,0
+Electricity (Degerminator),25,0,0,65.20986372727272
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Germ,47.9,14083.333333333332,1208382.0532089153,0
+Kernal,47.9,128952.1212121212,11064385.49083654,0
+Losses,Heat loss
+,1363640.838227273
+Germ Dryer
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Germ,47.9,14083.333333333332,1208382.0532089153,0
+Steam (Germ Dryer),25,9650.49751850197,21810124.39181445,0
+Air (Germ Dryer),20,42250.0,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Dried Germ,90,6533.505154639175,665646.5721649484,0
+Condensate (Germ Dryer),25,9650.49751850197,0,0
+Exhaust (Germ Dryer),90,49799.82817869416,20171847.433676973,0
+Losses,Heat loss
+,2181012.439181445
+Oil Extractor
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Dried Germ,90,6533.505154639175,665646.5721649484,0
+Steam (Oil Extractor),25,422.3708717270322,954558.1701030927,0
+Electricity (Oil Extractor),25,0,0,152230.6701030928
+Cooling Water In (Oil Extractor),20,1140.1793718383813,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Condensate (Oil Extractor),25,618.3760263662075,451176.425257732,0
+Cooling Water Out (Oil Extractor),40.0,1140.1793718383813,95455.81701030927,0
+Corn Oil Meal,90,3403.4722222222217,576548.1944444443,0
+Corn Oil,79.8562874251497,2934.0277777777783,447321.87500000006,0
+Oil Separators
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Corn Oil,79.8562874251497,2934.0277777777783,447321.87500000006,0
+Electricity (Oil Seperator),25,0,0,2040909.7222222227
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Corn Oil,79.8562874251497,2934.0277777777783,447321.87500000006,0
+Grinding Mill
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Kernal,47.9,128952.1212121212,11064385.49083654,0
+Electricity (Grinding Mill),25,0,0,4165153.515151514
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Ground Kernal,45.11,128952.1212121212,9957946.941752886,0
+Losses,Heat loss
+,1106438.549083654
+Washing Screens
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Ground Kernal,45.11,128952.1212121212,9957946.941752886,0
+Water (Washing Screens),20,53730.0505050505,0,0
+Electricity (Washing Screens),25,0,0,119925.47272727272
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Wet Fiber,34.409961252046514,61864.88058151609,3035011.4263374386,0
+Hull,34.409961252046514,120817.29113565561,5927140.82124016,0
+Losses,Heat loss
+,995794.6941752887
+Centrifugal Seperators
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Hull,34.409961252046514,120817.29113565561,5927140.82124016,0
+Water (Centrifugal Seperators),20,94388.50869973096,0,0
+Electricity (Centrifugal Seperators),25,0,0,10978667.245497026
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Wet Gluten,27.28082252734982,98525.18768970176,2442199.0303718606,0
+Unpure Starch,27.28082252734982,116680.6121456848,2892227.708744283,0
+Losses,Heat loss
+,592714.082124016
+Feed Dryer
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Steep Concentrate,93.3,12274.736842105263,3018171.8272105264,0
+Gluten,27.28082252734982,9620.183697606542,2442199.0303718606,0
+Fiber,34.409961252046514,20337.075191163964,3035011.4263374386,0
+Fuel (Feed Dryer),25,1829.8908596412998,0,0
+Air (Feed Dryer),20,126695.98719262732,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Exhaust (Feed Dryer),200,150644.53037599285,89596225.76533741,0
+Feed,120,20113.343407151555,4867429.104530676,0
+Losses,Heat loss
+,9552030.287327586
+Reaction heat,
+,95520302.87327585
+Starch Washing Filter
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Unpure Starch,27.28082252734982,116680.6121456848,2892227.708744283,0
+Electricity (Washing Filters),25,0,0,8078965.584967216
+Water (Washing Filters),20,208358.23597443715,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Starch,27.28082252734982,105012.55093111632,2603004.9378698547,0
+Waste Water (Washing Filters),20,220026.29718900565,0,0
+Losses,Heat loss
+,289222.7708744283
+Starch Splitter
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Starch,27.28082252734982,105012.55093111632,2603004.9378698547,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Conversion Starch,27.28082252734982,34654.14180726839,858991.6294970523,0
+Product Starch,27.28082252734982,35704.26731657954,885021.6788757505,0
+Ethanol Starch,27.28082252734982,34654.14180726839,858991.629497052,0
+Starch Dryer
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Product Starch,27.28082252734982,35704.26731657954,885021.6788757505,0
+Air (Starch Dryer),20,89743.15839032155,0,0
+Steam (Starch Dryer),25,22425.774737541313,50682250.906843364,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Dry Starch - Dextrin,54.4,0.0,0.0,0
+Dry Starch,54.4,20286.515520783832,2375851.2079134947,0
+Exhaust (Starch Dryer),71.1,105160.91018611725,44123196.28712129,0
+Condensate (Starch Dryer),25,22425.774737541313,0,0
+Losses,Heat loss
+,5068225.090684337
+Dextrin Roaster
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Dry Starch - Dextrin,54.4,0.0,0.0,0
+Air (Dextrin Roaster),20,0.0,0,0
+Fuel (Dextrin Roaster),25,0.0,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Dextrin,93.3,0.0,0.0,0
+Exhaust (Dextrin Roaster),350.0,0.0,0.0,0
+Losses,Heat loss
+,0.0
+Reaction heat,
+,0.0
+Starch Converter
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Conversion Starch,27.28082252734982,34654.14180726839,858991.6294970523,0
+Acid In,20,4331.7677259085485,0,0
+Electricity (Starch Converter),25,0,0,4203443.438796233
+Steam (Starch Converter),25,4014.985419316917,9073867.047656232,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Hydrolysized Starch,88,38985.909533176935,9025471.972387662,0
+Condensate (Starch Converter),25,4014.985419316917,0,0
+Losses,Heat loss
+,907386.7047656233
+Filter
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Hydrolysized Starch,88,38985.909533176935,9025471.972387662,0
+Electricity (Filter),25,0,0,1679435.0108701962
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Starch for Syrup,81.19999999999999,38985.909533176935,8122924.775148896,0
+Losses,Heat loss
+,902547.1972387662
+Light Refiner
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Starch for Syrup,81.19999999999999,38985.909533176935,8122924.775148896,0
+Steam (Light Refiner),25,789.5787123741308,1784447.8899655356,0
+Electricity (Light Refiner),25,0,0,1679435.0108701962
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Light HFCS,93.3,38985.909533176935,9728927.876117878,0
+Condensate (Light Refiner),25,789.5787123741308,0,0
+Losses,Heat loss
+,178444.78899655357
+HFCS Evaporator
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Light HFCS,93.3,38985.909533176935,9728927.876117878,0
+Steam (HFCS Evaporator),25,1619.0115199772056,3658966.0351484846,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Corn Syrup,121.1,5733.221990173079,1576590.1815216753,0
+Sugar,121.1,33252.687543003856,11445407.12622984,0
+Condensate (HFCS Evaporator),25,1619.0115199772056,0,0
+Losses,Heat loss
+,365896.6035148485
+Gluten Dewater
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Wet Gluten,27.28082252734982,98525.18768970176,2442199.0303718606,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Gluten,27.28082252734982,9620.183697606542,2442199.0303718606,0
+Gluten Water,27.28082252734982,88905.00399209523,0,0
+Fiber Dewater
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Wet Fiber,34.409961252046514,61864.88058151609,3035011.4263374386,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Fiber,34.409961252046514,20337.075191163964,3035011.4263374386,0
+Fiber Water,34.409961252046514,41527.80539035212,0,0
+Heater
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Ethanol Starch,27.28082252734982,34654.14180726839,858991.629497052,0
+Steam (Heater),25,2819.6013608845938,6372299.0755991815,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Hot Slurry,85.0,34654.14180726839,6594060.797536315,0
+Condensate (Heater),25,2819.6013608845938,0,0
+Losses,Heat loss
+,637229.9075599182
+Liquifaction Tank
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Hot Slurry,85.0,34654.14180726839,6594060.797536315,0
+"Yeast, Enzymes and Acid",20,31.18872762654155,0,0
+Steam (Liquifaction Tank),25,252.52045849728788,570696.2362038706,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Glucose Slurry,90.0,34685.33053489493,7107687.410119799,0
+Condensate (Liquifaction Tank),25,252.52045849728788,0,0
+Losses,Heat loss
+,57069.623620387065
+Knockout Tank
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Glucose Slurry,90.0,34685.33053489493,7107687.410119799,0
+Cooling Water (Knockout Tank),20,0,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Cooled Slurry,32.0,34685.33053489493,1218460.6988776796,0
+Recovered Heat (Knockout Tank),0,0,5300304.040117907,0
+Losses,Heat loss
+,588922.6711242119
+Fermentation
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Cooled Slurry,32.0,34685.33053489493,1218460.6988776796,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Cooled Mash,30.8,29542.989887480522,1096614.6289899116,0
+Carbon Dioxide,30.8,5142.340647414405,121846.06988776797,0
+Preheater
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Cooled Mash,30.8,29542.989887480522,1096614.6289899116,0
+Steam (Preheater),25,2011.798023794267,4546663.533775044,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Condensate (Preheater),25,2011.798023794267,0,0
+Mash,71.1,29542.989887480522,5188611.809387451,0
+Losses,Heat loss
+,454666.3533775044
+Distillation Column
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Mash,71.1,29542.989887480522,5188611.809387451,0
+Steam (Distillation Column),25,7358.929574462166,16631180.838284494,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Tops,78.2,5630.923952945286,824812.9926323484,0
+Bottoms,95.0,23912.065934535236,6604260.083178588,0
+Condensate (Distillation Column),25,7358.929574462166,0,0
+Losses,Heat loss
+,14390719.57186101
+Vaporizer
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Tops,78.2,5630.923952945286,824812.9926323484,0
+Steam (Vaporizer),25,2617.5214343705843,5915598.44167752,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Vaporized Tops,78.2,5630.923952945286,6148851.590142116,0
+Condensate (Vaporizer),25,2617.5214343705843,0,0
+Losses,Heat loss
+,591559.8441677521
+Molecular Sieve
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Vaporized Tops,78.2,5630.923952945286,6148851.590142116,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Ethanol,25,5399.361383165189,0,0
+Wastewater,25,231.56256978009696,0,0
+Waste Heat,25,0,5533966.431127904,0
+Losses,Heat loss
+,614885.1590142116
+Centrifuge
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Bottoms,95.0,23912.065934535236,6604260.083178588,0
+Electricity (Centrifuge),25,0,0,239.12065934535235
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Wet Cake,95.0,8736.967610308215,2413058.185551723,0
+Thin Stillage,95.0,15175.098324227021,4191201.897626865,0
+Evaporator
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Thin Stillage,95.0,15175.098324227021,4191201.897626865,0
+Steam (Evaporator),25,12261.41383148956,27710795.25916641,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Stillage,90,2709.8389864691076,698533.6496044766,0
+Water (Evaporator),100,12465.259337757914,28432383.981272157,0
+Condensate (Evaporator),25,12261.41383148956,0,0
+Losses,Heat loss
+,2771079.525916641
+Drum Dryer
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Stillage,90,2709.8389864691076,698533.6496044766,0
+Wet Cake,95.0,8736.967610308215,2413058.185551723,0
+Steam (Drum Dryer),25,4115.8029943259935,9301714.767176745,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+DDGS,107.0,7574.6236900192935,1435285.1445269957,0
+Water (Drum Dryer),100,3872.182906758029,10047849.981088275,0
+Condensate (Drum Dryer),25,4115.8029943259935,0,0
+Losses,Heat loss
+,930171.4767176746

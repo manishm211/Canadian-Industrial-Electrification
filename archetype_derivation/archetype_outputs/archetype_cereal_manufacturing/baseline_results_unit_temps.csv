@@ -1,0 +1,12 @@
+unit,unit_or_coeff_temp_C,steam_inflow_temp_C_python,steam_inflow_temp_C_units_csv,resolved_temp_C,temp_source,steam_generated_in_unit_kJ_hr,steam_generated_temp_C
+Grain Cleaning,20.0,,,20.0,unit/coefficient,0.0,
+Miller,20.0,,,20.0,unit/coefficient,0.0,
+Mixer,100,100.0,25.0,100.0,unit/coefficient,0.0,
+Cooker,130,130.0,25.0,130.0,unit/coefficient,0.0,
+Delumper,95.0,,,95.0,unit/coefficient,0.0,
+Dryer,100.0,,,100.0,unit/coefficient,0.0,
+Cooler,20.0,,,20.0,unit/coefficient,0.0,
+Flaker,20.0,,,20.0,unit/coefficient,0.0,
+Toaster,115,115.0,25.0,115.0,unit/coefficient,0.0,
+Coating,100,100.0,25.0,100.0,unit/coefficient,0.0,
+Cooler 2,20.0,,,20.0,unit/coefficient,0.0,

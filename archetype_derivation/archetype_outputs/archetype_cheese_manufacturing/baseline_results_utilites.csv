@@ -1,0 +1,15 @@
+Unit name,Temperature,Heat demand (Steam kJ),Heat demand (Fuel kJ),Electricity demand (kWh),Heat produced (kJ),Fuel produced (kJ),Electricity produced (kWh),Waste heat (kJ),Compressed air demand (kg),Compressed air produced (kg)
+Centrifuge,,0,0,0.0,0,0,0,0.0,0,0
+Heat Exchanger,,0,0,0,0,0,0,0,0,0
+Centrifuge 2,,0,0,0.0,0,0,0,-62251.200000000186,0,0
+Pasteurization,,29102435.999999996,0,0.0,0,0,0,0,0,0
+Cooler,,0,0,0,0,0,0,0,0,0
+Make Vats,,6250594.664621358,0,0.0,0,0,0,0,0,0
+Draining/Cheddaring,,0,0,0,0,0,0,0,0,0
+Mechanical Cutter,,0,0,0.0,0,0,0,0,0,0
+Cold Storage,,0,0,0,0,0,0,0,0,0
+Whey Pasteurization,,10137038.60579417,0,0.0,0,0,0,0,0,0
+Centrifuge 3,,0,0,0.0,0,0,0,0,0,0
+Reverse Osmosis,,0,0,0.0,0,0,0,0,0,0
+Whey Evaporation,,64616056.34884839,0,0.0,0,0,0,0,0,0
+Whey Spray Drying,,0,363321508.6272507,0,0,0,0,0,0,0

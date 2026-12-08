@@ -1,0 +1,15 @@
+Unit name,Temperature,Heat demand (Steam kJ),Heat demand (Fuel kJ),Electricity demand (kWh),Heat produced (kJ),Fuel produced (kJ),Electricity produced (kWh),Waste heat (kJ),Compressed air demand (kg),Compressed air produced (kg)
+Inspection and Grading,20,0,0,47957.0,0,0,0,0,0,0
+Washing,45.0,317116.22222222225,0,72912.0,0,0,0,0,0,0
+Cutting and Slicing,20,0,0,123970.0,0,0,0,0,0,0
+Scalding and Blanching,91.5,154931.1111111111,0,29983.2,0,0,0,0,0,0
+Peeling and Pulping,20,0,0,143643.93120000002,0,0,0,0,0,0
+Cooker,95.0,292757.11111111107,0,0,0,0,0,0,0,0
+Concentrator,67.5,624560.4444444445,0,59966.4,0,0,0,0,0,0
+Cooling and Washing,20,0,0,59966.4,0,0,0,0,0,0
+Brine Heater,87.5,146423.33333333334,0,0,0,0,0,0,0,0
+Packing,20,0,0,32708.795411110477,0,0,0,0,0,0
+Exhasting,87.5,150814.66581264982,0,0,0,0,0,0,0,0
+Sealing,87.5,0,0,61764.831943822835,0,0,0,0,0,0
+Retort,110.5,214184.49786970817,0,0,0,0,0,0,0,0
+Cooling (2),30.0,0,0,61764.831943822835,0,0,0,0,0,0

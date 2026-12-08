@@ -1,0 +1,163 @@
+Cleaner
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Soybeans,20,1000,0,nan
+Water (Cleaner),20,1670.0,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Wastewater (Cleaner),20,1670.0,0,0
+Cleaned soybeans,20,1000,0,0
+Dryer
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Cleaned soybeans,20,1000,0,0
+"Electricity (Dryer, soybeans)",25,0,0,21.0
+"Air (Dryer, soybeans)",20,2000,0,0
+"Steam (Dryer, soybeans)",100,139.1421888879159,314043.92032002617,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+"Condensate (Dryer, soybeans)",100,139.1421888879159,0,0
+"Exhaust gas (Dryer, soybeans)",60,2083.3945628214547,268221.52828802355,0
+Dried soybeans,37.8,916.6054371785452,14417.999999999998,0
+Losses,Heat loss
+,31404.39203200262
+Cracking mill
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Dried soybeans,37.8,916.6054371785452,14417.999999999998,0
+Electricity (Cracking),25,0,0,4308.045554739163
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Cracked soybeans,25,916.6054371785452,14417.999999999998,0
+Dehuller
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Cracked soybeans,25,916.6054371785452,14417.999999999998,0
+Electricity (Dehuller),25,0,0,0.0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Dehulled beans,25,900.1065393093314,14417.999999999998,0
+Hulls,25,16.498897869213813,0,0
+Conditioner
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Dehulled beans,25,900.1065393093314,14417.999999999998,0
+Electricity (Conditioner),25,0,0,0.0
+Steam (Conditioner),25,17.026704589186377,38429.27225779365,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Condensate (Conditioner),25,17.026704589186377,0,0
+Conditioned beans,25,900.1065393093314,41318.49058045555,0
+Losses,Heat loss
+,11528.781677338095
+Flaking mill
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Conditioned beans,25,900.1065393093314,41318.49058045555,0
+Electricity (Flaking mill),25,0,0,0.0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Flaked beans,25,900.1065393093314,0,0
+Losses,Heat loss
+,41318.49058045555
+Oil extractor
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Flaked beans,25,900.1065393093314,0,0
+Electricity (Oil extractor),25,0,0,0.0
+Hexane,25,936.1108008817047,0.1,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Oil,25,166.51970977222632,0,0
+Soybean flakes,25,1669.6976304188097,-0.1,0
+Desolventizer
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Soybean flakes,25,1669.6976304188097,-0.1,0
+Electricity (Desolventizer),25,0,0,0.0
+Steam (Desolventizer),25,184.62841043598587,416706.3223540201,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Condensate (Desolventizer),25,184.62841043598587,0,0
+Hexane vapor,25,434.99136664217485,218386.11064860394,0
+Desolventized flakes,25,1234.7062637766348,73308.21499921015,0
+Losses,Heat loss
+,125011.89670620603
+Meal dryer
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Desolventized flakes,25,1234.7062637766348,73308.21499921015,0
+Electricity (Meal dryer),25,0,0,0.0
+Steam (Meal dryer),25,1142.7345626832569,2579151.9079761105,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Condensate (Meal dryer),25,1308.4310742723292,2579151.9079761105,0
+Dried meal,25,1069.0097521875625,73308.21499921015,0
+Meal cooler
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Dried meal,25,1069.0097521875625,73308.21499921015,0
+Electricity (Meal cooler),25,0,0,0.0
+Chilling (Meal cooler),25,0,-73308.21499921015,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Cooled meal,25,1069.0097521875625,0.0,0
+Preheater/condenser
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Hexane vapor,25,434.99136664217485,218386.11064860394,0
+Oil,25,166.51970977222632,0,0
+Chilling (Condenser),25,0,-218386.11064860394,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Hexane to storage,25,434.99136664217485,0,0
+Oil to Flash,25,166.51970977222632,0,0
+Hexane storage
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Hexane to storage,25,434.99136664217485,0,0
+Condensed Hexane,25,0.5828189842027921,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Hexane,25,936.1108008817047,0.1,0
+Waste Hexane,25,-497.563213344967,0,0
+Losses,Heat loss
+,-0.1
+Flash chamber
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Oil to Flash,25,166.51970977222632,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Oil to Evaporator,25,166.51970977222632,0,0
+Evaporator
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Oil to Evaporator,25,166.51970977222632,0,0
+Steam (Evaporator),25,15.727744600040916,35497.51956229235,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Condensate (Evaporator),25,15.727744600040916,0,0
+Oil/Hexane Mix,25,166.51970977222632,10649.255868687706,0
+Losses,Heat loss
+,24848.263693604644
+Vacuum stripper
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Oil/Hexane Mix,25,166.51970977222632,10649.255868687706,0
+Steam (Vacuum stripper),25,0.142882321816167,322.4854003390889,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Condensate (Vacuum stripper),25,0.142882321816167,0,0
+Stripped Hexane,25,0.5828189842027921,290.23686030518,0
+Soybean Oil,25,165.93689078802353,10649.255868687706,0
+Losses,Heat loss
+,32.248540033908895
+Hexane steam condenser
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Stripped Hexane,25,0.5828189842027921,290.23686030518,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Condensed Hexane,25,0.5828189842027921,0,0
+Waste heat (hexane condensation),25,0,290.23686030518,0

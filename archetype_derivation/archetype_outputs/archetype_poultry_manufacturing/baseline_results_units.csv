@@ -1,0 +1,110 @@
+Recieving
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Live Chicken,20,1000,0,nan
+Electricity (Recieving),25,0,0,0.0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Recieved Chickens,25,1000,0,0
+Stunning
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Recieved Chickens,25,1000,0,0
+Electricity (Stunning),25,0,0,0.0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Stunned Chickens,25,1000,0,0
+Slaughtering
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Stunned Chickens,25,1000,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Carcuss Chicken,25,920.0,0,0
+Blood,25,80.0,0,0
+Scalding
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Carcuss Chicken,25,920.0,0,0
+Steam (Scalding),25,50.975417895771876,115204.44444444444,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Scalded Chicken,25,920.0,103684.0,0
+Condensate (Scalding),25,50.975417895771876,0,0
+Losses,Heat loss
+,11520.444444444445
+Defeathering
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Scalded Chicken,25,920.0,103684.0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Defeathered Chicken,25,860.2,0,0
+Feathers,25,59.800000000000004,103684.0,0
+Evisceration
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Defeathered Chicken,25,860.2,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Eviscerated Chicken,25,709.6650000000001,0,0
+Viscera,25,150.535,0,0
+Cleaning
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Eviscerated Chicken,25,709.6650000000001,0,0
+Water (Cleaning),25,1419.3300000000002,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Cleaned Chicken,25,709.6650000000001,0,0
+Wastewater (Cleaning),25,1419.3300000000002,0,0
+Chilling
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Cleaned Chicken,25,709.6650000000001,0,0
+Chilling Demand (Cooling),25,0,-59753.793000000005,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Cooled Chicken,25,709.6650000000001,-59753.793000000005,0
+Second Processing
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Cooled Chicken,25,709.6650000000001,-59753.793000000005,0
+Electricity (Second Processing),25,0,0,0.0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Product Chickens,25,709.6650000000001,-59753.793000000005,0
+Blood Processer
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Blood,25,80.0,0,0
+Electricity (Blood Processer),25,0,0,12.0
+Water (Blood Processer),25,60.0,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Blood to Dryer,25,80.0,0,0
+Waster Water (Blood Processer),25,60.0,0,0
+Blood Dryer
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Blood to Dryer,25,80.0,0,0
+Steam (Blood Dryer),25,70.2129257173505,158681.21212121213,0
+Electricity (Blood Dryer),25,0,0,6.818181818181818
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Condensate (Blood Dryer),25,70.2129257173505,0,0
+Waste Water (Blood Dryer),25,52.72727272727273,136922.18181818182,0
+Feed Suppliment,25,27.272727272727273,5890.909090909091,0
+Losses,Heat loss
+,15868.121212121214
+Visceria Proceser
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Viscera,25,150.535,0,0
+Steam (Processer),25,65.80762600786628,148725.23477777778,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Waste Water (Processer),25,95.91462600786627,72881.52025,0
+Tripe,25,120.428,60971.191049999994,0
+Losses,Heat loss
+,14872.523477777779

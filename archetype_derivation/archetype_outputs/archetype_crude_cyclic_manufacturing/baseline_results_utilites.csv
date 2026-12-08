@@ -1,0 +1,12 @@
+Unit name,Temperature,Heat demand (Steam kJ),Heat demand (Fuel kJ),Electricity demand (kWh),Heat produced (kJ),Fuel produced (kJ),Electricity produced (kWh),Waste heat (kJ),Compressed air demand (kg),Compressed air produced (kg)
+Vaporizer,237,174537.2088229231,0,0,0,0,0,0,0,0
+Heater,360,0,113019.99587713873,0,0,0,0,0,0,0
+Reactor,427,0,0,0,0,0,0,0,0,0
+Cooler,90,0,0,0,0,0,0,0,0,0
+Flash Tank,90,0,0,0,0,0,0,144207.79220779223,0,0
+Benzene Distillation,214,159846.62956091526,0,0,0,0,0,0,0,0
+Cooler 2,120,0,0,0,0,0,0,0,0,0
+Oxidizer,120,0,0,0,0,0,0,0,0,0
+Cooler 3,70,0,0,0,0,0,0,0,0,0
+Cleavage,70,0,0,0,0,0,0,0,0,0
+Product Distillation,65,66.24401775591501,0,0,0,0,0,0,0,0

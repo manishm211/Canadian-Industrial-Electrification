@@ -1,0 +1,32 @@
+name,components,flow_type,temperature,pressure,composition,origin,destination,mass_flow_rate,elec_flow_rate,heat_flow_rate,combustion_energy_content,Set shear,In or out,Set calc
+Feed,['Feed'],input,25,1,[1],,Feed Mixer,1000,0,0,0,,,
+Reaction Feed 1,['Ethylene'],Process flow,20,1,[1],Feed Mixer,Feed Compressor,1021.8,0,1,0,False,Out,True
+Cooled Low Pressure Ethylene,['Ethylene'],Process flow,20,1,[1],Ethylene Cooler (2),Feed Mixer,21.8,0,1,0,True,In,False
+Compressed Feed 2,['Ethylene'],Process flow,20,1600,[1],Feed Compressor,Recycle Mixer,1021.8,0,1,0,False,Out,True
+Electricity (Feed Compressor),,Electricity,25,1,[1],,Feed Compressor,0,0.0,0,0,,In,False
+Initiators,['Initiator'],Process flow,25,1600,[1],,Recycle Mixer,32.318000000000005,0,-2,0,False,In,False
+Reaction Feed 3,['Ethylene'],Process flow,20,1,[1],Recycle Mixer,Compressor 2,3264.1180000000004,0,0,0,False,Out,True
+Cooled High Pressure Ethylene,['Ethylene'],Process flow,20,1,[1],Ethylene Cooler (1),Recycle Mixer,2210.0,0,1,0,True,In,False
+Compressed Feed 4,['Ethylene'],Process flow,20,3200,[1],Compressor 2,Pre-Heater,3264.1180000000004,0,0,0,False,Out,True
+Electricity (Compressor 2),,Electricity,25,1,[1],,Compressor 2,0,0.0,0,0,,In,False
+Hot Feed 5,['Ethylene'],Process flow,70,3200,[1],Pre-Heater,Reactor,3296.7591800000005,0,245592.23832000003,0,False,Out,True
+Comonomer,['Initiator'],Process flow,25,1,[1],,Pre-Heater,32.641180000000006,0,0,0,False,In,False
+Steam (Preheater),Water,Steam,25,1,[1],,Pre-Heater,120.90397199822773,0,272880.2648,0,,In,False
+Condensate (Preheater),Water,Condensate,25,1,[1],Pre-Heater,,120.90397199822773,0,0,0,,Out,False
+Reactor Output,"['Ethylene', 'Polyethylene', 'Other']",Process flow,100,2300,"[0.6, 0.3, 0.1]",Reactor,High Pressure Seperator,3296.7591800000005,0,396877.0571251201,0,False,Out,True
+Oxygen,['O2'],Process flow,100,2300,[1],,Reactor,0.020812873611111116,0,0,0,False,In,False
+Oxygen Out,['O2'],Process flow,100,2300,[1],,Reactor,0.020812873611111116,0,0,0,False,In,False
+Waste Heat (Reactor),,Waste Heat,100,1,[1],Reactor,,0,0,-147981.46610676005,0,,Out,False
+Product Flow 1,"['Ethylene', 'Polyethylene', 'Other']",Process flow,100,2300,"[0.025, 0.95, 0.025]",High Pressure Seperator,Low Pressure Seperator,1041.0818463157896,0,0,0,False,Out,True
+Ethylene Recycle 1,"['Ethylene', 'Polyethylene', 'Other']",Process flow,100,2300,"[0.6, 0.3, 0.1]",High Pressure Seperator,Ethylene Cooler (1),2255.6773336842107,0,1506670.305297752,0,False,Out,True
+Steam (High Pressure Seperator),Water,Steam,25,1,[1],,High Pressure Seperator,491.7116739798989,0,1109793.2481726317,0,,In,False
+Condensate (High Pressure Seperator),Water,Condensate,25,1,[1],High Pressure Seperator,,491.7116739798989,0,0,0,,Out,False
+Polyethylene,"['Polyethylene', 'Other']",Process flow,100,1.5,"[0.999, 0.0010000000000000009]",Low Pressure Seperator,Pelletizer,990.0177717717719,0,0,0,False,Out,True
+Ethylene Recycle 2,"['Ethylene', 'Polyethylene', 'Other']",Process flow,100,1.5,"[0.025, 0.95, 0.025]",Low Pressure Seperator,Ethylene Cooler (2),51.06407454401767,0,24.577139078035707,0,False,Out,True
+Steam (Low Pressure Seperator),Water,Steam,25,1,[1],,Low Pressure Seperator,0.010889295116542182,0,24.577139078035707,0,,In,False
+Condensate (Low Pressure Seperator),Water,Condensate,25,1,[1],Low Pressure Seperator,,0.010889295116542182,0,0,0,,Out,False
+Wax Waste 1,['Wax'],Waste,20,3200,[1],Ethylene Cooler (1),,45.67733368421068,0,0,0,False,Out,False
+Chilling Demand (Cooler 1),,Waste heat,25,1,[1],,Ethylene Cooler (1),0,0,-1506669.305297752,0,,In,False
+Wax Waste 2,['Wax'],Waste,20,1.5,[1],Ethylene Cooler (2),,29.26407454401767,0,0,0,False,Out,False
+Chilling Demand (Cooler 2),,Waste heat,25,1,[1],,Ethylene Cooler (2),0,0,-23.577139078035707,0,,In,False
+Pellets,['Pellets'],Product,100,1,[1],Pelletizer,,990.0177717717719,0,0,0,False,Out,False

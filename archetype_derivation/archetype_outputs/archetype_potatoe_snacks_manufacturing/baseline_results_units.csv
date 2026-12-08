@@ -1,0 +1,49 @@
+Prep
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Fresh Feed,25,1000,0,0
+Electricity (Prep),25,0,0,10.0
+Hot Water (Prep),60,1910.0309011729664,319815.5740924015,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Potatoe Slices,25,900.0,287834.0166831613,0
+Wastewater (Prep),25,2010.0309011729664,0,0
+Losses,Heat loss
+,31981.55740924015
+Air Dryer
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Potatoe Slices,25,900.0,287834.0166831613,0
+Fuel (Air Dryer),25,1.294799895110937,6732.959454576872,0
+Air (Air Dryer),25,1800.0,0,0
+Electricity (Air Dryer),25,0,0,4.5
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Exhaust (Air Dryer),25,2251.294799895111,21600.0,0
+Chips,25,450.0,272293.6801922805,0
+Losses,Heat loss
+,673.2959454576873
+Fryer
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Chips,25,450.0,272293.6801922805,0
+Fuel (Fryer),25,98.07692307692308,510000.0,0
+Electricity (Fryer),25,0,0,3.0
+Oil,25,114.0,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Exhaust (Fryer),25,362.0769230769231,595848.0,0
+Fried Chips,25,300.0,33445.68019228056,0
+Losses,Heat loss
+,153000.0
+Finishing and Packaging
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Fried Chips,25,300.0,33445.68019228056,0
+Electricity (Finishing),25,0,0,5.7
+Seasoning,25,0.0,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Product,25,300.0,0,0
+Losses,Heat loss
+,33445.68019228056

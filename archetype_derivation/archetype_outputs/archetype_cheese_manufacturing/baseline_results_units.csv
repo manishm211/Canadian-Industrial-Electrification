@@ -1,0 +1,143 @@
+Centrifuge
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Feed Milk,25,100000,0,0
+Electricity (Centrifuge),25,0,0,0.0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Raw Milk,25,99000.0,0.0,0
+Waste (Centrifuge),25,1000.0,0.0,0
+Heat Exchanger
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Raw Milk,25,99000.0,0.0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Chilled Milk,25,99000.0,-6225120.0,0
+Losses,Heat loss
+,6225120.0
+Centrifuge 2
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Chilled Milk,25,99000.0,-6225120.0,0
+Electricity (Centrifuge 2),25,0,0,0.0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Process Milk 1,25,98010.0,-6162868.8,0
+Waste (Centrifuge 2),25,990.0,-62251.200000000186,0
+Pasteurization
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Process Milk 1,25,98010.0,-6162868.8,0
+Steam (Pasteurization),25,12894.300398759413,29102435.999999996,0
+Electricity (Pasteurization),25,0,0,0.0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Condensate (Pasteurization),25,12894.300398759413,0,0
+Pasteurized Milk,72.0,98010.0,20029323.599999998,0
+Losses,Heat loss
+,2910243.5999999996
+Cooler
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Pasteurized Milk,72.0,98010.0,20029323.599999998,0
+Chilling Demand (Cooler),25,0,-15792351.299999997,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Cooled Pasteurized Milk,31,98010.0,4236972.3,0
+Make Vats
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Cooled Pasteurized Milk,31,98010.0,4236972.3,0
+Electricity (Make Vats),25,0,0,0.0
+Rennet,25,38.06213592233009,0,0
+Steam (Make Vats),25,2769.4260809133175,6250594.664621358,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Curds,25,13726.728699029132,926554.1871844664,0
+Liquid Whey,25,84321.3334368932,8935953.310974756,0
+Condensate (Make Vats),25,2769.4260809133175,0,0
+Losses,Heat loss
+,625059.4664621358
+Draining/Cheddaring
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Curds,25,13726.728699029132,926554.1871844664,0
+Salt,25,143.98666467513075,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Salted Cheese,25,9709.500754592984,926554.1871844664,0
+Salty Whey,25,4161.214609111279,0,0
+Mechanical Cutter
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Salted Cheese,25,9709.500754592984,926554.1871844664,0
+Electricity (Cutter),25,0,0,0.0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Warm Cheese,25,9709.500754592984,926554.1871844664,0
+Cold Storage
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Warm Cheese,25,9709.500754592984,926554.1871844664,0
+Chilling Demand (Cold Storage),25,0,-1074478.4311806904,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Product Cheese,25,9709.500754592984,-147924.2439962241,0
+Whey Pasteurization
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Salty Whey,25,4161.214609111279,0,0
+Liquid Whey,25,84321.3334368932,8935953.310974756,0
+Steam (Whey Pasteurization),25,4491.377317587138,10137038.60579417,0
+Electricity (Whey Pasteurization),25,0,0,0.0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Condensate (Whey Pasteurization),25,4491.377317587138,0,0
+Pastuerized Whey,25,88482.54804600448,18059288.05618951,0
+Losses,Heat loss
+,1013703.8605794171
+Centrifuge 3
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Pastuerized Whey,25,88482.54804600448,18059288.05618951,0
+Electricity (Centrifuge 3),25,0,0,0.0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Whey to Osmosis,25,66361.91103450336,18059288.05618951,0
+Whey Cream,25,22120.63701150112,0,0
+Reverse Osmosis
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Whey to Osmosis,25,66361.91103450336,18059288.05618951,0
+Electricity (Reverse Osmosis),25,0,0,0.0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Whey to Evaporator,25,49771.43327587751,0,0
+Water (Reverse Osmosis),25,16590.47775862584,0,0
+Losses,Heat loss
+,18059288.05618951
+Whey Evaporation
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Whey to Evaporator,25,49771.43327587751,0,0
+Electricity (Whey Evaporator),25,0,0,0.0
+Steam (Whey Evaporator),25,28629.17871016765,64616056.34884839,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Condensate (Whey Evaporator),25,28629.17871016765,0,0
+Water Exhaust (Whey Evaporator),25,21650.57347500672,56115688.37840042,0
+Wet Whey,25,28120.859800870792,2038762.3355631323,0
+Losses,Heat loss
+,6461605.634884839
+Whey Spray Drying
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Wet Whey,25,28120.859800870792,2038762.3355631323,0
+Fuel (Whey Spray Dryer),25,69869.52088985589,363321508.6272507,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Water (Spray Dryer),25,82805.11639825646,0,0
+Dry Whey,25,15185.264292470229,329028120.1000887,0
+Losses,Heat loss
+,36332150.86272507

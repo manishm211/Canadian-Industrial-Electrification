@@ -1,0 +1,19 @@
+name,components,flow_type,temperature,pressure,composition,origin,destination,mass_flow_rate,elec_flow_rate,heat_flow_rate,combustion_energy_content,Set shear,In or out,Set calc
+Fresh Feed,"['Solids', 'Water']",input,25,1,"[0.2, 0.8]",,Prep,1000,0,0,0,,,
+Electricity (Prep),,Electricity,25,1,[1],,Prep,0,10.0,0,0,,In,False
+Potatoe Slices,"['Solids', 'Water']",Process Stream,25,1,"[0.2, 0.8]",Prep,Air Dryer,900.0,0,287834.0166831613,0,,Out,True
+Hot Water (Prep),['Water'],Steam,60,1,[1],,Prep,1910.0309011729664,0,319815.5740924015,0,,In,False
+Wastewater (Prep),['Water'],Wastewater,25,1,[1],Prep,,2010.0309011729664,0,0,0,,Out,False
+Fuel (Air Dryer),['Fuel'],Fuel,25,1,[1],,Air Dryer,1.294799895110937,0,6732.959454576872,6732.959454576872,,In,False
+Exhaust (Air Dryer),['Exhaust'],Exhaust,25,1,[1],Air Dryer,,2251.294799895111,0,21600.0,0,,Out,False
+Air (Air Dryer),['Air'],Air,25,1,[1],,Air Dryer,1800.0,0,0,0,,In,False
+Chips,"['Solids', 'Water']",Process Stream,25,1,"[0.4, 0.6]",Air Dryer,Fryer,450.0,0,272293.6801922805,0,,Out,True
+Electricity (Air Dryer),,Electricity,25,1,[1],,Air Dryer,0,4.5,0,0,,In,False
+Fuel (Fryer),['Fuel'],Fuel,25,1,[1],,Fryer,98.07692307692308,0,510000.0,510000.0,,In,False
+Exhaust (Fryer),['Exhaust'],Exhaust,25,1,[1],Fryer,,362.0769230769231,0,595848.0,0,,Out,False
+Electricity (Fryer),,Electricity,25,1,[1],,Fryer,0,3.0,0,0,,In,False
+Fried Chips,"['Solids', 'Water', 'Oil']",Process Stream,25,1,"[0.6, 0.020000000000000018, 0.38]",Fryer,Finishing and Packaging,300.0,0,33445.68019228056,0,,Out,True
+Oil,['Oil'],Process Stream,25,1,[1],,Fryer,114.0,0,0,0,,In,False
+Product,['Product'],Product,25,1,[1],Finishing and Packaging,,300.0,0,0,0,,Out,False
+Electricity (Finishing),,Electricity,25,1,[1],,Finishing and Packaging,0,5.7,0,0,,In,False
+Seasoning,['Seasoning'],Process Stream,25,1,[1],,Finishing and Packaging,0.0,0,0,0,,In,False

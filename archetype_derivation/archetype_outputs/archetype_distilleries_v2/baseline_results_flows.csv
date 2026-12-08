@@ -1,0 +1,39 @@
+name,components,flow_type,temperature,pressure,composition,origin,destination,mass_flow_rate,elec_flow_rate,heat_flow_rate,combustion_energy_content,Set shear,In or out,Set calc
+Mash Bill,['Mash'],input,25,1,[1],,Miller,10000,0,0,0,,,
+Electricity (Miller),,Electricity,25,1,[1],,Miller,0,1.0,0,0,,In,False
+Milled Mash,['Solids'],Process Stream,25,1,[1],Miller,Mash Tub,10000,0,0,0,,Out,True
+Mash,"['Solids', 'Water']",Process Stream,25,1,"[0.6153846153846154, 0.38461538461538464]",Mash Tub,Mash Cooker,16250.0,0,0,0,,Out,True
+Water (Mash Tub),['Water'],Water,25,1,[1],,Mash Tub,6250.0,0,0,0,,In,False
+Beer Mash,"['Solids', 'Water']",Process Stream,25,1,"[0.6153846153846154, 0.3846153846153846]",Mash Cooker,Mash Cooler,16250.0,0,3556200.0,0,,Out,True
+Steam (Mash Cooker),Water,Steam,25,1,[1],,Mash Cooker,1748.377581120944,0,3951333.333333333,0,,In,False
+Condensate (Mash Cooker),Water,Condensate,25,1,[1],Mash Cooker,,1748.377581120944,0,0,0,,Out,False
+Cooled Beer Mash,"['Solids', 'Water']",Process Stream,25,1,"[0.6153846153846154, 0.3846153846153846]",Mash Cooler,Fermentor,16250.0,0,333393.75,0,,Out,True
+Cooling Water (Mash Cooler),Water,Water,5.0,1,[1],,Mash Cooler,51326.74390826565,0,0,0,,In,False
+Water (Mash Cooler),Water,Water,20.0,1,[1],Mash Cooler,,51326.74390826565,0,3222806.25,0,,Out,False
+Beer,"['Solids', 'Ethanol', 'Water']",Process Stream,25,1,"[0.5637335755328455, 0.095, 0.39841682599740136]",Fermentor,Preheater,15687.08847663167,0,434171.2141768762,0,,Out,True
+Carbon Dioxide,['CO2'],Product,29.444,1,[1],Fermentor,,567.1878391578033,0,4531.6175722433245,0,,Out,False
+Cooling Water (Fermentor),['Water'],Cooling Water,25,1,[1],,Fermentor,1669.5688147415137,0,-104832.22587761964,0,,In,False
+Water (Fermentor),['Water'],Cooling Water,25,1,[1],Fermentor,,1669.5688147415137,0,-209664.45175523925,0,,Out,False
+Active Yeast,['Yeast'],Process Stream,25,1,[1],,Fermentor,4.276315789473684,0,0,0,,In,False
+Steam (Preheater),Water,Steam,25,1,[1],,Preheater,1968.072072129202,0,4447842.883011997,0,,In,False
+Condensate (Preheater),Water,Condensate,25,1,[1],Preheater,,1968.072072129202,0,0,0,,Out,False
+Beer Feed,"['Solids', 'Ethanol', 'Water']",Process stream,71.1,1,"[0.5637335755328455, 0.095, 0.39841682599740136]",Preheater,Distillation Column,15687.08847663167,0,4437229.808887674,0,,Out,True
+Tops,"['Ethanol', 'Water']",Process stream,78.2,1,"[0.55, 0.44999999999999996]",Distillation Column,Rectifyer,2709.5880096000155,0,508686.510077386,0,,Out,True
+Bottoms,"['Solids', 'Water']",Process stream,95.0,1,"[0.6123532872558886, 0.3876467127441115]",Distillation Column,Centrifuge,12977.500467031656,0,3021730.6154240603,0,,Out,True
+Steam (Distillation Column),Water,Steam,25,1,[1],,Distillation Column,8974.218775592113,0,20281734.432838175,0,,In,False
+Condensate (Distillation Column),Water,Condensate,25,1,[1],Distillation Column,,8974.218775592113,0,0,0,,Out,False
+Wet Cake,"['Solids', 'Water']",Process stream,95.0,1,"[0.65, 0.35]",Centrifuge,Drum Dryer,12127.830497955285,0,2823890.225043266,0,,Out,True
+Thin Stillage,"['Solids', 'Water']",Process stream,95.0,1,"[0.075, 0.925]",Centrifuge,Evaporator,849.6699690763708,0,197840.39038079418,0,,Out,True
+Electricity (Centrifuge),,Electricity,25,1,[1],,Centrifuge,0,129.77500467031655,0,0,,In,False
+Stillage,"['Solids', 'Water']",Process stream,90,1,"[0.42, 0.5800000000000001]",Evaporator,Drum Dryer,151.72678019220896,0,32973.39839679901,0,,Out,True
+Water (Evaporator),['Water'],Waste Water,100,1,[1],Evaporator,,697.9431888841618,0,1591959.557821551,0,,Out,False
+Steam (Evaporator),Water,Steam,25,1,[1],,Evaporator,701.6187639319352,0,1585658.4064861734,0,,In,False
+Condensate (Evaporator),Water,Condensate,25,1,[1],Evaporator,,701.6187639319352,0,0,0,,Out,False
+DDGS,"['Solids', 'Water']",Product,107.0,1,"[0.9, 0.1]",Drum Dryer,,8829.794523724071,0,1673122.4451223793,0,,Out,False
+Water (Drum Dryer),['Water'],Process Stream,100,1,[1],Drum Dryer,,3449.7627544234233,0,8951720.376198253,0,,Out,False
+Steam (Drum Dryer),['Water'],Steam,25,1,[1],,Drum Dryer,3819.0654856836613,0,8631087.997645075,0,,In,False
+Condensate (Drum Dryer),Water,Condensate,25,1,[1],Drum Dryer,,3819.0654856836613,0,0,0,,Out,False
+Burbon,['Burbon'],Process stream,95,1,[1],Rectifyer,Bottler,2709.5880096000155,0,508686.510077386,0,,Out,True
+Bottled Burbon,['Burbon'],Product,20,1,[1],Bottler,,2709.5880096000155,0,2134439.3158373954,0,,Out,False
+Steam (Bottler),Water,Steam,25,1,[1],,Bottler,719.3596485663758,0,1625752.8057600092,0,,In,False
+Condensate (Bottler),Water,Condensate,25,1,[1],Bottler,,719.3596485663758,0,0,0,,Out,False

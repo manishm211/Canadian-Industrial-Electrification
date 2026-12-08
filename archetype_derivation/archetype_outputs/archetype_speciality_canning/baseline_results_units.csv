@@ -1,0 +1,151 @@
+Inspection and Grading
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Raw Feed,25,1000,0,0
+Electricity (Inspector),25,0,0,47957.0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Rejects,25,20.0,0,0
+Process Flow 1,25,980.0,0,0
+Washing
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Process Flow 1,25,980.0,0,0
+Electricity (Washing),25,0,0,72912.0
+Hot Water (Washing),25,2152.129095502017,317116.22222222225,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Wastewater (Washing),25,2152.129095502017,0,0
+Process Flow 2,25,980.0,285404.60000000003,0
+Losses,Heat loss
+,31711.622222222228
+Cutting and Slicing
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Process Flow 2,25,980.0,285404.60000000003,0
+Electricity (Cutting),25,0,0,123970.0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Cut Material,25,975.1,0,0
+Waste (Cutting),25,4.9,0,0
+Losses,Heat loss
+,285404.60000000003
+Scalding and Blanching
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Cut Material,25,975.1,0,0
+Steam (Scalding),25,68.5535889872173,154931.1111111111,0
+Electricity (Scalding),25,0,0,29983.2
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Condensate (Scalding),25,68.5535889872173,0,0
+Waste (Scalding),25,9.751000000000001,0,0
+Scalded Material,25,965.349,139438.0,0
+Losses,Heat loss
+,15493.11111111111
+Peeling and Pulping
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Scalded Material,25,965.349,139438.0,0
+Electricity (Peeling),25,0,0,143643.93120000002
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Waste (Peeling),25,86.88141,0,0
+Pulped Material,25,878.4675900000001,0,0
+Losses,Heat loss
+,139438.0
+Cooker
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Pulped Material,25,878.4675900000001,0,0
+Steam (Cooker),25,129.53854473942968,292757.11111111107,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Condensate (Cooker),25,129.53854473942968,0,0
+Cooked Material,25,878.4675900000001,263481.39999999997,0
+Losses,Heat loss
+,29275.711111111108
+Concentrator
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Cooked Material,25,878.4675900000001,263481.39999999997,0
+Steam (Concentrator),25,276.35417895771883,624560.4444444445,0
+Electricity (Concentrator),25,0,0,59966.4
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Condensate (Concentrator),25,364.20093795771885,0,0
+Concentrate,25,790.6208310000001,825585.7999999999,0
+Losses,Heat loss
+,62456.04444444445
+Cooling and Washing
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Concentrate,25,790.6208310000001,825585.7999999999,0
+Electricity (Cooler/Washer),25,0,0,59966.4
+Water (Cooler/Washer),25,1581.2416620000001,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Cool Concentrate,25,790.6208310000001,0,0
+Hot Wastewater (Cooler/Washer),25,1581.2416620000001,825585.7999999999,0
+Brine Heater
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Cool Concentrate,25,790.6208310000001,0,0
+Steam (Brine Heater),25,64.78908554572271,146423.33333333334,0
+Brine,25,39.55164136321001,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Condensate (Brine Heater),25,64.78908554572271,0,0
+Brine and Material,25,830.1724723632101,131781.0,0
+Losses,Heat loss
+,14642.333333333336
+Packing
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Brine and Material,25,830.1724723632101,131781.0,0
+Electricity (Packing),25,0,0,32708.795411110477
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Packed Material,25,830.1724723632101,0,0
+Losses,Heat loss
+,131781.0
+Exhasting
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Packed Material,25,830.1724723632101,0,0
+Steam (Exhausting),25,66.73215301444682,150814.66581264982,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Condensate (Exhausting),25,66.73215301444682,0,0
+Exhausted Material,25,830.1724723632101,135733.19923138485,0
+Losses,Heat loss
+,15081.466581264984
+Sealing
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Exhausted Material,25,830.1724723632101,135733.19923138485,0
+Electricity (Sealing),25,0,0,61764.831943822835
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Sealed Material,25,830.1724723632101,135733.19923138485,0
+Retort
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Sealed Material,25,830.1724723632101,135733.19923138485,0
+Steam (Retort),25,94.77190171226025,214184.49786970817,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Condensate (Retort),25,94.77190171226025,0,0
+Sterilized Material,25,830.1724723632101,328499.2473141222,0
+Losses,Heat loss
+,21418.449786970818
+Cooling (2)
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Sterilized Material,25,830.1724723632101,328499.2473141222,0
+Electricity (Cooling),25,0,0,61764.831943822835
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Cooled Material,25,830.1724723632101,0,0
+Losses,Heat loss
+,328499.2473141222

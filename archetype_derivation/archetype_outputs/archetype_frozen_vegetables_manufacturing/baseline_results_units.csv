@@ -1,0 +1,101 @@
+Inspection
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Feed Material,25,10000,0,0
+Electricity (Inspection),0,0,0,99238.0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Graded Feed,20,10000.0,0,0
+Waste (Inspection),20,0.0,0,0
+Washing
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Graded Feed,20,10000.0,0,0
+Electricity (Washer),0,0,0,124047.5
+Hot Water (Washer),40,45495.41460954504,3808876.111111111,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Washed Feed,20,10000.0,3427988.5,0
+Wastewater (Washer),20,45495.41460954504,0,0
+Losses,Heat loss
+,380887.6111111111
+Cutting
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Washed Feed,20,10000.0,3427988.5,0
+Electricity (Cutting),0,0,0,215586.0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Cut Feed,20,10000.0,0,0
+Losses,Heat loss
+,3427988.5
+Scalding and Blanching
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Cut Feed,20,10000.0,0,0
+Hot Water (Scalding),92.5,11592.026331156765,3518006.111111111,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Blanched Feed,92.5,10000.0,3166205.5,0
+Wastewater (Scalding),20,11592.026331156765,0,0
+Losses,Heat loss
+,351800.6111111111
+Peeler
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Blanched Feed,92.5,10000.0,3166205.5,0
+Electricity (Peeler),0,0,0,123192.0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Peeled Feed,20,9000.0,0,0
+Peels,20,1000.0,3166205.5,0
+Pulper
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Peeled Feed,20,9000.0,0,0
+Electricity (Pulper),0,0,0,123192.0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Pulped Feed,20,8820.0,0,0
+Pulp,20,180.0,0,0
+Cooker
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Pulped Feed,20,8820.0,0,0
+Steam (Cooker),25,1556.639872173058,3518006.111111111,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Condensate (Cooker),25,1556.639872173058,0,0
+Cooked Feed,95,8820.0,3166205.5,0
+Losses,Heat loss
+,351800.6111111111
+Fryer
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Cooked Feed,95,8820.0,3166205.5,0
+Fuel (Fryer),25,1381.7787393162391,7185249.444444444,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Exhaust (Fryer),25,1646.378739316239,0,0
+Fried Feed,170,8555.4,9632930.0,0
+Losses,Heat loss
+,718524.9444444445
+Cooler and Washer
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Fried Feed,170,8555.4,9632930.0,0
+Water (Cooler),20,42777.0,0,0
+Electricity (Cooler),0,0,0,123192.0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Cooled Fried Feed,20,8555.4,0,0
+Wastewater (Cooler),73.79586024304692,42777.0,9632930.0,0
+Freezer
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Cooled Fried Feed,20,8555.4,0,0
+Electricity (Freezer),0,0,0,276326.5
+Refridgeration,0,0,0,22168571.5
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Product Vegetables,0,8555.4,0,0

@@ -1,0 +1,42 @@
+name,components,flow_type,temperature,pressure,composition,origin,destination,mass_flow_rate,elec_flow_rate,heat_flow_rate,combustion_energy_content,Set shear,In or out,Set calc
+Byproduct Feed,['Meat'],input,20,1,[1],,Reciever,1000,nan,0,0,,,
+Cows Feet,"['Waste', 'Oil']",Process stream,25,1,"[0.35, 0.65]",Reciever,Oil Processing,20.0,0,0,0,,Out,True
+Electricity (Reciever),,Electricity,25,1,[1],,Reciever,0,5.0,0,0,,In,False
+Whole Byproducts,['Meat'],Process stream,25,1,[1],Reciever,Reprocessor,980.0,0,0,0,,Out,True
+Electricity (Oil Processor),,Electricity,25,1,[1],,Oil Processing,0,0.3,0,0,,In,False
+Neatsfoot Oil,['Oil'],Product,25,1,[1],Oil Processing,,13.0,0,3900.0,0,,Out,False
+Waste (Oil Processor),['Waste'],Waste,100,1,[1],Oil Processing,,7.0,0,2100.0,0,,Out,False
+Steam (Oil Processor),Water,Steam,25,1,[1],,Oil Processing,2.6548672566371683,0,6000.0,0,,In,False
+Condensate (Oil Processor),Water,Condensate,25,1,[1],Oil Processing,,2.6548672566371683,0,0,0,,Out,False
+Electricity (Reprocessor),,Electricity,25,1,[1],,Reprocessor,0,19.6,0,0,,In,False
+Ground Slurry,['Slurry'],Process stream,25,1,[1],Reprocessor,Cooking and Rendering,950.6,0,0,0,,Out,True
+Waste (Reprocessor),['Waste'],Waste,20,1,[1],Reprocessor,,29.4,0,0,0,,Out,False
+Electricity (Cooking/Rendering),,Electricity,25,1,[1],,Cooking and Rendering,0,9.506,0,0,,In,False
+Rendered Meat,['Meat'],Process stream,25,1,[1],Cooking and Rendering,Pressing,808.01,0,1354605.0,0,,Out,True
+Waste (Cooking/Rendering),['Waste'],Waste,100,1,[1],Cooking and Rendering,,416.8015384615385,0,71295.0,0,,Out,False
+Fuel (Cooking/Rendering),Fuel,Fuel,25,1,[1],,Cooking and Rendering,274.21153846153845,0,1425900.0,0,,In,False
+Electricity (Pressing),,Electricity,25,1,[1],,Pressing,0,12.120149999999999,0,0,,In,False
+Pressed Liquor,['Liquor'],Process stream,25,1,[1],Pressing,Centrifuge,282.8035,0,237055.87499999997,0,,Out,True
+Pressed Cake,"['Cake', 'Water']",Process stream,25,1,"[0.9, 0.1]",Pressing,Protein Meal Dryer,525.2065,0,440246.625,0,,Out,True
+Electricity (Dryer),,Electricity,25,1,[1],,Protein Meal Dryer,0,13.1301625,0,0,,In,False
+Steam (Dryer),Water,Steam,25,1,[1],,Protein Meal Dryer,-37.47074519174041,0,-84683.88413333334,0,,In,False
+Condensate (Dryer),Water,Condensate,25,1,[1],Protein Meal Dryer,,-37.47074519174041,0,0,0,,Out,False
+Bone Meal,['Bone Meal'],Process stream,25,1,[1],Protein Meal Dryer,Meal Grinder,472.68585,0,227645.50536,0,,Out,True
+Steam Out (Dryer),['Water'],Steam,160,1,[1],Protein Meal Dryer,,52.52065,0,136385.62392,0,,Out,False
+Electricity (Grinder),,Electricity,25,1,[1],,Meal Grinder,0,7.09028775,0,0,,In,False
+Product Bone Meal,['Bone Meal'],Product,25,1,[1],Meal Grinder,,472.68585,0,0,0,,Out,False
+Electricity (Centrifuge),,Electricity,25,1,[1],,Centrifuge,0,7.0700875,0,0,,In,False
+Tallow,['Tallow'],Product,25,1,[1],Centrifuge,,169.6821,0,0,0,,Out,False
+Waste (Centrifuge),['Waste'],Waste,25,1,[1],Centrifuge,,28.28035,0,0,0,,Out,False
+High Quality Fats,['Fat'],Process stream,25,1,[1],Centrifuge,Lard Refiner,42.420525,0,0,0,,Out,True
+Low Quality Fats,['Fat'],Process stream,25,1,[1],Centrifuge,Grease Treatment,42.420525,0,0,0,,Out,True
+Electricity (Lard Refining),,Electricity,25,1,[1],,Lard Refiner,0,0.636307875,0,0,,In,False
+Steam (Lard Refining),Water,Steam,25,1,[1],,Lard Refiner,9.385071902654866,0,21210.262499999997,0,,In,False
+Condensate (Lard Refining),Water,Condensate,25,1,[1],Lard Refiner,,9.385071902654866,0,0,0,,Out,False
+Waste (Lard Refining),['Waste'],Waste,25,1,[1],Lard Refiner,,2.12102625,0,0,0,,Out,False
+Refined Lard,['Fat'],Product,25,1,[1],Lard Refiner,,40.29949875,0,21210.262499999997,0,,Out,False
+Electricity (Grease Treatment),,Electricity,25,1,[1],,Grease Treatment,0,0.42420525,0,0,,In,False
+Steam (Grease Treatment),Water,Steam,25,1,[1],,Grease Treatment,3.7540287610619467,0,8484.105,0,,In,False
+Condensate (Grease Treatment),Water,Condensate,25,1,[1],Grease Treatment,,3.7540287610619467,0,0,0,,Out,False
+Waste (Grease Treatment),['Waste'],Waste,25,1,[1],Grease Treatment,,4.2420525,0,0,0,,Out,False
+Filtered Grease,['Fat'],Product,25,1,[1],Grease Treatment,,38.1784725,0,8484.105,0,,Out,False

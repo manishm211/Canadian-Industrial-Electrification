@@ -1,0 +1,56 @@
+name,components,flow_type,temperature,pressure,composition,origin,destination,mass_flow_rate,elec_flow_rate,heat_flow_rate,combustion_energy_content,Set shear,In or out,Set calc
+Malt,"['Solids', 'Water']",input,25,1,"[0.95, 0.05]",,Grinder,100000,0,0,0,,,
+Electricity (Grinder),,Electricity,25,1,[1],,Grinder,0,10.0,0,0,,In,False
+Milled Cooker Malt,"['Solids', 'Water']",Process Stream,25,1,"[0.95, 0.05]",Grinder,Cooker,10000.0,0,0,0,,Out,True
+Milled Mash Malt,"['Solids', 'Water']",Process Stream,25,1,"[0.95, 0.05]",Grinder,Mash Turn,90000.0,0,0,0,,Out,True
+Hot Water (Cooker),['Water'],Process Stream,82.2,1,[1],,Cooker,152857.14285714284,0,39799291.99999999,0,,In,False
+Cooker Yeast,['Yeast'],Process Stream,20,1,[1],,Cooker,35714.28571428572,0,0,0,,In,False
+Cereal,"['Solids', 'Water']",Process Stream,100.0,1,"[0.22769784172661875, 0.7723021582733812]",Cooker,Mash Turn,198571.42857142855,0,58018438.39999999,0,,Out,True
+Steam (Cooker),['Water'],Steam,25,1,[1],,Cooker,9484.199062988027,0,21434289.88235294,0,,In,False
+Condensate (Cooker),['Water'],Condensate,25,1,[1],Cooker,,9484.199062988027,0,0,0,,Out,False
+Hot Water (Mash Turn),['Water'],Process Stream,76.5,1,[1],,Mash Turn,344234.9528643944,0,81414664.46700506,0,,In,False
+Mash,"['Solids', 'Water']",Process Stream,82,1,"[0.20656284378437847, 0.7934371562156215]",Mash Turn,Lautering,632806.3814358229,0,145235763.38680202,0,,Out,True
+Steam (Mash Turn),['Water'],Steam,100,1,[1],,Mash Turn,3020.6457677235644,0,6826659.435055256,0,,In,False
+Condensate (Mash Turn),['Water'],Condensate,25,1,[1],Mash Turn,,3020.6457677235644,0,0,0,,Out,False
+Hot Water (Lautering),['Water'],Process Stream,71.1,1,[1],,Lautering,225198.00051096902,0,48170888.220098615,0,,In,False
+Wort,['Wort'],Process Stream,71.1,1,[1],Lautering,Wort Boiler,764390.5017859306,0,158194436.29710725,0,,Out,True
+Spent Grain,"['Solids', 'Water']",Process Stream,71.1,1,"[0.22499999999999998, 0.775]",Lautering,Screen Press,93613.88016086131,0,17499379.76280424,0,,Out,True
+Electricity (Lautering),,Electricity,25,1,[1],,Lautering,0,632.8063814358229,0,0,,In,False
+Strong Wort,"['Hops', 'Wort']",Process Stream,100.0,1,"[0.004175191014988936, 0.995824808985011]",Wort Boiler,Clarification Tank,706187.7303095399,0,228804824.62029094,0,,Out,True
+Hops,['Hops'],Process Stream,20,1,[1],Cooler,Wort Boiler,2948.4686664838214,0,0,0,,In,False
+Steam (Wort Boiler),['Water'],Steam,25,1,[1],,Wort Boiler,112728.86840959969,0,254767242.60569528,0,,In,False
+Exhaust (Wort Boiler),['Water'],Waste Heat,100,1,[1],Wort Boiler,,61151.24014287445,0,158680130.02194205,0,,Out,False
+Condensate (Wort Boiler),['Water'],Condensate,25,1,[1],Wort Boiler,,112728.86840959969,0,0,0,,Out,False
+Clear Wort,"['Hops', 'Wort']",Process Stream,80.60606060606061,1,"[0.004175191014988936, 0.995824808985011]",Clarification Tank,Cooler,699125.8530064445,0,171603618.4652182,0,,Out,True
+Waste (Clarification Tank),['Waste'],Waste,80.60606060606061,1,[1],Clarification Tank,,7061.8773030954,0,0,0,,Out,False
+Cooled Wort,['Wort'],Process Stream,10.0,1,[1],Cooler,Fermentor,696206.8690266255,0,-28314597.046761,0,,Out,True
+Exhaust (Cooler),['Air'],Waste Heat,59.885190014903124,1,[1],Cooler,,5012342.060731807,0,199918215.5119792,0,,Out,False
+Air (Cooler),['Air'],Air,20,1,[1],,Cooler,5012342.060731807,0,0,0,,In,False
+Hops,['Hops'],Process Stream,10.0,1,[1],Cooler,,2918.983979818983,0,0,0,,Out,False
+Electricity (Cooler),,Electricity,25,1,[1],,Cooler,0,0.0,0,0,,In,False
+Beer,['Beer'],Process Stream,7.222,1,[1],Fermentor,Beer Cooler,661535.2122025904,0,-34235042.61317503,0,,Out,True
+Yeast,['Yeast'],Process Stream,7.222,1,[1],,Fermentor,16642.395275536866,0,0,0,,In,False
+Spent Yeast,['Yeast'],Process Stream,7.222,1,[1],Fermentor,,16642.395275536866,0,0,0,,Out,False
+Carbon Dioxide,['CO2'],Process Stream,7.222,1,[1],Fermentor,Compressor,34671.65682403514,0,-374807.12853930274,0,,Out,True
+Cooling Water (Fermentor),['Water'],Cooling Water,5.0,1,[1],,Fermentor,100258.84209194664,0,-6295252.69495333,0,,In,False
+Water (Fermentor),['Water'],Cooling Water,20,1,[1],Fermentor,,100258.84209194664,0,0,0,,Out,False
+Electricity (Compressor),,Electricity,25,1,[1],,Compressor,0,13677.969583044875,0,0,,In,False
+Compressed Carbon Dioxide,['CO2'],Process Stream,25,1,[1],Compressor,Canner,34671.65682403514,0,-374807.12853930274,0,,Out,True
+Electricity (Beer Cooler),,Electricity,25,1,[1],,Beer Cooler,0,0.0,0,0,,In,False
+Chilled Beer,['Beer'],Process Stream,4.44,1,[1],Beer Cooler,Canner,661535.2122025904,0,-41688626.00258283,0,,Out,True
+Cooling Water (Beer Cooler),['Water'],Cooling Water,5.0,1,[1],,Beer Cooler,118706.53590393066,0,-7453583.389407806,0,,In,False
+Water (Beer Cooler),['Water'],Cooling Water,20,1,[1],Beer Cooler,,118706.53590393066,0,0,0,,Out,False
+Electricity (Canner),,Electricity,25,1,[1],,Canner,0,0.0,0,0,,In,False
+Canned Beer,"['Can', 'Beer']",Process Stream,20,1,"[0.036619718309859155, 0.9633802816901409]",Canner,Pasteurizer,721701.7684557695,0,0,0,,Out,True
+Cans,['Can'],Process Stream,20,1,[1],,Canner,25494.899429144032,0,0,0,,In,False
+Product Beer,"['Can', 'Beer']",Product,20,1,"[0.036619718309859155, 0.9633802816901409]",Pasteurizer,,721701.7684557695,0,125290318.69010599,0,,Out,False
+Hot Water (Pasteurizer),['Water'],Steam,82.22,1,[1],,Pasteurizer,481047.85575107386,0,125290318.69010599,0,,In,False
+Water (Pasteurizer),['Water'],Water,62.7,1,[1],Pasteurizer,,481047.85575107386,0,0,0,,Out,False
+Electricity (Screen Press),,Electricity,25,1,[1],,Screen Press,0,9.361388016086131,0,0,,In,False
+Wet Feed,"['Solids', 'Water']",Product,20,1,"[0.5, 0.5]",Screen Press,,28084.16404825839,0,10499627.857682543,0,,Out,False
+Wet Grain,"['Solids', 'Water']",Process Stream,20,1,"[0.5, 0.5]",Screen Press,Spent Grain Dryer,14042.082024129195,0,5249813.928841272,0,,Out,True
+Wastewater (Screen Press),['Water'],Wastewater,20,1,[1],Screen Press,,51487.63408847373,0,0,0,,Out,False
+Fuel (Feed Dryer),,Fuel,25,1,[1],,Spent Grain Dryer,668.0705748144011,0,0,34873284.005311735,,In,False
+Air (Feed Dryer),Air,Air,20,1,[1],,Spent Grain Dryer,42126.246072387585,0,0,0,,In,False
+Exhaust (Feed Dryer),Air,Exhaust,315.1,1,[1],Spent Grain Dryer,,49035.241991259405,0,34319879.155792326,0,,Out,False
+Feed,"['Solids', 'Water']",Product,93.3,1,"[0.9, 0.1]",Spent Grain Dryer,,7801.156680071775,0,2315890.377829507,0,,Out,False

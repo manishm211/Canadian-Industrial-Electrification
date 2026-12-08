@@ -1,0 +1,10 @@
+unit,unit_or_coeff_temp_C,steam_inflow_temp_C_python,steam_inflow_temp_C_units_csv,resolved_temp_C,temp_source,steam_generated_in_unit_kJ_hr,steam_generated_temp_C
+Brine Wells,,,,,none,0.0,
+Aerator,,,,,none,0.0,
+Chlorine Wash,,,,,none,0.0,
+Soda Wash,,,,,none,0.0,
+Settling Tank,,,,,none,0.0,
+Vacuum Pan Evaporators,,,25.0,120.0,MANUAL_OVERRIDE,0.0,
+Washer,,,,,none,0.0,
+Rotary Filter,,,,,none,0.0,
+Dryer,30,,25.0,30.0,unit/coefficient,0.0,

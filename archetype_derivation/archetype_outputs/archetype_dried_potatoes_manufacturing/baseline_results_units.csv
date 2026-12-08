@@ -1,0 +1,143 @@
+Washer
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Feed Potatoes,25,10000,0,0
+Water (Washer),20,6500.0,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Wastewater (Washer),20,6500.0,0,0
+Clean Potatoes,20,10000,0,0
+Steam Preheater
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Clean Potatoes,20,10000,0,0
+Steam (Steam Preheater),25,195.8942969518191,442721.1111111111,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Peeled Potatoes,25,9268.6,176103.4,0
+Peels,100,731.4,222345.59999999998,0
+Condensate (Steam Preheater),25,195.8942969518191,0,0
+Losses,Heat loss
+,44272.11111111112
+Scrubber
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Peeled Potatoes,25,9268.6,176103.4,0
+Water (Scrubber),20,1000.9287257019439,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Wastewater (Scrubber),20,1000.9287257019439,0,0
+Scrubbed Potatoes,20,9268.6,0,0
+Losses,Heat loss
+,176103.4
+Slicer
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Scrubbed Potatoes,20,9268.6,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Sliced Potatoes,20,9268.6,0,0
+Precooker
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Sliced Potatoes,20,9268.6,0,0
+Hot Water (Precooker),25,7790.669073277769,1956704.4444444445,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Water (Precooker),25,7790.669073277769,0,0
+Blanched Potatoes,70,9268.6,1761034.0,0
+Losses,Heat loss
+,195670.44444444447
+Cooler
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Blanched Potatoes,70,9268.6,1761034.0,0
+Chilling (Cooler),20,0,-1584930.6,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Cooled Potatoes,25,9268.6,176103.4,0
+Cooker
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Cooled Potatoes,25,9268.6,176103.4,0
+Steam (Cooker),25,865.7984267453294,1956704.4444444445,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Condensate (Cooker),25,865.7984267453294,0,0
+Potatoes to Ricer,75,4634.3,968568.7,0
+Potatoes to Mixer,75,4634.3,968568.7,0
+Losses,Heat loss
+,195670.44444444447
+Ricer
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Potatoes to Ricer,75,4634.3,968568.7,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Riced Potatoes,75,4634.3,968568.7,0
+Drum Dryer
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Riced Potatoes,75,4634.3,968568.7,0
+Steam (Drum Dryer),25,4187.868971399256,9464583.87536232,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Condensate (Drum Dryer),25,4187.868971399256,0,0
+Dry Riced Potatoes,100,1108.2021739130432,336893.4608695651,0
+Exhaust (Drum Dryer),100,3526.097826086957,9149800.726956522,0
+Losses,Heat loss
+,946458.387536232
+Grinding and Milling
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Dry Riced Potatoes,100,1108.2021739130432,336893.4608695651,0
+Electricity (Grinding),0,0,0,110.82021739130433
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Potatoe Flakes,20,1108.2021739130432,336893.4608695651,0
+Mixer
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Potatoes to Mixer,75,4634.3,968568.7,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Mixed Potatoe,75,4634.3,968568.7,0
+Conditioner
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Mixed Potatoe,75,4634.3,968568.7,0
+Electricity (Conditioner),0,0,0,13.9029
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Conditioned Potatoes,75,4634.3,968568.7,0
+Pre-Dryer
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Conditioned Potatoes,75,4634.3,968568.7,0
+Steam (Pre Dryer),25,4000.644915634219,9041457.509333335,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Condensate (Pre Dryer),25,4000.644915634219,0,0
+Dry Granule Potatoes,100,1274.4324999999997,387427.47999999986,0
+Exhaust (Pre Dryer),100,3359.8675000000003,8718452.978400001,0
+Losses,Heat loss
+,904145.7509333335
+Sifter
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Dry Granule Potatoes,100,1274.4324999999997,387427.47999999986,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Sifted Potatoes,100,1274.4324999999997,387427.47999999986,0
+Dryer
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Sifted Potatoes,100,1274.4324999999997,387427.47999999986,0
+Steam (Dryer),25,173.5080077236431,392128.0974554334,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Condensate (Dryer),25,173.5080077236431,0,0
+Product Granules,100,1120.3802197802195,340595.58681318664,0
+Exhaust (Dryer),100,154.0522802197802,399747.1808967032,0
+Losses,Heat loss
+,39212.80974554334

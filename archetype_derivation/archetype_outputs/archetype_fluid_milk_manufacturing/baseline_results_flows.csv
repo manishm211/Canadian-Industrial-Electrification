@@ -1,0 +1,17 @@
+name,components,flow_type,temperature,pressure,composition,origin,destination,mass_flow_rate,elec_flow_rate,heat_flow_rate,combustion_energy_content,Set shear,In or out,Set calc
+Feed Milk,['Milk'],input,4,1,[1],,Clarification,1000,nan,0,0,,,
+Electricity (Clarification),,Electricity,25,1,[1],,Clarification,0,2.3,0,0,,In,False
+Waste (Clarification),['Waste'],Waste,25,1,[1],Clarification,,10.0,0,0,0,,Out,False
+Clarified Milk,['Milk'],Process stream,25,1,[1],Clarification,Seperator,990.0,0,0,0,,Out,True
+Electricity (Seperator),,Electricity,25,1,[1],,Seperator,0,5.148,0,0,,In,False
+Cream,['Cream'],Product,25,1,[1],Seperator,,19.8,0,0,0,,Out,False
+Unpastuerized Milk,['Milk'],Process stream,25,1,[1],Seperator,Pasturization,970.2,0,0,0,,Out,True
+Steam (Pasteurization),Water,Steam,25,1,[1],,Pasturization,119.62938053097346,0,270362.4,0,,In,False
+Condensate (Pasteurization),Water,Condensate,25,1,[1],Pasturization,,119.62938053097346,0,0,0,,Out,False
+Pastuerized Milk,['Milk'],Process stream,25,1,[1],Pasturization,Homogenization,970.2,0,243326.16,0,,Out,True
+Electricity (Homogenization),,Electricity,25,1,[1],,Homogenization,0,2.81358,0,0,,In,False
+Homogenized Milk,['Milk'],Process stream,25,1,[1],Homogenization,Cooler,970.2,0,243326.16,0,,Out,True
+Cooled Milk,['Milk'],Process stream,25,1,[1],Cooler,Packaging,970.2,0,11060.28,0,,Out,True
+Chilling (Cooler),['Cooling Water'],Chilling,25,1,[1],,Cooler,0,0,-232265.88,0,,In,False
+Electricity (Packaging),,Electricity,25,1,[1],,Packaging,0,14.553,0,0,,In,False
+Product Milk,['Milk'],Product,25,1,[1],Packaging,,970.2,0,11060.28,0,,Out,True

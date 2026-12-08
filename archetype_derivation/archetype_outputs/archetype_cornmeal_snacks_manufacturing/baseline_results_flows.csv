@@ -1,0 +1,18 @@
+name,components,flow_type,temperature,pressure,composition,origin,destination,mass_flow_rate,elec_flow_rate,heat_flow_rate,combustion_energy_content,Set shear,In or out,Set calc
+Fresh Feed,"['Solids', 'Water']",input,25,1,"[0.88, 0.12]",,Batter Mixer,1000,0,0,0,,,
+Electricity (Batter Mixer),,Electricity,25,1,[1],,Batter Mixer,0,10.0,0,0,,In,False
+Batter,"['Solids', 'Water']",Process Stream,25,1,"[0.5, 0.5]",Batter Mixer,Extruder,1760.0,0,0,0,,Out,True
+Water (Batter Mixer),['Water'],Water,25,1,[1],,Batter Mixer,760.0,0,0,0,,In,False
+Steam (Extruder),Water,Steam,25,1,[1],,Extruder,780.8145168118939,0,1762298.3644444444,0,,In,False
+Condensate (Extruder),Water,Condensate,25,1,[1],Extruder,,780.8145168118939,0,0,0,,Out,False
+Collets,"['Solids', 'Water']",Process Stream,25,1,"[0.7201152184349496, 0.27988478156505037]",Extruder,Fryer,1222.0266666666666,0,371862.7146666667,0,,Out,True
+Waste (Extruder),['Water'],Exhaust,25,1,[1],Extruder,,537.9733333333332,0,1214205.8133333332,0,,Out,False
+Electricity (Extruder),,Electricity,25,1,[1],,Extruder,0,0.0,0,0,,In,False
+Fuel (Fryer),['Fuel'],Fuel,25,1,[1],,Fryer,479.4871794871795,0,2493333.3333333335,2493333.3333333335,,In,False
+Exhaust (Fryer),['Exhaust'],Exhaust,25,1,[1],Fryer,,792.1805128205127,0,705748.853333333,0,,Out,False
+Electricity (Fryer),,Electricity,25,1,[1],,Fryer,0,14.666666666666668,0,0,,In,False
+Corn Chips,"['Solids', 'Water', 'Oil']",Process Stream,25,1,"[0.6, 0.020000000000000018, 0.38]",Fryer,Finishing and Packaging,1466.6666666666667,0,1411447.1946666674,0,,Out,True
+Oil,['Oil'],Process Stream,25,1,[1],,Fryer,557.3333333333334,0,0,0,,In,False
+Product,['Product'],Product,25,1,[1],Finishing and Packaging,,1466.6666666666667,0,0,0,,Out,False
+Electricity (Finishing),,Electricity,25,1,[1],,Finishing and Packaging,0,27.866666666666667,0,0,,In,False
+Seasoning,['Seasoning'],Process Stream,25,1,[1],,Finishing and Packaging,0.0,0,0,0,,In,False

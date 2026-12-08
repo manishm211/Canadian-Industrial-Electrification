@@ -1,0 +1,46 @@
+Batter Mixer
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Fresh Feed,25,1000,0,0
+Electricity (Batter Mixer),25,0,0,10.0
+Water (Batter Mixer),25,760.0,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Batter,25,1760.0,0,0
+Extruder
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Batter,25,1760.0,0,0
+Steam (Extruder),25,780.8145168118939,1762298.3644444444,0
+Electricity (Extruder),25,0,0,0.0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Condensate (Extruder),25,780.8145168118939,0,0
+Collets,25,1222.0266666666666,371862.7146666667,0
+Waste (Extruder),25,537.9733333333332,1214205.8133333332,0
+Losses,Heat loss
+,176229.83644444446
+Fryer
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Collets,25,1222.0266666666666,371862.7146666667,0
+Fuel (Fryer),25,479.4871794871795,2493333.3333333335,0
+Electricity (Fryer),25,0,0,14.666666666666668
+Oil,25,557.3333333333334,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Exhaust (Fryer),25,792.1805128205127,705748.853333333,0
+Corn Chips,25,1466.6666666666667,1411447.1946666674,0
+Losses,Heat loss
+,748000.0
+Finishing and Packaging
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Corn Chips,25,1466.6666666666667,1411447.1946666674,0
+Electricity (Finishing),25,0,0,27.866666666666667
+Seasoning,25,0.0,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Product,25,1466.6666666666667,0,0
+Losses,Heat loss
+,1411447.1946666674

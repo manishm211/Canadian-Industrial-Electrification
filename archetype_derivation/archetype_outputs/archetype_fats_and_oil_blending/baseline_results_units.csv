@@ -1,0 +1,153 @@
+Crude Oil Storage
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Feed Oil,25,100000,0,0
+Electricity (Storage),25,0,0,0.0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Crude Oil,25,100000,0,0
+Degumming
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Crude Oil,25,100000,0,0
+Steam (Degumming),25,6458.804326450344,14596897.777777778,0
+Water (Degumming),25,100.0,0,0
+Phosphoric Acid,25,300.0,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Oil,25,100400.0,13137208.0,0
+Condensate (Degumming),25,6458.804326450344,0,0
+Losses,Heat loss
+,1459689.777777778
+Gum Seperator
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Oil,25,100400.0,13137208.0,0
+Electricity (Gum Seperator),25,0,0,0.0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Gum,25,1004.0,131372.08000000007,0
+Degummed Oil,25,99396.0,13005835.92,0
+Bleach Tank
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Degummed Oil,25,99396.0,13005835.92,0
+Steam (Bleach Tank),25,1805.0741061946906,4079467.480000001,0
+Electricity (Bleach Tank),25,0,0,0.0
+Bleaching Earth,25,496.98,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Condensate (Bleach Tank),25,1805.0741061946906,0,0
+Bleaching Oil,25,99892.98,16677356.652,0
+Losses,Heat loss
+,407946.74800000014
+Bleach Filter
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Bleaching Oil,25,99892.98,16677356.652,0
+Electricity (Bleach Filter),25,0,0,0.0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Bleach,25,699.25086,116741.49656400084,0
+Debleached Oil,25,99193.72914,16560615.155436,0
+Deodorizer
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Debleached Oil,25,99193.72914,16560615.155436,0
+Electricity (Deodorizer),25,0,0,0.0
+Steam (Deodorizer),25,10739.902926902654,24272180.6148,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Condensate (Deodorizer),25,10739.902926902654,0,0
+Vapors,25,4166.13662388,1704783.106491696,0
+Refined Oil,25,95027.59251612,38885290.85759631,0
+Losses,Heat loss
+,242721.806148
+Fatty Acid Condenser
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Vapors,25,4166.13662388,1704783.106491696,0
+Electricity (Fatty Acid Condenser),25,0,0,0.0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Fatty Acids,25,4166.13662388,232470.423612504,0
+Waste Heat (Fatty Acid Condenser),25,0,1472312.682879192,0
+Conditioning Tank
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Refined Oil,25,95027.59251612,38885290.85759631,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Waste Heat (Conditioning Tank),25,0,30047724.753597148,0
+Conditioned Oil,25,95027.59251612,8837566.10399916,0
+Crystallizer
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Conditioned Oil,25,95027.59251612,8837566.10399916,0
+Electricity (Crystallizer),25,0,0,0.0
+Cooling Water (Crystallizer),25,147785.386354501,-6186296.272799412,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Crystallized Oil,25,95027.59251612,2651269.8311997484,0
+Water (Crystallizer),25,147785.386354501,0,0
+Filter Membrane
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Crystallized Oil,25,95027.59251612,2651269.8311997484,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Stearin,25,23756.89812903,0,0
+Olein,25,71270.69438709,0,0
+Losses,Heat loss
+,2651269.8311997484
+Olein Polish Filter
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Olein,25,71270.69438709,0,0
+Electricity (Olein Filter),25,0,0,0.0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Clean Olein,25,71270.69438709,0,0
+Stearin Melting
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Stearin,25,23756.89812903,0,0
+Electricity (Stearin Melting),25,0,0,0.0
+Steam (Stearin Melting),25,2838.2134932911945,6414362.4948381,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Condensate (Stearin Melting),25,2838.2134932911945,0,0
+Liquid Stearin,25,23756.89812903,5772926.24535429,0
+Losses,Heat loss
+,641436.24948381
+Preheater
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Clean Olein,25,71270.69438709,0,0
+Steam (Olein Preaheat),25,3258.6895663713713,7364638.419999299,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Condensate (Olein Preaheat),25,3258.6895663713713,0,0
+Hot Olein,25,71270.69438709,6628174.577999369,0
+Losses,Heat loss
+,736463.8419999299
+Blender
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Hot Olein,25,71270.69438709,6628174.577999369,0
+Liquid Stearin,25,23756.89812903,5772926.24535429,0
+Electricity (Blender),25,0,0,0.0
+Additives,25,95.02759251612,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Blended Oil,25,95027.59251612,12401100.82335366,0
+Polisher
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Blended Oil,25,95027.59251612,12401100.82335366,0
+Electricity (Polishing),25,0,0,0.0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Finished Oil,25,95027.59251612,0,0
+Losses,Heat loss
+,12401100.82335366

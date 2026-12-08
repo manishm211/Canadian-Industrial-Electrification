@@ -1,0 +1,28 @@
+name,components,flow_type,temperature,pressure,composition,origin,destination,mass_flow_rate,elec_flow_rate,heat_flow_rate,combustion_energy_content,Set shear,In or out,Set calc
+Brine,"['Water', 'Salt']",input,25,1,"[0.74, 0.26]",,Brine Wells,100000,0,0,0,,,
+Brine to Aerator,"['Water', 'Salt']",Process Stream,25,1,"[0.74, 0.26]",Brine Wells,Aerator,50000.0,0,0,0,,Out,True
+Brine to Soda Wash,"['Water', 'Salt']",Process Stream,25,1,"[0.74, 0.26]",Brine Wells,Soda Wash,50000.0,0,0,0,,Out,True
+Brine to Chlorine Wash,"['Water', 'Salt']",Process Stream,25,1,"[0.74, 0.26]",Aerator,Chlorine Wash,50000.0,0,0,0,,Out,True
+Air In (Aerator),['Air'],Air,25,1,[1],,Aerator,100000.0,0,0,0,,In,False
+Air Out (Aerator),['Air'],Air,25,1,[1],Aerator,,100000.0,0,0,0,,Out,False
+Brine to Settling Tank,"['Water', 'Salt']",Process Stream,25,1,"[0.74, 0.26]",Chlorine Wash,Settling Tank,50000.0,0,0,0,,Out,True
+Chlorine In,['Chlorine'],Process Stream,25,1,[1],,Chlorine Wash,15000.0,0,0,0,,In,False
+Chlorine Our,['Chlorine'],Process Stream,25,1,[1],Chlorine Wash,,15000.0,0,0,0,,Out,False
+Brine to Settling Tank (2),"['Water', 'Salt', 'Other']",Process Stream,25,1,"[0.49333333333333335, 0.17333333333333334, 0.3333333333333333]",Soda Wash,Settling Tank,75000.0,0,0,0,,Out,True
+Electricity (Soda Wash),,Electricity,25,1,[1],,Soda Wash,0,0.0,0,0,,In,False
+Caustic Soda,['Caustic Soda'],Process Stream,25,1,[1],,Soda Wash,15000.0,0,0,0,,In,False
+Soda Ash,['Soda Ash'],Process Stream,25,1,[1],,Soda Wash,10000.0,0,0,0,,In,False
+Brine to MEE,"['Water', 'Salt']",Process Stream,25,1,"[0.74, 0.26]",Settling Tank,Vacuum Pan Evaporators,100000.0,0,0,0,,Out,True
+Percipiates,['Salts'],Waste,25,1,[1],Settling Tank,,25000.0,0,0,0,,Out,False
+Salt Slurry,"['Water', 'Salt']",Process Stream,25,1,"[0.08, 0.92]",Vacuum Pan Evaporators,Washer,28260.86956521739,0,47685421.99488491,0,,Out,True
+Electricity (MEE),,Electricity,25,1,[1],,Vacuum Pan Evaporators,0,1680.0,0,0,,In,False
+Steam (MEE),['Water'],Steam,25,1,[1],,Vacuum Pan Evaporators,21099.744245524296,0,47685421.99488491,0,,In,False
+Condensate (MEE),Water,Condensate,25,1,[1],Vacuum Pan Evaporators,,92838.87468030691,0,0,0,,Out,False
+Washed Salt Slurry,"['Water', 'Salt']",Process Stream,25,1,"[0.08, 0.92]",Washer,Rotary Filter,28260.86956521739,0,0,0,,Out,True
+Electricity (Washer),,Electricity,25,1,[1],,Washer,0,0.0,0,0,,In,False
+Salt to Dryer,"['Water', 'Salt']",Process Stream,25,1,"[0.08, 0.92]",Rotary Filter,Dryer,28260.86956521739,0,0,0,,Out,True
+Electricity (Filter),,Electricity,25,1,[1],,Rotary Filter,0,5652.173913043478,0,0,,In,False
+Steam (Dryer),['Water'],Steam,25,1,[1],,Dryer,2242.3329461955063,0,5067672.458401844,0,,In,False
+Condensate (Dryer),Water,Condensate,25,1,[1],Dryer,,4372.549245081237,0,0,0,,Out,False
+Electricity (Dryer),,Electricity,25,1,[1],,Dryer,0,791.3043478260869,0,0,,In,False
+Dry Salt,"['Salt', 'Water']",Product,30,1,"[0.995, 0.005]",Dryer,,26130.653266331658,0,4814288.835481752,0,,Out,False

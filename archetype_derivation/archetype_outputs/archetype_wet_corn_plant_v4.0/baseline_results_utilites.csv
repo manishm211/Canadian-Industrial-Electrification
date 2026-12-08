@@ -1,0 +1,33 @@
+Unit name,Temperature,Heat demand (Steam kJ),Heat demand (Fuel kJ),Electricity demand (kWh),Heat produced (kJ),Fuel produced (kJ),Electricity produced (kWh),Waste heat (kJ),Compressed air demand (kg),Compressed air produced (kg)
+Cleaner,,0,0,3490000.0,0,0,0,0,0,0
+Steep Tank,,31042883.333333332,0,0,0,0,0,0,0,0
+Steep Water Evaporator,,85603374.57799044,0,0,0,0,0,0,0,0
+Degerminator,,0,0,65.20986372727272,0,0,0,0,0,0
+Germ Dryer,,21810124.39181445,0,0,0,0,0,20171847.433676973,0,0
+Oil Extractor,,503381.7448453607,0,152230.6701030928,0,0,0,0,0,0
+Oil Separators,,0,0,2040909.7222222227,0,0,0,0,0,0
+Grinding Mill,,0,0,4165153.515151514,0,0,0,0,0,0
+Washing Screens,,0,0,119925.47272727272,0,0,0,0,0,0
+Centrifugal Seperators,,0,0,10978667.245497026,0,0,0,0,0,0
+Feed Dryer,,0,95520302.87327585,0,0,0,0,89596225.76533741,0,0
+Starch Washing Filter,,0,0,8078965.584967216,0,0,0,0,0,0
+Starch Splitter,,0,0,0,0,0,0,0,0,0
+Starch Dryer,,50682250.906843364,0,0,0,0,0,44123196.28712129,0,0
+Dextrin Roaster,,0,0.0,0,0,0,0,0.0,0,0
+Starch Converter,,9073867.047656232,0,4203443.438796233,0,0,0,0,0,0
+Filter,,0,0,1679435.0108701962,0,0,0,0,0,0
+Light Refiner,,1784447.8899655356,0,1679435.0108701962,0,0,0,0,0,0
+HFCS Evaporator,,3658966.0351484846,0,0,0,0,0,0,0,0
+Gluten Dewater,,0,0,0,0,0,0,0,0,0
+Fiber Dewater,,0,0,0,0,0,0,0,0,0
+Heater,,6372299.0755991815,0,0,0,0,0,0,0,0
+Liquifaction Tank,,570696.2362038706,0,0,0,0,0,0,0,0
+Knockout Tank,,0,0,0,0,0,0,0,0,0
+Fermentation,,0,0,0,0,0,0,0,0,0
+Preheater,,4546663.533775044,0,0,0,0,0,0,0,0
+Distillation Column,,16631180.838284494,0,0,0,0,0,0,0,0
+Vaporizer,,5915598.44167752,0,0,0,0,0,0,0,0
+Molecular Sieve,,0,0,0,0,0,0,5533966.431127904,0,0
+Centrifuge,,0,0,239.12065934535235,0,0,0,0,0,0
+Evaporator,,27710795.25916641,0,0,0,0,0,0,0,0
+Drum Dryer,,9301714.767176745,0,0,0,0,0,0,0,0

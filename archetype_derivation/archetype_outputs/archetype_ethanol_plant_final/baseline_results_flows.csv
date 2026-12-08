@@ -1,0 +1,46 @@
+name,components,flow_type,temperature,pressure,composition,origin,destination,mass_flow_rate,elec_flow_rate,heat_flow_rate,combustion_energy_content,Set shear,In or out,Set calc
+Dirty Corn,"['Solids', 'Water']",input,25,1,"[0.845, 0.155]",,Cleaner,138364,0,0,0,,,
+Corn,"['Solids', 'Water']",Process Stream,25,1,"[0.845, 0.155]",Cleaner,Miller,138364,0,0,0,,Out,True
+Electricity (Cleaner),,Electricity,25,1,[1],,Cleaner,0,12729.488,0,0,,In,False
+Compressed Air (Cleaner),['Air'],Compressed Air,25,1,[1],,Cleaner,138364.0,0,0,0,,In,False
+Compressed Air (Cleaner),['Air'],Compressed Air,25,1,[1],Cleaner,,138364.0,0,0,0,,Out,False
+Milled Corn,"['Solids', 'Water']",Process Stream,25,1,"[0.845, 0.155]",Miller,Hydrolyzer,138364,0,0,0,,Out,True
+Electricity (Miller),,Electricity,25,1,[1],,Miller,0,1383.64,0,0,,In,False
+Corn Slurry,"['Ethanol', 'Solids', 'Water']",Process Stream,25,1,"[0.22572159049360144, 0.5420389213893968, 0.2322394881170018]",Hydrolyzer,Heater,152283.91951710262,0,0,0,,Out,True
+Water (Hydrolyzer),['Water'],Process Stream,25,1,[1],,Hydrolyzer,13919.919517102617,0,0,0,,In,False
+Hot Slurry,"['Ethanol', 'Solids', 'Water']",Process stream,85.0,1,"[0.22572159049360144, 0.5420389213893968, 0.2322394881170018]",Heater,Liquifaction Tank,152283.91951710262,0,28013962.653208453,0,,Out,True
+Steam (Heater),Water,Steam,25,1,[1],,Heater,13772.842995677705,0,31126625.170231614,0,,In,False
+Condensate (Heater),Water,Condensate,25,1,[1],Heater,,13772.842995677705,0,0,0,,Out,False
+Glucose Slurry,"['Ethanol', 'Solids', 'Water']",Process stream,90.0,1,"[0.22572159049360144, 0.5420389213893968, 0.2322394881170018]",Liquifaction Tank,Knockout Tank,152420.975044668,0,30196034.851872984,0,,Out,True
+"Yeast, Enzymes and Acid",['Solids'],Process stream,20,1,[1],,Liquifaction Tank,137.05552756539237,0,0,0,,In,False
+Steam (Liquifaction Tank),Water,Steam,25,1,[1],,Liquifaction Tank,1072.7985244171734,0,2424524.665182812,0,,In,False
+Condensate (Liquifaction Tank),Water,Condensate,25,1,[1],Liquifaction Tank,,1072.7985244171734,0,0,0,,Out,False
+Cooled Slurry,"['Ethanol', 'Solids', 'Water']",Process stream,32.0,1,"[0.22572159049360144, 0.5420389213893968, 0.2322394881170018]",Knockout Tank,Fermentation,152420.975044668,0,5176463.117463941,0,,Out,True
+Cooling Water (Knockout Tank),['Water'],Cooling Water,20,1,[1],,Knockout Tank,0,0,0,0,,In,False
+Recovered Heat (Knockout Tank),['Water'],Cooling Water,0,1,[1],Knockout Tank,,0,0,22517614.56096814,0,,Out,False
+Cooled Mash,"['Ethanol', 'Solids', 'Water']",Process stream,30.799999999999997,1,"[0.28777204972742676, 0.4161462445884531, 0.29608170568412007]",Fermentation,Preheater,119555.40833189187,0,4658816.8057175465,0,,Out,True
+Carbon Dioxide,['CO2'],Product,30.799999999999997,1,[1],Fermentation,,32865.56671277615,0,517646.3117463941,0,,Out,False
+Steam (Preheater),Water,Steam,25,1,[1],,Preheater,8546.847903711767,0,19315876.262388594,0,,In,False
+Condensate (Preheater),Water,Condensate,25,1,[1],Preheater,,8546.847903711767,0,0,0,,Out,False
+Mash,"['Ethanol', 'Solids', 'Water']",Process stream,71.1,1,"[0.28777204972742676, 0.4161462445884531, 0.29608170568412007]",Preheater,Distillation Column,119555.40833189187,0,22043105.44186728,0,,Out,True
+Tops,"['Ethanol', 'Water']",Process stream,78.2,1,"[0.956, 0.04400000000000004]",Distillation Column,Vaporizer,35988.18505404603,0,5271519.001479025,0,,Out,True
+Bottoms,"['Solids', 'Water']",Process stream,95.0,1,"[0.5953594273694811, 0.40464057263051895]",Distillation Column,Centrifuge,83567.22327784584,0,19646206.593613427,0,,Out,True
+Steam (Distillation Column),Water,Steam,25,1,[1],,Distillation Column,18680.32686877565,0,42217538.723432966,0,,In,False
+Condensate (Distillation Column),Water,Condensate,25,1,[1],Distillation Column,,18680.32686877565,0,0,0,,Out,False
+Wet Cake,"['Solids', 'Water']",Process stream,95.0,1,"[0.65, 0.35]",Centrifuge,Drum Dryer,75626.07382907378,0,17779284.892235138,0,,Out,True
+Thin Stillage,"['Solids', 'Water']",Process stream,95.0,1,"[0.075, 0.925]",Centrifuge,Evaporator,7941.149448772063,0,1866921.7013782896,0,,Out,True
+Electricity (Centrifuge),,Electricity,25,1,[1],,Centrifuge,0,835.6722327784585,0,0,,In,False
+Stillage,"['Solids', 'Water']",Process stream,90,1,"[0.42, 0.5800000000000001]",Evaporator,Drum Dryer,1418.0624015664393,0,311153.6168963815,0,,Out,True
+Water (Evaporator),['Water'],Waste Water,100,1,[1],Evaporator,,6523.087047205623,0,14878704.938582722,0,,Out,False
+Steam (Evaporator),Water,Steam,25,1,[1],,Evaporator,6550.116447443861,0,14803263.171223126,0,,In,False
+Condensate (Evaporator),Water,Condensate,25,1,[1],Evaporator,,6550.116447443861,0,0,0,,Out,False
+DDGS,"['Solids', 'Water']",Product,107.0,1,"[0.9, 0.1]",Drum Dryer,,55280.59355283985,0,10474898.54995341,0,,Out,False
+Water (Drum Dryer),['Water'],Process Stream,100,1,[1],Drum Dryer,,21763.542677800375,0,56473781.62377064,0,,Out,False
+Steam (Drum Dryer),['Water'],Steam,25,1,[1],,Drum Dryer,24020.767780035654,0,54286935.18288058,0,,In,False
+Condensate (Drum Dryer),Water,Condensate,25,1,[1],Drum Dryer,,24020.767780035654,0,0,0,,Out,False
+Vaporized Tops,"['Ethanol', 'Water']",Process stream,78.2,1,"[0.956, 0.04400000000000004]",Vaporizer,Molecular Sieve,35988.18505404603,0,39298347.97007954,0,,Out,True
+Steam (Vaporizer),Water,Steam,25,1,[1],,Vaporizer,16729.02112517233,0,37807587.742889464,0,,In,False
+Condensate (Vaporizer),Water,Condensate,25,1,[1],Vaporizer,,16729.02112517233,0,0,0,,Out,False
+Ethanol,"['Ethanol', 'Water']",Product,25,1,"[0.997, 0.0030000000000000027]",Molecular Sieve,,34508.22960046941,0,0,0,,Out,False
+Wastewater,['Water'],Waste water,25,1,[1],Molecular Sieve,,1479.955453576622,0,0,0,,Out,False
+Waste Heat,,Waste,25,1,[1],Molecular Sieve,,0,0,35368513.173071586,0,,Out,False

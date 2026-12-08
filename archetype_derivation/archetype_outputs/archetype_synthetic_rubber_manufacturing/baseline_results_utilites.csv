@@ -1,0 +1,11 @@
+Unit name,Temperature,Heat demand (Steam kJ),Heat demand (Fuel kJ),Electricity demand (kWh),Heat produced (kJ),Fuel produced (kJ),Electricity produced (kWh),Waste heat (kJ),Compressed air demand (kg),Compressed air produced (kg)
+Feed Tank,20,0,0,20.0,0,0,0,0,0,0
+Polymerization Reactor,50,0,0,878.8418065744526,0,0,0,0,0,0
+Shortstopping,60,0,0,87.88418065744526,0,0,0,0,0,0
+Vacuum Distillation,70,2008888.8888888888,0,0,0,0,0,0,0,0
+Steam Stripping,95,18582222.22222222,0,0,0,0,0,0,0,0
+Coagulation,50,0,0,20.0,0,0,0,0,0,0
+Washer,20,0,0,750.0,0,0,0,0,0,0
+Dryer,90,23574046.288258217,0,500.0,0,0,0,0,0,0
+Finisher,20,0,0,620.8894472361811,0,0,0,0,0,0
+Polymerization Preheater,50,4592262.47053443,0,0,0,0,0,0,0,0

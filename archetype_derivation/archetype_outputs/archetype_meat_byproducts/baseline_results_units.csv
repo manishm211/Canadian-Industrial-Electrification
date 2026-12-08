@@ -1,0 +1,108 @@
+Reciever
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Byproduct Feed,20,1000,0,nan
+Electricity (Reciever),25,0,0,5.0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Cows Feet,25,20.0,0,0
+Whole Byproducts,25,980.0,0,0
+Oil Processing
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Cows Feet,25,20.0,0,0
+Electricity (Oil Processor),25,0,0,0.3
+Steam (Oil Processor),25,2.6548672566371683,6000.0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Neatsfoot Oil,25,13.0,3900.0,0
+Waste (Oil Processor),100,7.0,2100.0,0
+Condensate (Oil Processor),25,2.6548672566371683,0,0
+Reprocessor
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Whole Byproducts,25,980.0,0,0
+Electricity (Reprocessor),25,0,0,19.6
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Ground Slurry,25,950.6,0,0
+Waste (Reprocessor),20,29.4,0,0
+Cooking and Rendering
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Ground Slurry,25,950.6,0,0
+Electricity (Cooking/Rendering),25,0,0,9.506
+Fuel (Cooking/Rendering),25,274.21153846153845,1425900.0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Rendered Meat,25,808.01,1354605.0,0
+Waste (Cooking/Rendering),100,416.8015384615385,71295.0,0
+Pressing
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Rendered Meat,25,808.01,1354605.0,0
+Electricity (Pressing),25,0,0,12.120149999999999
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Pressed Liquor,25,282.8035,237055.87499999997,0
+Pressed Cake,25,525.2065,440246.625,0
+Losses,Heat loss
+,677302.5
+Protein Meal Dryer
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Pressed Cake,25,525.2065,440246.625,0
+Electricity (Dryer),25,0,0,13.1301625
+Steam (Dryer),25,-37.47074519174041,-84683.88413333334,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Condensate (Dryer),25,-37.47074519174041,0,0
+Bone Meal,25,472.68585,227645.50536,0
+Steam Out (Dryer),160,52.52065,136385.62392,0
+Losses,Heat loss
+,-8468.388413333334
+Meal Grinder
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Bone Meal,25,472.68585,227645.50536,0
+Electricity (Grinder),25,0,0,7.09028775
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Product Bone Meal,25,472.68585,0,0
+Losses,Heat loss
+,227645.50536
+Centrifuge
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Pressed Liquor,25,282.8035,237055.87499999997,0
+Electricity (Centrifuge),25,0,0,7.0700875
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Tallow,25,169.6821,0,0
+Waste (Centrifuge),25,28.28035,0,0
+High Quality Fats,25,42.420525,0,0
+Low Quality Fats,25,42.420525,0,0
+Losses,Heat loss
+,237055.87499999997
+Lard Refiner
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+High Quality Fats,25,42.420525,0,0
+Electricity (Lard Refining),25,0,0,0.636307875
+Steam (Lard Refining),25,9.385071902654866,21210.262499999997,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Condensate (Lard Refining),25,9.385071902654866,0,0
+Waste (Lard Refining),25,2.12102625,0,0
+Refined Lard,25,40.29949875,21210.262499999997,0
+Grease Treatment
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Low Quality Fats,25,42.420525,0,0
+Electricity (Grease Treatment),25,0,0,0.42420525
+Steam (Grease Treatment),25,3.7540287610619467,8484.105,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Condensate (Grease Treatment),25,3.7540287610619467,0,0
+Waste (Grease Treatment),25,4.2420525,0,0
+Filtered Grease,25,38.1784725,8484.105,0

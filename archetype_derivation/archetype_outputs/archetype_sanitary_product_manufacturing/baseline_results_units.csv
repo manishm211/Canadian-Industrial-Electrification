@@ -1,0 +1,135 @@
+Pulper
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Recycled paper,25,1000,0,0
+"Electricity (Pulper, recycled)",0,0,0,25.0
+"Water (Pulper, recycled)",20,5666.666666666667,0,0
+"Steam (Pulper, recycled)",100.0,223.36465165750755,504000.00000000006,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+"Condensate (Pulper, recycled)",100.0,223.36465165750755,336.0,0
+Pulped recycled,40,6666.666666666667,504000.00000000006,0
+Screening
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Pulped recycled,40,6666.666666666667,504000.00000000006,0
+"Electricity (Screening, recycled)",0,0,0,23000.0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Rejects (recycling),40,133.33333333333334,10080.000000000002,0
+Screened recycled pulp,40,6533.333333333334,493920.00000000006,0
+Deinking
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Screened recycled pulp,40,6533.333333333334,493920.00000000006,0
+Electricity (deinking),0,0,0,686.0000000000001
+Steam (deinking),100,2941.2483385024375,7626656.941736821,0
+Water (deinking),20,62017.66666666668,0,0
+Additives (deinking),20,49.000000000000014,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Deinked pulp,45,68600.00000000001,7132317.500000002,0
+Condensate (deinking),100,2941.2483385024375,988259.441736819,0
+Washing
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Deinked pulp,45,68600.00000000001,7132317.500000002,0
+"Electricity (washing, recycled)",0,0,0,686.0000000000001
+"Water (washing, recycled)",20,67571.00000000001,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Recycled pulp,32.53282647816017,68551.00000000001,3573988.6333422316,0
+"Wastewater (washing, recycled)",32.53282647816017,67620.00000000001,3558328.8666577702,0
+Pulp Mixer
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Market Pulp,25,1000,0,0
+Recycled pulp,32.53282647816017,68551.00000000001,3573988.6333422316,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Pulp,20,69551.00000000001,0,0
+Losses,Heat loss
+,3573988.6333422316
+Stock preparation
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Pulp,20,69551.00000000001,0,0
+Electricity (Stock preparation),0,0,0,272.4370836311647
+Make-up water (Stock preparation),20,10440.107219442443,0,0
+Additives,20,49.71479628305925,0,0
+Steam (Stock preparation),100,351.5187615973886,891451.5794109775,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Condensate (Stock preparation),100,351.5187615973886,118110.30389672259,0
+Thick stock,26.349206349206348,80040.82201572553,696007.1479628294,0
+Losses,Heat loss
+,77334.12755142548
+Stock Splitter
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Thick stock,26.349206349206348,80040.82201572553,696007.1479628294,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Stock to Tissues,25,40020.411007862764,348003.5739814147,0
+Stock to Other,25,40020.411007862764,348003.5739814147,0
+Forming and press
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Stock to Other,25,40020.411007862764,348003.5739814147,0
+Electricity (Forming and press),0,0,0,380.9943127948535
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Formed Other Paper,25,4002.0411007862763,84042.8631165118,0
+Wastewater (Forming and press),25,36018.369907076485,263960.71086490294,0
+Other Dryer
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Formed Other Paper,25,4002.0411007862763,84042.8631165118,0
+"Electricity (Dryer, paper)",0,0,0,33.61714524660472
+"Air (Dryer, paper)",20,290267.89505624695,0,0
+"Steam (Dryer, paper)",85,8952.781925137224,21939687.385741282,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+"Condensate (Dryer, paper)",85,8952.781925137224,2479025.3150704973,0
+"Exhaust gas (Dryer, paper)",60,292584.86621986004,17509519.59041797,0
+Dried paper,45,1685.0699371731691,80714.84999059478,0
+Losses,Heat loss
+,1946066.2070670784
+Fourdrinier Wire
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Stock to Tissues,25,40020.411007862764,348003.5739814147,0
+Electricity (Fourdrinier Wire),25,0,0,2001.0205503931384
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Wet Web,25,8004.08220157253,0,0
+Wastewater (Fourdrinier Wire),25,32016.328806290236,348003.5739814147,0
+Through Air Dryer
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Wet Web,25,8004.08220157253,0,0
+Fuel (TAD),25,4299.907302716213,22359517.97412431,0
+Air (TAD),20,24012.24660471759,0,0
+Electricity (TAD),25,0,0,26013.267155110723
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Exhaust (TAD),200,34029.35547998561,19140504.800714742,0
+Dry Web,25,2286.8806290207226,983061.3759971381,0
+Losses,Heat loss
+,2235951.797412431
+Other Paper Finishing
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Dried paper,45,1685.0699371731691,80714.84999059478,0
+Electricity (Other Finishing),25,0,0,219.059091832512
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Finished Other Products,25,1685.0699371731691,80714.84999059478,0
+Tissue Paper Finishing
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Dry Web,25,2286.8806290207226,983061.3759971381,0
+Electricity (Tissue Finishing),25,0,0,297.2944817726939
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Finished Tissue Products,25,2286.8806290207226,983061.3759971381,0

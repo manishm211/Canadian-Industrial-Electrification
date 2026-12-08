@@ -1,0 +1,43 @@
+name,components,flow_type,temperature,pressure,composition,origin,destination,mass_flow_rate,elec_flow_rate,heat_flow_rate,combustion_energy_content,Set shear,In or out,Set calc
+Monomers,"['Butadiene', 'Styrene']",input,25,1,"[0.75, 0.25]",,Feed Tank,10000,0,0,0,,,
+Process Flow 1,"['Water', 'Butadiene', 'Styrene', 'Other']",Process Stream,20,1,"[0.7085101458220817, 0.20666229457603583, 0.06888743152534528, 0.015940128076537177]",Feed Tank,Polymerization Preheater,36291.090328722625,0,0,0,,Out,True
+Electricity (Feed Tank),,Electricity,0,1,[1],,Feed Tank,0,20.0,0,0,,In,
+Emulsifiers,['Emulsifiers'],Process Stream,20,1,[1],,Feed Tank,498.4039872318979,0,0,0,,In,False
+Initiators,['Initiators'],Process Stream,20,1,[1],,Feed Tank,29.680237441899532,0,0,0,,In,False
+Chain Transfer Agents,['Chain Transfer Agents'],Process Stream,20,1,[1],,Feed Tank,50.40040320322563,0,0,0,,In,False
+Water (Feed Tank),['Water'],Process Stream,20,1,[1],,Feed Tank,25712.605700845605,0,0,0,,In,False
+Steam (Preheater),Water,Steam,25,1,[1],,Polymerization Preheater,2031.974544484261,0,4592262.47053443,0,,In,False
+Condensate (Preheater),Water,Condensate,25,1,[1],Polymerization Preheater,,2031.974544484261,0,0,0,,Out,False
+Process Flow 2,"['Water', 'Butadiene', 'Styrene', 'Other']",Process Stream,50,1,"[0.5983122362191661, 0.301191861857081, 0.1004959019237529, 0.0]",Polymerization Preheater,Polymerization Reactor,43942.090328722625,0,4133036.2234809874,0,,Out,True
+Recycle Styrene,['Styrene'],Process Stream,20,1,[1],Steam Stripping,Polymerization Preheater,1916.0,0,1,0,True,In,False
+Recycle Butadiene,['Butadiene'],Process Stream,20,1,[1],Vacuum Distillation,Polymerization Preheater,5735.0,0,1,0,True,In,False
+Electricity (Reactor),,Electricity,0,1,[1],,Polymerization Reactor,0,878.8418065744526,0,0,,In,
+Process Flow 3,"['Latex', 'Styrene', 'Butadiene', 'Water', 'Other']",Process Stream,50,1,"[0.28118143464658374, 0.030148770577125877, 0.09035755855712431, 0.5983122362191661, 0.0]",Polymerization Reactor,Shortstopping,43942.090328722625,0,4133036.2234809874,0,False,Out,True
+Wasteheat (Reactor),,Wasteheat,50,1,[1],Polymerization Reactor,,0,0,14370.652230353791,0,,Out,
+Electricity (Shortstopping),,Electricity,0,1,[1],,Shortstopping,0,87.88418065744526,0,0,,In,
+Process Flow 4,"['Latex', 'Styrene', 'Butadiene', 'Water', 'Other']",Process Stream,60,1,"[0.28118143464658374, 0.030148770577125877, 0.09035755855712431, 0.5983122362191661, 0.0]",Shortstopping,Vacuum Distillation,43942.090328722625,0,4133036.2234809874,0,False,Out,True
+Inhibitors,['Inhibitors'],Process Stream,20,1,[1],,Shortstopping,0.0,0,0,0,False,In,False
+Steam (Vacuum Distillation),Water,Steam,25,1,[1],,Vacuum Distillation,800.0,0,2008888.8888888888,0,,In,False
+Condensate (Vacuum Distillation),Water,Condensate,25,1,[1],Vacuum Distillation,,800.0,0,0,0,,Out,False
+Process Flow 5,"['Water', 'Styrene', 'Latex', 'Other']",Process Stream,70,1,"[0.6577444157839895, 0.03314353992685727, 0.30911204428915334, -5.551115123125783e-17]",Vacuum Distillation,Steam Stripping,39971.590328722625,0,1808000.0,0,False,Out,True
+Purge (Vacuum Distillation),['Purge'],Waste,70,1,[1],Vacuum Distillation,,758.8743069944562,0,0,0,False,Out,False
+Steam (Steam Stripping),Water,Steam,25,1,[1],,Steam Stripping,7400.0,0,18582222.22222222,0,,In,False
+Condensate (Steam Stripping),Water,Condensate,25,1,[1],Steam Stripping,,7400.0,0,0,0,,Out,False
+Process Flow 6,"['Water', 'Latex', 'Other']",Process Stream,95,1,"[0.6802916905930702, 0.31970830940692996, -1.1102230246251565e-16]",Steam Stripping,Coagulation,38646.79032872262,0,18532000.0,0,False,Out,True
+Purge (Steam Stripping),['Purge'],Waste,95,1,[1],Steam Stripping,,251.8314162513302,0,0,0,False,Out,False
+Electricity (Coagulation),,Electricity,0,1,[1],,Coagulation,0,20.0,0,0,,In,
+Wasteheat (Coagulation),,Wasteheat,50,1,[1],Coagulation,,0,0,16965896.59856573,0,,Out,
+Coagulation Agents,['Agents'],Process Stream,50,1,[1],,Coagulation,0,0,0,0,False,In,False
+Rubber Crumbs,"['Water', 'Latex']",Process Stream,50,1,"[0.3470648039425918, 0.6529351960574081]",Coagulation,Washer,18923.31746642993,0,1566103.4014342702,0,False,Out,True
+Coagulation Liquor,['Water'],Wastewater,50,1,[1],Coagulation,,19723.472862292692,0,0,0,False,Out,False
+Electricity (Washer),,Electricity,0,1,[1],,Washer,0,750.0,0,0,,In,
+Hydrated Crumbs,"['Water', 'Latex']",Process Stream,20,1,"[0.4064225490387199, 0.5935774509612801]",Washer,Dryer,20815.649213072924,0,783051.7007171351,0,False,Out,True
+Water (Washer),['Water'],Water,20,1,[1],,Washer,37846.63493285986,0,0,0,False,In,False
+Wastewater (Washer),['Water'],Wastewater,20,1,[1],Washer,,35954.303186216865,0,0,0,False,Out,False
+Electricity (Dryer),,Electricity,0,1,[1],,Dryer,0,500.0,0,0,,In,
+Steam (Dryer),Water,Steam,25,1,[1],,Dryer,10430.993932857618,0,23574046.288258217,0,,In,False
+Condensate (Dryer),Water,Condensate,25,1,[1],Dryer,,10430.993932857618,0,0,0,,Out,False
+Water Vapor (Dryer),['Water'],Wasteheat,90,1,[1],Dryer,,8397.860268349303,0,21439905.222301137,0,False,Out,False
+Dry Crumbs,"['Water', 'Latex']",Process stream,90,1,"[0.005, 0.995]",Dryer,Finisher,12417.788944723621,0,1738490.452261307,0,False,Out,True
+Electricity (Finisher),,Electricity,0,1,[1],,Finisher,0,620.8894472361811,0,0,,In,
+Product Rubber,['Rubber'],Product,20,1,[1],Finisher,,12417.788944723621,0,0,0,False,Out,False

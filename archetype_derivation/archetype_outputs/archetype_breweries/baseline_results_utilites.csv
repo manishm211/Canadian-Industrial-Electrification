@@ -1,0 +1,15 @@
+Unit name,Temperature,Heat demand (Steam kJ),Heat demand (Fuel kJ),Electricity demand (kWh),Heat produced (kJ),Fuel produced (kJ),Electricity produced (kWh),Waste heat (kJ),Compressed air demand (kg),Compressed air produced (kg)
+Grinder,,0,0,10.0,0,0,0,0,0,0
+Cooker,,21434289.88235294,0,0,0,0,0,0,0,0
+Mash Turn,,6826659.435055256,0,0,0,0,0,0,0,0
+Lautering,,0,0,632.8063814358229,0,0,0,0,0,0
+Wort Boiler,,254767242.60569528,0,0,0,0,0,0,0,0
+Clarification Tank,,0,0,0,0,0,0,0,0,0
+Cooler,,0,0,0.0,0,0,0,0,0,0
+Fermentor,,0,0,0,0,0,0,0,0,0
+Compressor,,0,0,13677.969583044875,0,0,0,0,0,0
+Beer Cooler,,0,0,0.0,0,0,0,0,0,0
+Canner,,0,0,0.0,0,0,0,0,0,0
+Pasteurizer,,125290318.69010599,0,0,0,0,0,0,0,0
+Screen Press,,0,0,9.361388016086131,0,0,0,0,0,0
+Spent Grain Dryer,,0,34873284.005311735,0,0,0,0,34319879.155792326,0,0

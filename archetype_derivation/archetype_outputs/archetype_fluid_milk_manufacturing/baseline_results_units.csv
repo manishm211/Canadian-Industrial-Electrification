@@ -1,0 +1,53 @@
+Clarification
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Feed Milk,4,1000,0,nan
+Electricity (Clarification),25,0,0,2.3
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Waste (Clarification),25,10.0,0,0
+Clarified Milk,25,990.0,0,0
+Seperator
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Clarified Milk,25,990.0,0,0
+Electricity (Seperator),25,0,0,5.148
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Cream,25,19.8,0,0
+Unpastuerized Milk,25,970.2,0,0
+Pasturization
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Unpastuerized Milk,25,970.2,0,0
+Steam (Pasteurization),25,119.62938053097346,270362.4,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Condensate (Pasteurization),25,119.62938053097346,0,0
+Pastuerized Milk,25,970.2,243326.16,0
+Losses,Heat loss
+,27036.240000000005
+Homogenization
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Pastuerized Milk,25,970.2,243326.16,0
+Electricity (Homogenization),25,0,0,2.81358
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Homogenized Milk,25,970.2,243326.16,0
+Cooler
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Homogenized Milk,25,970.2,243326.16,0
+Chilling (Cooler),25,0,-232265.88,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Cooled Milk,25,970.2,11060.28,0
+Packaging
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Cooled Milk,25,970.2,11060.28,0
+Electricity (Packaging),25,0,0,14.553
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Product Milk,25,970.2,11060.28,0

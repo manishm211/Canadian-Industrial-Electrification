@@ -1,0 +1,11 @@
+Unit name,Temperature,Heat demand (Steam kJ),Heat demand (Fuel kJ),Electricity demand (kWh),Heat produced (kJ),Fuel produced (kJ),Electricity produced (kWh),Waste heat (kJ),Compressed air demand (kg),Compressed air produced (kg)
+Feed Preheater,,5877777.777777778,0,0,0,0,0,0,0,0
+Steam Cracking,,3782400.0,64380800.0,0,0,0,0,32685636.92307692,0,0
+Quench,,0,0,0,0,0,0,0,0,0
+Multi-Stage Gas Compression,,1881600.0,0,750.5,0,0,0,0,0,0
+Cryogenic Separation,,0,0,0,0,0,0,0,0,0
+Deethanizer,,0,0,0,0,0,0,0,0,0
+Depropanizer,,0,0,0,0,0,0,0,0,0
+Pygas Recovery,,0,0,0,0,0,0,0,0,0
+Heavy Seperator,,5024000.0,0,0,0,0,0,0,0,0
+Flare,,0,0,0,0,0,0,0,0,0

@@ -1,0 +1,117 @@
+Feed Tank
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Monomers,25,10000,0,0
+Electricity (Feed Tank),0,0,0,20.0
+Emulsifiers,20,498.4039872318979,0,0
+Initiators,20,29.680237441899532,0,0
+Chain Transfer Agents,20,50.40040320322563,0,0
+Water (Feed Tank),20,25712.605700845605,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Process Flow 1,20,36291.090328722625,0,0
+Polymerization Reactor
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Process Flow 2,50,43942.090328722625,4133036.2234809874,0
+Electricity (Reactor),0,0,0,878.8418065744526
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Process Flow 3,50,43942.090328722625,4133036.2234809874,0
+Wasteheat (Reactor),50,0,14370.652230353791,0
+Reaction heat,
+,14370.652230353791
+Shortstopping
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Process Flow 3,50,43942.090328722625,4133036.2234809874,0
+Electricity (Shortstopping),0,0,0,87.88418065744526
+Inhibitors,20,0.0,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Process Flow 4,60,43942.090328722625,4133036.2234809874,0
+Vacuum Distillation
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Process Flow 4,60,43942.090328722625,4133036.2234809874,0
+Steam (Vacuum Distillation),25,800.0,2008888.8888888888,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Recycle Butadiene,20,5735.0,1,0
+Condensate (Vacuum Distillation),25,800.0,0,0
+Process Flow 5,70,39971.590328722625,1808000.0,0
+Purge (Vacuum Distillation),70,758.8743069944562,0,0
+Losses,Heat loss
+,4333925.112369876
+Steam Stripping
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Process Flow 5,70,39971.590328722625,1808000.0,0
+Steam (Steam Stripping),25,7400.0,18582222.22222222,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Recycle Styrene,20,1916.0,1,0
+Condensate (Steam Stripping),25,7400.0,0,0
+Process Flow 6,95,38646.79032872262,18532000.0,0
+Purge (Steam Stripping),95,251.8314162513302,0,0
+Losses,Heat loss
+,1858222.222222222
+Coagulation
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Process Flow 6,95,38646.79032872262,18532000.0,0
+Electricity (Coagulation),0,0,0,20.0
+Coagulation Agents,50,0,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Wasteheat (Coagulation),50,0,16965896.59856573,0
+Rubber Crumbs,50,18923.31746642993,1566103.4014342702,0
+Coagulation Liquor,50,19723.472862292692,0,0
+Washer
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Rubber Crumbs,50,18923.31746642993,1566103.4014342702,0
+Electricity (Washer),0,0,0,750.0
+Water (Washer),20,37846.63493285986,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Hydrated Crumbs,20,20815.649213072924,783051.7007171351,0
+Wastewater (Washer),20,35954.303186216865,0,0
+Losses,Heat loss
+,783051.7007171351
+Dryer
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Hydrated Crumbs,20,20815.649213072924,783051.7007171351,0
+Electricity (Dryer),0,0,0,500.0
+Steam (Dryer),25,10430.993932857618,23574046.288258217,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Condensate (Dryer),25,10430.993932857618,0,0
+Water Vapor (Dryer),90,8397.860268349303,21439905.222301137,0
+Dry Crumbs,90,12417.788944723621,1738490.452261307,0
+Losses,Heat loss
+,1178702.314412911
+Finisher
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Dry Crumbs,90,12417.788944723621,1738490.452261307,0
+Electricity (Finisher),0,0,0,620.8894472361811
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Product Rubber,20,12417.788944723621,0,0
+Losses,Heat loss
+,1738490.452261307
+Polymerization Preheater
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Process Flow 1,20,36291.090328722625,0,0
+Steam (Preheater),25,2031.974544484261,4592262.47053443,0
+Recycle Styrene,20,1916.0,1,0
+Recycle Butadiene,20,5735.0,1,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Condensate (Preheater),25,2031.974544484261,0,0
+Process Flow 2,50,43942.090328722625,4133036.2234809874,0
+Losses,Heat loss
+,459226.247053443

@@ -1,0 +1,191 @@
+Inspector
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Feed Tomatoes,25,100000,0,0
+Electricity (Inspector),25,0,0,1163000.0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Rejects,25,2000.0,0,0
+Raw Tomatoes,25,98000.0,0,0
+Washer
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Raw Tomatoes,25,98000.0,0,0
+Electricity (Washer),25,0,0,1595636.0
+Hot Water (Washer),25,294000.0,9230130.0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Waste water (Washer),25,294000.0,9230130.0,0
+Clean Tomatoes,25,98000.0,0,0
+Color Sorter
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Clean Tomatoes,25,98000.0,0,0
+Electricity (Sorter),25,0,0,0.0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Green Tomatoes,25,4900.0,0,0
+Red Tomatoes,25,93100.0,0,0
+Peeler
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Red Tomatoes,25,93100.0,0,0
+Electricity (Peeler),25,0,0,2598607.1999999997
+Steam (Peeler),25,0.15,339.0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Tomatoes,25,85652.0,249.504,0
+Peeling Pulp,25,7448.0,21.695999999999998,0
+Condensate (Peeler),25,0.15,0,0
+Losses,Heat loss
+,67.8
+Sorter
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Tomatoes,25,85652.0,249.504,0
+Electricity (Sorting),25,0,0,0.0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Unpeeled Tomatoes,25,1713.04,0,0
+Peeled Tomatoes,25,83938.96,0,0
+Losses,Heat loss
+,249.504
+Dicer
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Peeled Tomatoes,25,83938.96,0,0
+Electricity (Dicer),25,0,0,0.0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Dicing Pulp/Juice,25,8393.896,0.0,0
+Diced Tomatoes,25,75545.06400000001,0.0,0
+Filler and Can Washer (1)
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Diced Tomatoes,25,75545.06400000001,0.0,0
+Electricity (Filling 1),25,0,0,1757178.1886400005
+Water (Can Washer 1),25,15109.012800000004,0,0
+Cans (1),25,7554.506400000002,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Waste water (Can Washer 1),25,15109.012800000004,0,0
+Canned Diced Tomatoes,25,83099.57040000001,0,0
+Losses,Heat loss
+,0.0
+Exhausting
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Canned Diced Tomatoes,25,83099.57040000001,0,0
+Electricity (Exhausting),25,0,0,1353027.2052528001
+Steam (Exhausting),25,13203.672690265488,29840300.280000005,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Condensate (Exhausting),25,13203.672690265488,0,0
+Canned Exhausted Tomatoes,25,83099.57040000001,20888210.196000002,0
+Losses,Heat loss
+,8952090.084
+Seeling
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Canned Exhausted Tomatoes,25,83099.57040000001,20888210.196000002,0
+Electricity (Seeler),25,0,0,1932896.0075040003
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Sealed Diced Tomatoes,25,83099.57040000001,20888210.196000002,0
+Heat Sterlization
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Sealed Diced Tomatoes,25,83099.57040000001,20888210.196000002,0
+Electricity (Sterilizer 1),25,0,0,0.0
+Steam (Sterilizer 1),25,10351.835381925666,23395147.963152006,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Condensate (Sterilizer 1),25,10351.835381925666,0,0
+Sterile Diced Tomatoes,25,83099.57040000001,41943843.36283681,0
+Losses,Heat loss
+,2339514.7963152006
+Cooler
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Sterile Diced Tomatoes,25,83099.57040000001,41943843.36283681,0
+Electricity (Cooler),25,0,0,1353027.2052528001
+Cooling Water (Cooler),25.0,859431.0393415387,-35975783.306836806,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Water (Cooler),35.0,859431.0393415387,0,0
+Cooled Diced Tomatoes,25,83099.57040000001,5968060.056000001,0
+Packaging 1
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Cooled Diced Tomatoes,25,83099.57040000001,5968060.056000001,0
+Electricity (Packaging 1),25,0,0,2899344.0112560005
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Product Diced Tomatoes,25,83099.57040000001,0,0
+Losses,Heat loss
+,5968060.056000001
+Pulping
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Green Tomatoes,25,4900.0,0,0
+Peeling Pulp,25,7448.0,21.695999999999998,0
+Unpeeled Tomatoes,25,1713.04,0,0
+Dicing Pulp/Juice,25,8393.896,0.0,0
+Electricity (Pulping),25,0,0,347330.7045544
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Tomatoe Pulp,25,21332.1892,0,0
+Waste (Pulping),25,1122.7468000000008,0,0
+Losses,Heat loss
+,21.695999999999998
+Evaporator
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Tomatoe Pulp,25,21332.1892,0,0
+Electricity (Evaporator),25,0,0,0.0
+Steam (Evaporator),25,20166.31359334088,45575868.720950395,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Condensate (Evaporator),25,20166.31359334088,0,0
+Water (Evaporator),25,12189.822399999997,31631126.349311993,0
+Puree,25,4571.183400000002,1275387.5957004004,0
+Juices/Pastes,25,4571.183400000002,1275387.5957004004,0
+Losses,Heat loss
+,11393967.180237599
+Mixer
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Puree,25,4571.183400000002,1275387.5957004004,0
+Electricity (Mixer),25,0,0,0.0
+Sauce Ingredients,25,457.1183400000002,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Sauce,25,5028.301740000002,1147848.8361303604,0
+Losses,Heat loss
+,127538.75957004004
+Heat Sterlization (2)
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Juices/Pastes,25,4571.183400000002,1275387.5957004004,0
+Sauce,25,5028.301740000002,1147848.8361303604,0
+Electricity (Heat Sterilizator 2),25,0,0,0.0
+Steam (Heat Sterilizator 2),25,801.1803922213807,1810667.6864203203,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Condensate (Heat Sterilizator (2)),25,801.1803922213807,0,0
+Sterile Juices/Paste,25,9599.485140000004,3781237.196646001,0
+Losses,Heat loss
+,452666.9216050801
+Filling and Packaging
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Sterile Juices/Paste,25,9599.485140000004,3781237.196646001,0
+Electricity (Filling and Packaging),25,0,0,0.0
+Water (Filling 2),25,1919.897028000001,0,0
+Cans (2),25,959.9485140000005,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Waste water (Filling 2),25,1919.897028000001,0,0
+Canned Other Products,25,10559.433654000004,0,0
+Losses,Heat loss
+,3781237.196646001

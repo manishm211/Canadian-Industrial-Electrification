@@ -1,0 +1,31 @@
+name,components,flow_type,temperature,pressure,composition,origin,destination,mass_flow_rate,elec_flow_rate,heat_flow_rate,combustion_energy_content,Set shear,In or out,Set calc
+Feed Oil,['Oil'],input,25,1,[1],,Feed Preheater,1000,0,0,0,,,
+Reactor Feed,"['Oil', 'Air']",Process Stream,300,1,"[0.07882825271642813, 0.9211717472835719]",Feed Preheater,Reactor,12838.03668261563,0,6625539.0749601275,0,,Out,True
+Hot Air,['Air'],Process Stream,540,1,[1],Heat Exchanger,Feed Preheater,11826.03668261563,0,6149539.0749601275,0,True,In,False
+Steam (Feed Preheater),Water,Steam,25,1,[1],,Feed Preheater,234.0212389380531,0,528888.0,0,,In,False
+Condensate (Feed Preheater),Water,Condensate,25,1,[1],Feed Preheater,,234.0212389380531,0,0,0,,Out,False
+Additives,['Additives'],Process Stream,300,1,[1],,Feed Preheater,12.0,0,0,0,,In,False
+Process Flow 1,"['Carbon Black', 'Oil', 'Air']",Process Stream,1400,1,"[0.04729695162985687, 0.031531301086571255, 0.9211717472835719]",Reactor,Heat Exchanger,12838.03668261563,0,11276406.074960127,0,,Out,True
+Fuel (Reactor),['Fuel'],Fuel,25,1,[1],,Reactor,993.775,0,5167630.0,5167630.0,,In,False
+Spent Fuel (Reactor),['Fuel'],Fuel,25,1,[1],Reactor,,993.775,0,0,0,,Out,False
+Feed Air,['Air'],Process Stream,20,1,[1],,Heat Exchanger,0,0,0,0,0,In,False
+Process Flow 2,"['Carbon Black', 'Oil']",Process Stream,540,1,"[0.5999999999999996, 0.40000000000000036]",Heat Exchanger,Bag Filter,1012.0,0,5126867.0,0,,Out,True
+Unpure Carbon Black,['Carbon Black'],Process Stream,540,1,[1],Bag Filter,Quench,607.1999999999996,0,3076120.1999999983,0,,Out,True
+Waste to Fire Box,['Waste'],Process Stream,540,1,[1],Bag Filter,Fire Box,404.8000000000004,0,2050746.8000000017,0,,Out,True
+Electricity (Bag Filter),,Electricity,0,1,[1],,Bag Filter,0,133.58399999999992,0,0,,In,
+Electricity (Fire Box),,Electricity,0,1,[1],,Fire Box,0,1.2,0,0,,In,
+Stack,['Waste'],Waste,980,1,[1],Fire Box,,728.8000000000004,0,3949746.8000000017,0,,Out,False
+Fuel (Fire Box),['Fuel'],Fuel,25,1,[1],,Fire Box,0,0,1899000.0,1899000.0,,In,False
+Water (Fire Box),['Water'],Water,20,1,[1],,Fire Box,324.0,0,0,0,,In,False
+Water (Quench),['Water'],Water,20,1,[1],,Quench,3643.1999999999975,0,0,0,,In,False
+Hot Water (Quench),['Water'],Water,20,1,[1],Quench,,3643.1999999999975,0,2986861.7999999984,0,,Out,False
+Quenched Carbon Black,['Carbon Black'],Process Stream,230,1,[1],Quench,Pelletizer,607.1999999999996,0,89258.39999999994,0,,Out,True
+Water (Pelletizer),['Water'],Water,20,1,[1],,Pelletizer,1214.3999999999992,0,0,0,,In,False
+Carbon Pellets,"['Carbon Black', 'Water']",Process Stream,20,1,"[0.33388842631140714, 0.6661115736885929]",Pelletizer,Dryer,1823.1179999999988,0,0,0,,Out,True
+Pellet Additives,['Additives'],Process Stream,20,1,[1],,Pelletizer,1.517999999999999,0,0,0,,In,False
+Dry Pellets,"['Carbon Black', 'Water']",Process Stream,210.0,1,"[0.99, 0.01]",Dryer,Product Handling,614.8666666666662,0,817342.2599999993,0,,Out,True
+Exhaust (Dryer),['Water'],Exhaust,210.0,1,[1],Dryer,,1208.2513333333327,0,0,0,,Out,False
+Steam (Dryer),Water,Steam,25,1,[1],,Dryer,401.8398525073743,0,908158.066666666,0,,In,False
+Condensate (Dryer),Water,Condensate,25,1,[1],Dryer,,401.8398525073743,0,0,0,,Out,False
+Product Carbon,['Carbon Black'],Product,20,1,[1],Product Handling,,614.8666666666662,0,817342.2599999993,0,,Out,False
+Electricity (Product Handling),,Electricity,0,1,[1],,Product Handling,0,10.145299999999994,0,0,,In,

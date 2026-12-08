@@ -1,0 +1,111 @@
+Grain Cleaning
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Feed Grain,25,1000,0,0
+Electricity (Cleaning),25,0,0,0.0
+Compressed Air (Cleaning),25,0,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Waste Grain,25,30.0,0,0
+Grain to Miller,25,970.0,0,0
+Miller
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Grain to Miller,25,970.0,0,0
+Electricity (Miller),25,0,0,0.0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Bran/Husk,25,19.400000000000002,0,0
+Grain to Mixer,25,950.6,0,0
+Mixer
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Grain to Mixer,25,950.6,0,0
+Steam (Mixer),25,53.915060829063805,121848.0374736842,0
+Syrup,25,120.0,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Condensate (Mixer),25,53.915060829063805,0,0
+Grain to Cooker,25,1070.6,115755.6356,0
+Losses,Heat loss
+,6092.401873684211
+Cooker
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Grain to Cooker,25,1070.6,115755.6356,0
+Steam (Cooker),25,65.1701238938053,147284.47999999998,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Cooked Grain,25,1135.7701238938052,263040.11559999996,0
+Delumper
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Cooked Grain,25,1135.7701238938052,263040.11559999996,0
+Electricity (Delumper),25,0,0,0.0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Delumped Grain,25,1135.7701238938052,178426.060619469,0
+Losses,Heat loss
+,84614.05498053096
+Dryer
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Delumped Grain,25,1135.7701238938052,178426.060619469,0
+Air (Dryer),20,3407.3103716814157,0,0
+Fuel (Dryer),25,83.48333321490126,434113.33271748654,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Exhaust (Dryer),110,3657.5869866848593,445099.0242757333,0
+Dry Grain,25,968.9768421052632,124029.03578947371,0
+Losses,Heat loss
+,43411.333271748656
+Cooler
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Dry Grain,25,968.9768421052632,124029.03578947371,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Cereal,25,968.9768421052632,0,0
+Losses,Heat loss
+,124029.03578947371
+Flaker
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Cereal,25,968.9768421052632,0,0
+Electricity (Flaker),25,0,0,0.0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Flakes,25,968.9768421052632,0,0
+Toaster
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Flakes,25,968.9768421052632,0,0
+Steam (Toaster),25,85.95846300930212,194266.1264010228,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Condensate (Toaster),25,85.95846300930212,0,0
+Toasted Flakes,25,944.1312820512821,128401.85435897438,0
+Exhaust (Toaster),25,24.845560053981103,56150.965721997294,0
+Losses,Heat loss
+,9713.30632005114
+Coating
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Toasted Flakes,25,944.1312820512821,128401.85435897438,0
+Steam (Coating),25,2.7732115755237885,6267.458160683762,0
+Coating Syrup,25,47.20656410256411,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Condensate (Coating),25,2.7732115755237885,0,0
+Hot Cereal,25,991.3378461538463,134042.56670358975,0
+Losses,Heat loss
+,626.7458160683763
+Cooler 2
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Hot Cereal,25,991.3378461538463,134042.56670358975,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Product Cereal,25,991.3378461538463,0,0
+Losses,Heat loss
+,134042.56670358975

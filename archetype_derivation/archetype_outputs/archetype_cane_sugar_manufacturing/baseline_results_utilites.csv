@@ -1,0 +1,15 @@
+Unit name,Temperature,Heat demand (Steam kJ),Heat demand (Fuel kJ),Electricity demand (kWh),Heat produced (kJ),Fuel produced (kJ),Electricity produced (kWh),Waste heat (kJ),Compressed air demand (kg),Compressed air produced (kg)
+Mingler,,11810556.52173913,0,0,0,0,0,0,0,0
+Mixer,,0,0,0.0,0,0,0,0,0,0
+Centrifuge,,0,0,0.0,0,0,0,0,0,0
+ReMelter,,1013360.1739130423,0,0,0,0,0,0,0,0
+Premelter,,1691241.7170462406,0,0,0,0,0,0,0,0
+Melter,,0,0,0,0,0,0,0,0,0
+Clarification,,12457432.73043478,0,0,0,0,0,429005.4114468053,0,0
+Decolorization,,0,0,0,0,0,0,0,0,0
+Heater,,16347656.140889946,0,0,0,0,0,0,0,0
+Evaporators,,0.0,0,0,0,0,0,0,0,0
+Vacuum Pans,,0,0,0,0,0,0,0,0,0
+Centrifuge 2,,0,0,0.0,0,0,0,0,0,0
+Water Wash,,1049689.9448579205,0,0,0,0,0,0,0,0
+Refined Sugar Drying,,3330014.831555575,0,0,0,0,0,0,0,0

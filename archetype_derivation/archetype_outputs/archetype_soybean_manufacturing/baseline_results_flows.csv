@@ -1,0 +1,52 @@
+name,components,flow_type,temperature,pressure,composition,origin,destination,mass_flow_rate,elec_flow_rate,heat_flow_rate,combustion_energy_content,Set shear,In or out,Set calc
+Soybeans,"['Water', 'Dry bean']",input,20,1,"[0.13, 0.87]",,Cleaner,1000,nan,0,0,,,
+Water (Cleaner),['Water'],Water,20,1,[1],,Cleaner,1670.0,0,0,0,False,In,False
+Wastewater (Cleaner),['Water'],Water,20,1,[1],Cleaner,,1670.0,0,0,0,False,Out,False
+Cleaned soybeans,"['Water', 'Dry bean']",Process flow,20,1,"[0.13, 0.87]",Cleaner,Dryer,1000,0,0,0,False,Out,True
+"Electricity (Dryer, soybeans)",,Electricity,25,1,[1],,Dryer,0,21.0,0,0,False,In,False
+"Air (Dryer, soybeans)",['Air'],Air,20,1,[1],,Dryer,2000,0,0,0,False,In,False
+"Condensate (Dryer, soybeans)",['Water'],Condensate,100,2.7,[1],Dryer,,139.1421888879159,0,0,0,False,Out,False
+"Steam (Dryer, soybeans)",['Water'],Steam,100,2.7,[1],,Dryer,139.1421888879159,0,314043.92032002617,0,False,In,False
+"Exhaust gas (Dryer, soybeans)","['Water', 'Air']",Exhaust,60,1,"[0.040028213718920826, 0.9599717862810792]",Dryer,,2083.3945628214547,0,268221.52828802355,0,False,Out,False
+Dried soybeans,"['Dry bean', 'Water']",Process,37.8,1,"[0.9, 0.1]",Dryer,Cracking mill,916.6054371785452,0,14417.999999999998,0,False,Out,True
+Cracked soybeans,"['Dry bean', 'Water']",Process,25,1,"[0.9, 0.1]",Cracking mill,Dehuller,916.6054371785452,0,14417.999999999998,0,,Out,True
+Electricity (Cracking),,Electricity,25,1,[1],,Cracking mill,0,4308.045554739163,0,0,,In,False
+Dehulled beans,"['Dry bean', 'Water']",Process,25,1,"[0.9, 0.1]",Dehuller,Conditioner,900.1065393093314,0,14417.999999999998,0,,Out,True
+Hulls,"['Dry bean', 'Water']",Waste,25,1,"[0.9, 0.1]",Dehuller,,16.498897869213813,0,0,0,,Out,False
+Electricity (Dehuller),,Electricity,25,1,[1],,Dehuller,0,0.0,0,0,,In,False
+Electricity (Conditioner),,Electricity,25,1,[1],,Conditioner,0,0.0,0,0,,In,False
+Steam (Conditioner),Water,Steam,25,1,[1],,Conditioner,17.026704589186377,0,38429.27225779365,0,,In,False
+Condensate (Conditioner),Water,Condensate,25,1,[1],Conditioner,,17.026704589186377,0,0,0,,Out,False
+Conditioned beans,"['Water', 'Solids']",Process,25,1,"[0.87, 0.13]",Conditioner,Flaking mill,900.1065393093314,0,41318.49058045555,0,,Out,True
+Electricity (Flaking mill),,Electricity,25,1,[1],,Flaking mill,0,0.0,0,0,,In,False
+Flaked beans,"['Water', 'Solids']",Process,25,1,"[0.87, 0.13]",Flaking mill,Oil extractor,900.1065393093314,0,0,0,,Out,True
+Electricity (Oil extractor),,Electricity,25,1,[1],,Oil extractor,0,0.0,0,0,,In,False
+Oil,['Oil'],Process,25,1,[1],Oil extractor,Preheater/condenser,166.51970977222632,0,0,0,,Out,True
+Hexane,['Hexane'],Process,25,1,[1],Hexane storage,Oil extractor,936.1108008817047,0,0.1,0,True,In,False
+Soybean flakes,['Flakes'],Process,25,1,[1],Oil extractor,Desolventizer,1669.6976304188097,0,-0.1,0,,Out,True
+Electricity (Desolventizer),,Electricity,25,1,[1],,Desolventizer,0,0.0,0,0,,In,False
+Steam (Desolventizer),Water,Steam,25,1,[1],,Desolventizer,184.62841043598587,0,416706.3223540201,0,,In,False
+Condensate (Desolventizer),Water,Condensate,25,1,[1],Desolventizer,,184.62841043598587,0,0,0,,Out,False
+Hexane vapor,['Hexane'],Process,25,1,[1],Desolventizer,Preheater/condenser,434.99136664217485,0,218386.11064860394,0,False,Out,True
+Desolventized flakes,['Flakes'],Process,25,1,[1],Desolventizer,Meal dryer,1234.7062637766348,0,73308.21499921015,0,False,Out,True
+Electricity (Meal dryer),,Electricity,25,1,[1],,Meal dryer,0,0.0,0,0,,In,False
+Steam (Meal dryer),Water,Steam,25,1,[1],,Meal dryer,1142.7345626832569,0,2579151.9079761105,0,,In,False
+Condensate (Meal dryer),Water,Condensate,25,1,[1],Meal dryer,,1308.4310742723292,0,2579151.9079761105,0,,Out,False
+Dried meal,['Meal'],Process,25,1,[1],Meal dryer,Meal cooler,1069.0097521875625,0,73308.21499921015,0,,Out,True
+Electricity (Meal cooler),,Electricity,25,1,[1],,Meal cooler,0,0.0,0,0,,In,False
+Cooled meal,['Meal'],Process,25,1,[1],Meal cooler,,1069.0097521875625,0,0.0,0,,Out,True
+Chilling (Meal cooler),,Chilling,25,1,[1],,Meal cooler,0,0,-73308.21499921015,0,,In,False
+Hexane to storage,['Hexane'],Process,25,1,[1],Preheater/condenser,Hexane storage,434.99136664217485,0,0,0,False,Out,True
+Oil to Flash,['Oil'],Process,25,1,[1],Preheater/condenser,Flash chamber,166.51970977222632,0,0,0,False,Out,True
+Chilling (Condenser),,Chilling,25,1,[1],,Preheater/condenser,0,0,-218386.11064860394,0,,In,False
+Oil to Evaporator,['Oil'],Process,25,1,[1],Flash chamber,Evaporator,166.51970977222632,0,0,0,False,Out,True
+Steam (Evaporator),Water,Steam,25,1,[1],,Evaporator,15.727744600040916,0,35497.51956229235,0,,In,False
+Condensate (Evaporator),Water,Condensate,25,1,[1],Evaporator,,15.727744600040916,0,0,0,,Out,False
+Oil/Hexane Mix,"['Oil', 'Hexane']",Process,25,1,"[0.9965, 0.0035]",Evaporator,Vacuum stripper,166.51970977222632,0,10649.255868687706,0,,Out,True
+Steam (Vacuum stripper),Water,Steam,25,1,[1],,Vacuum stripper,0.142882321816167,0,322.4854003390889,0,,In,False
+Condensate (Vacuum stripper),Water,Condensate,25,1,[1],Vacuum stripper,,0.142882321816167,0,0,0,,Out,False
+Stripped Hexane,['Hexane'],Process,25,1,[1],Vacuum stripper,Hexane steam condenser,0.5828189842027921,0,290.23686030518,0,,Out,True
+Soybean Oil,['Oil'],Product,25,1,[1],Vacuum stripper,,165.93689078802353,0,10649.255868687706,0,,Out,False
+Condensed Hexane,['Hexane'],Process,25,1,[1],Hexane steam condenser,Hexane storage,0.5828189842027921,0,0,0,,Out,True
+Waste heat (hexane condensation),,Waste heat,25,1,[1],Hexane steam condenser,,0,0,290.23686030518,0,,Out,False
+Waste Hexane,['Hexane'],Waste,25,1,[1],Hexane storage,,-497.563213344967,0,0,0,False,Out,False

@@ -1,0 +1,65 @@
+name,components,flow_type,temperature,pressure,composition,origin,destination,mass_flow_rate,elec_flow_rate,heat_flow_rate,combustion_energy_content,Set shear,In or out,Set calc
+Feed Tomatoes,['Tomatoes'],input,25,1,[1],,Inspector,100000,0,0,0,,,
+Electricity (Inspector),,Electricity,25,1,[1],,Inspector,0,1163000.0,0,0,,In,False
+Rejects,['Tomatoes'],Waste,25,1,[1],Inspector,,2000.0,0,0,0,,Out,False
+Raw Tomatoes,['Tomatoes'],Process Stream,25,1,[1],Inspector,Washer,98000.0,0,0,0,,Out,True
+Electricity (Washer),,Electricity,25,1,[1],,Washer,0,1595636.0,0,0,,In,False
+Hot Water (Washer),['Water'],Steam,25,1,[1],,Washer,294000.0,0,9230130.0,0,,In,False
+Waste water (Washer),['Water'],Waste water,25,1,[1],Washer,,294000.0,0,9230130.0,0,,Out,False
+Clean Tomatoes,['Tomatoes'],Process Stream,25,1,[1],Washer,Color Sorter,98000.0,0,0,0,,Out,True
+Electricity (Sorter),,Electricity,25,1,[1],,Color Sorter,0,0.0,0,0,,In,False
+Green Tomatoes,['Tomatoes'],Process Stream,25,1,[1],Color Sorter,Pulping,4900.0,0,0,0,,Out,True
+Red Tomatoes,['Tomatoes'],Process Stream,25,1,[1],Color Sorter,Peeler,93100.0,0,0,0,,Out,True
+Electricity (Peeler),,Electricity,25,1,[1],,Peeler,0,2598607.1999999997,0,0,,In,False
+Tomatoes,['Tomatoes'],Process Stream,25,1,[1],Peeler,Sorter,85652.0,0,249.504,0,,Out,True
+Peeling Pulp,['Pulp'],Process Stream,25,1,[1],Peeler,Pulping,7448.0,0,21.695999999999998,0,,Out,True
+Steam (Peeler),['Water'],Steam,25,1,[1],,Peeler,0.15,0,339.0,0,,In,False
+Condensate (Peeler),['Water'],Condensate,25,1,[1],Peeler,,0.15,0,0,0,,Out,False
+Electricity (Sorting),,Electricity,25,1,[1],,Sorter,0,0.0,0,0,,In,False
+Unpeeled Tomatoes,['Tomatoes'],Process Stream,25,1,[1],Sorter,Pulping,1713.04,0,0,0,,Out,True
+Peeled Tomatoes,['Tomatoes'],Process Stream,25,1,[1],Sorter,Dicer,83938.96,0,0,0,,Out,True
+Electricity (Dicer),,Electricity,25,1,[1],,Dicer,0,0.0,0,0,,In,False
+Dicing Pulp/Juice,['Tomatoes'],Process Stream,25,1,[1],Dicer,Pulping,8393.896,0,0.0,0,,Out,True
+Diced Tomatoes,['Tomatoes'],Process Stream,25,1,[1],Dicer,Filler and Can Washer (1),75545.06400000001,0,0.0,0,,Out,True
+Electricity (Filling 1),,Electricity,25,1,[1],,Filler and Can Washer (1),0,1757178.1886400005,0,0,,In,False
+Water (Can Washer 1),['Water'],Water,25,1,[1],,Filler and Can Washer (1),15109.012800000004,0,0,0,,In,False
+Waste water (Can Washer 1),['Water'],Waste water,25,1,[1],Filler and Can Washer (1),,15109.012800000004,0,0,0,,Out,False
+Cans (1),['Cans'],Process Stream,25,1,[1],,Filler and Can Washer (1),7554.506400000002,0,0,0,,In,False
+Canned Diced Tomatoes,"['Tomatoes', 'Cans']",Process Stream,25,1,"[0.9090909090909091, 0.09090909090909093]",Filler and Can Washer (1),Exhausting,83099.57040000001,0,0,0,,Out,True
+Electricity (Exhausting),,Electricity,25,1,[1],,Exhausting,0,1353027.2052528001,0,0,,In,False
+Steam (Exhausting),['Water'],Steam,25,1,[1],,Exhausting,13203.672690265488,0,29840300.280000005,0,,In,False
+Condensate (Exhausting),['Water'],Condensate,25,1,[1],Exhausting,,13203.672690265488,0,0,0,,Out,False
+Canned Exhausted Tomatoes,"['Tomatoes', 'Cans']",Process Stream,25,1,"[0.9090909090909091, 0.09090909090909093]",Exhausting,Seeling,83099.57040000001,0,20888210.196000002,0,,Out,True
+Electricity (Seeler),,Electricity,25,1,[1],,Seeling,0,1932896.0075040003,0,0,,In,False
+Sealed Diced Tomatoes,"['Tomatoes', 'Cans']",Process Stream,25,1,"[0.9090909090909091, 0.09090909090909093]",Seeling,Heat Sterlization,83099.57040000001,0,20888210.196000002,0,,Out,True
+Electricity (Sterilizer 1),,Electricity,25,1,[1],,Heat Sterlization,0,0.0,0,0,,In,False
+Steam (Sterilizer 1),['Water'],Steam,25,1,[1],,Heat Sterlization,10351.835381925666,0,23395147.963152006,0,,In,False
+Condensate (Sterilizer 1),['Water'],Condensate,25,1,[1],Heat Sterlization,,10351.835381925666,0,0,0,,Out,False
+Sterile Diced Tomatoes,"['Tomatoes', 'Cans']",Process Stream,25,1,"[0.9090909090909091, 0.09090909090909093]",Heat Sterlization,Cooler,83099.57040000001,0,41943843.36283681,0,,Out,True
+Electricity (Cooler),,Electricity,25,1,[1],,Cooler,0,1353027.2052528001,0,0,,In,False
+Cooling Water (Cooler),Water,Cooling Water,25.0,1,[1],,Cooler,859431.0393415387,0,-35975783.306836806,0,,In,False
+Water (Cooler),Water,Water,35.0,1,[1],Cooler,,859431.0393415387,0,0,0,,Out,False
+Cooled Diced Tomatoes,"['Tomatoes', 'Cans']",Process Stream,25,1,"[0.9090909090909091, 0.09090909090909093]",Cooler,Packaging 1,83099.57040000001,0,5968060.056000001,0,,Out,True
+Electricity (Packaging 1),,Electricity,25,1,[1],,Packaging 1,0,2899344.0112560005,0,0,,In,False
+Product Diced Tomatoes,"['Tomatoes', 'Cans']",Product,25,1,"[0.9090909090909091, 0.09090909090909093]",Packaging 1,,83099.57040000001,0,0,0,,Out,False
+Electricity (Pulping),,Electricity,25,1,[1],,Pulping,0,347330.7045544,0,0,,In,False
+Tomatoe Pulp,['Tomatoes'],Product,25,1,[1],Pulping,Evaporator,21332.1892,0,0,0,,Out,True
+Waste (Pulping),['Tomatoes'],Waste,25,1,[1],Pulping,,1122.7468000000008,0,0,0,,Out,False
+Electricity (Evaporator),,Electricity,25,1,[1],,Evaporator,0,0.0,0,0,,In,False
+Steam (Evaporator),['Water'],Steam,25,1,[1],,Evaporator,20166.31359334088,0,45575868.720950395,0,,In,False
+Condensate (Evaporator),['Water'],Condensate,25,1,[1],Evaporator,,20166.31359334088,0,0,0,,Out,False
+Water (Evaporator),['Water'],Waste Heat,25,1,[1],Evaporator,,12189.822399999997,0,31631126.349311993,0,,Out,False
+Puree,"['Tomatoes', 'Water']",Process Stream,25,1,"[0.7, 0.3]",Evaporator,Mixer,4571.183400000002,0,1275387.5957004004,0,,Out,True
+Juices/Pastes,"['Tomatoes', 'Water']",Process Stream,25,1,"[0.7, 0.3]",Evaporator,Heat Sterlization (2),4571.183400000002,0,1275387.5957004004,0,,Out,True
+Electricity (Mixer),,Electricity,25,1,[1],,Mixer,0,0.0,0,0,,In,False
+Sauce Ingredients,['Ingredients'],Process Stream,25,1,[1],,Mixer,457.1183400000002,0,0,0,,In,False
+Sauce,['Sauce'],Process Stream,25,1,[1],Mixer,Heat Sterlization (2),5028.301740000002,0,1147848.8361303604,0,,Out,True
+Electricity (Heat Sterilizator 2),,Electricity,25,1,[1],,Heat Sterlization (2),0,0.0,0,0,,In,False
+Steam (Heat Sterilizator 2),['Water'],Steam,25,1,[1],,Heat Sterlization (2),801.1803922213807,0,1810667.6864203203,0,,In,False
+Condensate (Heat Sterilizator (2)),['Water'],Condensate,25,1,[1],Heat Sterlization (2),,801.1803922213807,0,0,0,,Out,False
+Sterile Juices/Paste,['Sauce'],Process Stream,25,1,[1],Heat Sterlization (2),Filling and Packaging,9599.485140000004,0,3781237.196646001,0,,Out,True
+Electricity (Filling and Packaging),,Electricity,25,1,[1],,Filling and Packaging,0,0.0,0,0,,In,False
+Water (Filling 2),['Water'],Water,25,1,[1],,Filling and Packaging,1919.897028000001,0,0,0,,In,False
+Waste water (Filling 2),['Water'],Waste water,25,1,[1],Filling and Packaging,,1919.897028000001,0,0,0,,Out,False
+Cans (2),['Cans'],Process Stream,25,1,[1],,Filling and Packaging,959.9485140000005,0,0,0,,In,False
+Canned Other Products,['Canned Sauce'],Product,25,1,[1],Filling and Packaging,,10559.433654000004,0,0,0,,Out,False

@@ -1,0 +1,46 @@
+name,components,flow_type,temperature,pressure,composition,origin,destination,mass_flow_rate,elec_flow_rate,heat_flow_rate,combustion_energy_content,Set shear,In or out,Set calc
+Feed Milk,['Milk'],input,25,1,[1],,Centrifuge,100000,0,0,0,,,
+Electricity (Centrifuge),,Electricity,25,1,[1],,Centrifuge,0,0.0,0,0,,In,False
+Raw Milk,['Milk'],Process Stream,25,1,[1],Centrifuge,Heat Exchanger,99000.0,0,0.0,0,,Out,True
+Waste (Centrifuge),['Waste'],Waste,25,1,[1],Centrifuge,,1000.0,0,0.0,0,,Out,False
+Chilled Milk,['Milk'],Process Stream,25,1,[1],Heat Exchanger,Centrifuge 2,99000.0,0,-6225120.0,0,,Out,True
+Electricity (Centrifuge 2),,Electricity,25,1,[1],,Centrifuge 2,0,0.0,0,0,,In,False
+Process Milk 1,['Milk'],Process Stream,25,1,[1],Centrifuge 2,Pasteurization,98010.0,0,-6162868.8,0,,Out,True
+Waste (Centrifuge 2),['Waste'],Waste,25,1,[1],Centrifuge 2,,990.0,0,-62251.200000000186,0,,Out,False
+Steam (Pasteurization),Water,Steam,25,1,[1],,Pasteurization,12894.300398759413,0,29102435.999999996,0,,In,False
+Condensate (Pasteurization),Water,Condensate,25,1,[1],Pasteurization,,12894.300398759413,0,0,0,,Out,False
+Electricity (Pasteurization),,Electricity,25,1,[1],,Pasteurization,0,0.0,0,0,,In,False
+Pasteurized Milk,['Milk'],Process Stream,72.0,1,[1],Pasteurization,Cooler,98010.0,0,20029323.599999998,0,,Out,True
+Cooled Pasteurized Milk,['Milk'],Process Stream,31,1,[1],Cooler,Make Vats,98010.0,0,4236972.3,0,,Out,True
+Chilling Demand (Cooler),,Chilling,25,1,[1],,Cooler,0,0,-15792351.299999997,0,,In,False
+Curds,['Curds'],Process Stream,25,1,[1],Make Vats,Draining/Cheddaring,13726.728699029132,0,926554.1871844664,0,,Out,True
+Liquid Whey,['Whey'],Process Stream,25,1,[1],Make Vats,Whey Pasteurization,84321.3334368932,0,8935953.310974756,0,,Out,True
+Electricity (Make Vats),,Electricity,25,1,[1],,Make Vats,0,0.0,0,0,,In,False
+Rennet,['Milk'],Process Stream,25,1,[1],,Make Vats,38.06213592233009,0,0,0,,In,
+Steam (Make Vats),Water,Steam,25,1,[1],,Make Vats,2769.4260809133175,0,6250594.664621358,0,,In,False
+Condensate (Make Vats),Water,Condensate,25,1,[1],Make Vats,,2769.4260809133175,0,0,0,,Out,False
+Salted Cheese,['Curds'],Process Stream,25,1,[1],Draining/Cheddaring,Mechanical Cutter,9709.500754592984,0,926554.1871844664,0,,Out,True
+Salty Whey,['Whey'],Process Stream,25,1,[1],Draining/Cheddaring,Whey Pasteurization,4161.214609111279,0,0,0,,Out,True
+Salt,['Salt'],Process Stream,25,1,[1],,Draining/Cheddaring,143.98666467513075,0,0,0,,In,False
+Electricity (Cutter),,Electricity,25,1,[1],,Mechanical Cutter,0,0.0,0,0,,In,False
+Warm Cheese,['Cheese'],Process Stream,25,1,[1],Mechanical Cutter,Cold Storage,9709.500754592984,0,926554.1871844664,0,,Out,True
+Product Cheese,['Cheese'],Product,25,1,[1],Cold Storage,,9709.500754592984,0,-147924.2439962241,0,,Out,False
+Chilling Demand (Cold Storage),,Chilling,25,1,[1],,Cold Storage,0,0,-1074478.4311806904,0,,In,False
+Steam (Whey Pasteurization),Water,Steam,25,1,[1],,Whey Pasteurization,4491.377317587138,0,10137038.60579417,0,,In,False
+Condensate (Whey Pasteurization),Water,Condensate,25,1,[1],Whey Pasteurization,,4491.377317587138,0,0,0,,Out,False
+Electricity (Whey Pasteurization),,Electricity,25,1,[1],,Whey Pasteurization,0,0.0,0,0,,In,False
+Pastuerized Whey,['Whey'],Process Stream,25,1,[1],Whey Pasteurization,Centrifuge 3,88482.54804600448,0,18059288.05618951,0,,Out,True
+Electricity (Centrifuge 3),,Electricity,25,1,[1],,Centrifuge 3,0,0.0,0,0,,In,False
+Whey to Osmosis,['Whey'],Process Stream,25,1,[1],Centrifuge 3,Reverse Osmosis,66361.91103450336,0,18059288.05618951,0,,Out,True
+Whey Cream,['Whey'],Product,25,1,[1],Centrifuge 3,,22120.63701150112,0,0,0,,Out,False
+Electricity (Reverse Osmosis),,Electricity,25,1,[1],,Reverse Osmosis,0,0.0,0,0,,In,False
+Whey to Evaporator,['Whey'],Process Stream,25,1,[1],Reverse Osmosis,Whey Evaporation,49771.43327587751,0,0,0,,Out,True
+Water (Reverse Osmosis),['Water'],Wastewater,25,1,[1],Reverse Osmosis,,16590.47775862584,0,0,0,,Out,False
+Electricity (Whey Evaporator),,Electricity,25,1,[1],,Whey Evaporation,0,0.0,0,0,,In,False
+Steam (Whey Evaporator),Water,Steam,25,1,[1],,Whey Evaporation,28629.17871016765,0,64616056.34884839,0,,In,False
+Condensate (Whey Evaporator),Water,Condensate,25,1,[1],Whey Evaporation,,28629.17871016765,0,0,0,,Out,False
+Water Exhaust (Whey Evaporator),['Water'],Water,25,1,[1],Whey Evaporation,,21650.57347500672,0,56115688.37840042,0,,Out,False
+Wet Whey,['Whey'],Process Stream,25,1,[1],Whey Evaporation,Whey Spray Drying,28120.859800870792,0,2038762.3355631323,0,,Out,True
+Fuel (Whey Spray Dryer),Fuel,Fuel,25,1,[1],,Whey Spray Drying,69869.52088985589,0,363321508.6272507,363321508.6272507,,In,False
+Water (Spray Dryer),Water,Waste,25,1,[1],Whey Spray Drying,,82805.11639825646,0,0,0,,Out,False
+Dry Whey,Whey,Product,25,1,[1],Whey Spray Drying,,15185.264292470229,0,329028120.1000887,0,,Out,False

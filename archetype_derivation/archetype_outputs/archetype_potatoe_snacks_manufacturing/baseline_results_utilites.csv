@@ -1,0 +1,5 @@
+Unit name,Temperature,Heat demand (Steam kJ),Heat demand (Fuel kJ),Electricity demand (kWh),Heat produced (kJ),Fuel produced (kJ),Electricity produced (kWh),Waste heat (kJ),Compressed air demand (kg),Compressed air produced (kg)
+Prep,20,319815.5740924015,0,10.0,0,0,0,0,0,0
+Air Dryer,32,0,6732.959454576872,4.5,0,0,0,21600.0,0,0
+Fryer,180,0,510000.0,3.0,0,0,0,595848.0,0,0
+Finishing and Packaging,20,0,0,5.7,0,0,0,0,0,0

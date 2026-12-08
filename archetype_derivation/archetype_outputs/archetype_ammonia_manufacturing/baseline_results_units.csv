@@ -1,0 +1,235 @@
+Compressor One
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Methane,25,10000,0,0
+Electricity (Methane Compressor),25,0,0,13938.263584735638
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Compressed Methane,25,10000,0,0
+Methane Preheater
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Compressed Methane,25,10000,0,0
+Air (Methane Preheater),25,30000,0,0
+Fuel (Methane Preheater),25,31082.579185520364,161629411.7647059,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Exhaust (Methane Preheater),25,61082.579185520364,10650000.0,0
+Hot Methane,25,10000,126735000.0,0
+Losses,Heat loss
+,24244411.764705885
+Primary Reformer
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Hot Methane,25,10000,126735000.0,0
+Compressed Air,25,16000.0,0,0
+Air In (Primary Reformer),25,288839.3423456339,0,0
+Fuel (Primary Reformer),25,96279.78078187797,240699451.95469493,0
+Steam (Primary Reformer),250,33540.37267080745,85259627.32919252,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Reaction Mix 1,25,43540.37267080745,404829161.4906832,0
+Air (Primary Reformer),25,16000.0,11760000.0,0
+Exhaust (Primary Reformer),25,385119.1231275119,36104917.79320424,0
+Air Compressor
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Air (Compressor),25,16000.0,0,0
+Electricity (Air Compressor),25,0,0,16725.916301682766
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Compressed Air,25,16000.0,0,0
+Secondary Reformer: Combustion
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Reaction Mix 1,25,43540.37267080745,404829161.4906832,0
+Air (Primary Reformer),25,16000.0,11760000.0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Reaction Mix 2,25,59540.37267080745,224994470.69316772,0
+Heat (Secondary Reformer),25,0,191634695.79751548,0
+Secondary Reformer: Catalysis
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Reaction Mix 2,25,59540.37267080745,224994470.69316772,0
+Heat (Secondary Reformer),25,0,191634695.79751548,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Reaction Mix 3,990,59540.37267080745,118528849.2537267,0
+Losses,Heat loss
+,298100317.23695654
+Heat Recoverer 1
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Reaction Mix 3,990,59540.37267080745,118528849.2537267,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Reaction Mix 4,355,59540.37267080745,40761546.77748447,0
+Waste heat (Heat Recovery),25,0,66102207.10480591,0
+Losses,Heat loss
+,11665095.371436337
+Shift Converter
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Reaction Mix 4,355,59540.37267080745,40761546.77748447,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Reaction Mix 5,32.5,44249.08279429928,850403.3207590873,0
+Steam Out (Shift Converter),315,15291.289876508166,34558315.120908454,0
+Waste heat (Shift Converter),25,0,5366685.661394969,0
+Reaction heat,
+,13857.325578043332
+CO2 Absorption
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Reaction Mix 5,32.5,44249.08279429928,850403.3207590873,0
+Electricity (CO2 Absorption),25,0,0,4478007.178783087
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Reaction Mix 6,20,21859.04690038384,0,0
+Carbon Dioxide,20,22390.035893915436,0,0
+Losses,Heat loss
+,850403.3207590873
+Reaction Compressor
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Reaction Mix 6,20,21859.04690038384,0,0
+Electricity (Reaction Compressor),25,0,0,70902.26402461901
+Cooling Demand (Reaction Compressor),25,0,18417558.55638741,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Reaction Mix 7,25,21859.04690038384,18417558.55638741,0
+Reaction Heater
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Reaction Mix 7,25,21859.04690038384,18417558.55638741,0
+Air (Reaction Heater),25,18720.906579669085,0,0
+Fuel (Reaction Heater),25,6240.302193223028,15600755.48305757,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Exhaust (Reaction Heater),25,24961.20877289211,2340113.3224586355,0
+Reaction Feed,25,21859.04690038384,31678200.716986343,0
+Synthesis Converter
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Reaction Feed,25,21859.04690038384,31678200.716986343,0
+Chilling Demand (Synthesis Converter),25,0,-64639834.34039101,0
+Recycle,25,50931.57927789435,74390135.00486802,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Product Stream,25,72790.6261782782,41419626.545030564,0
+Heat Recovery 2
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Product Stream,25,72790.6261782782,41419626.545030564,0
+Chilling Demand (Cooler),25,0,-17730683.05404371,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Waste Heat (Heat Recovery 2),25,0,17730683.05404371,0
+Ammonia,25,21865.539037313258,0,0
+Cooled Recycle,25,50925.08714096494,1089990.1722376465,0
+Losses,Heat loss
+,4868270.264705491
+Recycle Heater
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Cooled Recycle,25,50925.08714096494,1089990.1722376465,0
+Air (Recycle Heater),25,46981.19390060865,0,0
+Fuel (Recycle Heater),25,15660.397966869548,81434069.42772165,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Recycle,25,50931.57927789435,74390135.00486802,0
+Exhaust (Recycle Heater),25,62641.59186747819,8143406.942772165,0
+Ammonia Splitter
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Ammonia,25,21865.539037313258,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Ammonia Product,25,6996.972491940242,0,0
+Ammonia for Urea,25,3564.082863082061,0,0
+Ammonia for AS,25,3629.679480194001,0,0
+Ammonia for AN,25,7674.804202096952,0,0
+Losses,Heat loss
+,0
+Ostwald Preheater
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Ammonia for AN,25,7674.804202096952,0,0
+Fuel (Ostwald Preheater),25,26885.359122696525,139803867.43802193,0
+Air (Ostwald Preheater),25,130548.41947766917,0,0
+Electricity (Ostwald Preheater),25,0,0,19582262.921650376
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Reaction Mix 9,25,138223.22367976612,125823480.69421974,0
+Exhaust (Ostwald Preheater),25,26885.359122696525,13980386.743802194,0
+Ostwald Process
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Reaction Mix 9,25,138223.22367976612,125823480.69421974,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Nitrate Product Mix,25,110578.5789438129,90969941.95047198,0
+HNO3,25,13822.322367976612,10807120.966626193,0
+NH3,25,13822.322367976612,24046417.777121555,0
+Ammonia Nitrate Cooler
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+HNO3,25,13822.322367976612,10807120.966626193,0
+NH3,25,13822.322367976612,24046417.777121555,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Reaction Mix 10,25,27644.644735953225,6718754.4566260725,0
+Heat (AN Cooler),25,0,28134784.287121676,0
+Ammonia Nitrate Process
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Reaction Mix 10,25,27644.644735953225,6718754.4566260725,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Ammonia Nitrate Product,25,27644.644735953225,6801461.795385277,0
+Reaction heat,
+,82707.33875920431
+AS Preheater
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Ammonia for AS,25,3629.679480194001,0,0
+Steam (AS Preheater),120,3122.385113327116,7056590.356119283,0
+H2SO4,25,106.75527882923532,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Reaction Mix 11,25,3736.4347590232364,6350931.320507354,0
+Condensate (AS Preheater),25,3122.385113327116,0,0
+Losses,Heat loss
+,705659.0356119283
+AS Process
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Reaction Mix 11,25,3736.4347590232364,6350931.320507354,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Ammonia Sulfate Product,25,3736.4347590232364,6375698.545195737,0
+Reaction heat,
+,24767.224688382594
+Urea Preheater
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Ammonia for Urea,25,3564.082863082061,0,0
+Carbon Dioxide,20,22390.035893915436,0,0
+Steam (Urea Preheater),120,1817.4925983827923,4107533.272345111,0
+Electricity (Urea Preaheater),25,0,0,5597508.973478859
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Reaction Mix 8,25,25954.118756997497,3696779.9451106,0
+Condensate (Urea Preaheater),25,1817.4925983827923,0,0
+Losses,Heat loss
+,410753.3272345111
+Urea Process
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Reaction Mix 8,25,25954.118756997497,3696779.9451106,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Urea,25,25954.118756997497,3721099.569352807,0
+Reaction heat,
+,24319.624242207006

@@ -1,0 +1,34 @@
+name,components,flow_type,temperature,pressure,composition,origin,destination,mass_flow_rate,elec_flow_rate,heat_flow_rate,combustion_energy_content,Set shear,In or out,Set calc
+Benzene,['Benzene'],input,25,1,[1],,Vaporizer,1000,0,0,0,,,
+Steam (Vaporizer),Water,Steam,25,1,[1],,Vaporizer,77.33150590293447,0,174537.2088229231,0,,In,False
+Condensate (Vaporizer),Water,Condensate,25,1,[1],Vaporizer,,77.33150590293447,0,0,0,,Out,False
+Process Flow 1,"['Propylene', 'Propane', 'Benzene']",Process Stream,25,1,"[0.21217579250720464, 0.011167146974063402, 0.776657060518732]",Vaporizer,Heater,1287.569573283859,0,157083.4879406308,0,,Out,True
+Propylene,"['Propylene', 'Propane']",Process Stream,25,1,"[0.95, 0.05]",,Vaporizer,287.56957328385903,0,0,0,,In,False
+Fuel (Heater),Water,Fuel,25,1,[1],,Heater,21.73461459175745,0,113019.99587713873,113019.99587713873,,In,False
+Process Flow 2,"['Propylene', 'Propane', 'Benzene']",Process Stream,25,1,"[0.21217579250720464, 0.011167146974063402, 0.776657060518732]",Heater,Reactor,1287.569573283859,0,258801.48423005562,0,,Out,True
+Exhaust,['Exhaust'],Exhaust,25,1,[1],Heater,,21.73461459175745,0,0,0,,Out,False
+Process Flow 3,['Products'],Process Stream,25,1,[1],Reactor,Cooler,1287.569573283859,0,259560.02987081866,0,,Out,True
+Wasteheat (Reactor),['None'],Wasteheat,25,1,[1],Reactor,,0,0,252.84854692100882,0,,Out,False
+Process Flow 4,['Products'],Process Stream,25,1,[1],Cooler,Flash Tank,1287.569573283859,0,180259.74025974027,0,,Out,True
+Coolant (Cooler),['Chilling'],Chilling,25,1,[1],,Cooler,0,0,-79300.28961107839,0,,In,False
+Liquid Flow,"['Propylene', 'Propane', 'Benzene', 'Cumene', 'PDIB']",Process Stream,25,1,"[0.009, 0.001, 0.946, 0.043, 0.001]",Flash Tank,Benzene Distillation,257.5139146567718,0,36051.94805194806,0,,Out,True
+Gas Flow,"['Propylene', 'Propane', 'Benzene', 'Cumene']",Waste,25,1,"[0.267, 0.011, 0.718, 0.003]",Flash Tank,,1030.0556586270873,0,144207.79220779223,0,,Out,False
+Bottoms,['Waste'],Waste,25,1,[1],Benzene Distillation,,2.832653061224505,0,0,0,,Out,False
+Unreacted Benzene,['Benzene'],Product,25,1,[1],Benzene Distillation,,243.60816326530613,0,0,0,,Out,False
+Cumene,['Cumene'],Process Stream,25,1,[1],Benzene Distillation,Cooler 2,11.073098330241187,0,179913.9146567718,0,,Out,True
+Steam (Benzene Distillation),Water,Steam,25,1,[1],,Benzene Distillation,70.82260946429564,0,159846.62956091526,0,,In,False
+Condensate (Benzene Distillation),Water,Condensate,25,1,[1],Benzene Distillation,,70.82260946429564,0,0,0,,Out,False
+Process Flow 5,['Cumene'],Process Stream,25,1,[1],Cooler 2,Oxidizer,11.073098330241187,0,2214.6196660482374,0,,Out,True
+Coolant (Cooler 2),['Chilling'],Chilling,25,1,[1],,Cooler 2,0,0,-177699.29499072357,0,,In,False
+Air (Oxidizer),['Air'],Air,25,1,[1],,Oxidizer,4567.65306122449,0,0,0,,In,False
+Offgas (Oxidizer),['Air'],Exhaust,25,1,[1],Oxidizer,,4567.303820985412,0,0,0,,Out,False
+Process Flow 6,"['Cumene', 'CHP']",Process Stream,25,1,"[0.8545862793808523, 0.1454137206191477]",Oxidizer,Cooler 3,11.422338569318379,0,2214.6196660482374,0,,Out,True
+Process Flow 7,"['Cumene', 'CHP']",Process Stream,25,1,"[0.8545862793808523, 0.1454137206191477]",Cooler 3,Cleavage,11.422338569318379,0,1142.2338569318379,0,,Out,True
+Coolant (Cooler 3),['Chilling'],Chilling,25,1,[1],,Cooler 3,0,0,-1072.3858091163995,0,,In,False
+Process Flow 8,"['Cumene', 'Phenol', 'Acetone']",Process Stream,25,1,"[0.8676105178629656, 0.0818659186800467, 0.05052356345698769]",Cleavage,Product Distillation,12.487789338674222,0,1142.2338569318379,0,,Out,True
+Sulfuric Acid,['H2SO4'],Process Stream,25,1,[1],,Cleavage,1.0654507693558428,0,0,0,,In,False
+Steam (Product Column),Water,Steam,25,1,[1],,Product Distillation,0.029350473086360216,0,66.24401775591501,0,,In,False
+Condensate (Product Column),Water,Condensate,25,1,[1],Product Distillation,,0.029350473086360216,0,0,0,,Out,False
+Product Phenol,['Phenol'],Product,25,1,[1],Product Distillation,,1.022324346493458,0,1201.8534729121614,0,,Out,False
+Product Cumene,['Cumene'],Product,25,1,[1],Product Distillation,,10.834537375090763,0,0,0,,Out,False
+Product Acetone,['Acetone'],Product,25,1,[1],Product Distillation,,0.6309276170900013,0,0,0,,Out,False

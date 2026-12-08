@@ -1,0 +1,29 @@
+naics,sector,archetypes,total_fuel_kJ_hr,Low,Medium,High,NonProcess,Boiler_Share_Low,Process_Share_Low,Boiler_Share_Medium,Process_Share_Medium,Boiler_Share_High,Process_Share_High,Boiler_fuel_share_total
+311221,Other Manufacturing,wet_corn_plant_v4.0,525533184.247464,1.0,0.0,0.0,0.0,0.818241,0.181759,,,,,0.818241
+311224,Other Manufacturing,soybean_manufacturing,1257811.749835,1.0,0.0,0.0,0.0,1.0,0.0,,,,,1.0
+311225,Other Manufacturing,fats_and_oil_blending,88636791.855336,0.572127,0.427873,0.0,0.0,1.0,0.0,1.0,0.0,,,1.0
+311230,Other Manufacturing,cereal_manufacturing,1167966.617148,1.0,0.0,0.0,0.0,0.628317,0.371683,,,,,0.628317
+311313,Other Manufacturing,beet_sugar,160662520.920937,0.834029,0.165971,0.0,0.0,1.0,0.0,0.0,1.0,,,0.834029
+311314,Other Manufacturing,cane_sugar_manufacturing,74531175.094432,1.0,0.0,0.0,0.0,1.0,0.0,,,,,1.0
+311411,Other Manufacturing,frozen_vegetables_manufacturing,24130387.465278,1.0,0.0,0.0,0.0,0.702232,0.297768,,,,,0.702232
+311421,Other Manufacturing,tomatoe_processing,171644458.828942,1.0,0.0,0.0,0.0,1.0,0.0,,,,,1.0
+311422,Other Manufacturing,speciality_canning,2969980.290476,1.0,0.0,0.0,0.0,1.0,0.0,,,,,1.0
+311423,Other Manufacturing,dried_potatoes_manufacturing,36334842.940861,1.0,0.0,0.0,0.0,1.0,0.0,,,,,1.0
+311511,Other Manufacturing,fluid_milk_manufacturing,422441.25,1.0,0.0,0.0,0.0,1.0,0.0,,,,,1.0
+311513,Other Manufacturing,cheese_manufacturing,535362329.907351,1.0,0.0,0.0,0.0,0.321354,0.678646,,,,,0.321354
+311611,Other Manufacturing,animal_slaughtering,73782306.529263,1.0,0.0,0.0,0.0,1.0,0.0,,,,,1.0
+311613,Other Manufacturing,meat_byproducts,1481672.449219,1.0,0.0,0.0,0.0,0.037642,0.962358,,,,,0.037642
+311615,Other Manufacturing,poultry_manufacturing,660329.517724,1.0,0.0,0.0,0.0,1.0,0.0,,,,,1.0
+311919,Other Manufacturing,cornmeal_snacks_manufacturing;potatoe_snacks_manufacturing,6263369.321752,1.0,0.0,0.0,0.0,0.519417,0.480583,,,,,0.519417
+311942,Other Manufacturing,salt_manufacturing,82426710.083261,1.0,0.0,0.0,0.0,1.0,0.0,,,,,1.0
+312120,Other Manufacturing,breweries,672870956.838451,1.0,0.0,0.0,0.0,0.948172,0.051828,,,,,0.948172
+312140,Other Manufacturing,distilleries_v2,63317827.904804,1.0,0.0,0.0,0.0,1.0,0.0,,,,,1.0
+322291,Pulp and Paper,sanitary_product_manufacturing,65134619.296288,0.656718,0.343282,0.0,0.0,1.0,0.0,0.0,1.0,,,0.656718
+325110,Chemicals,naphtha_petrochemicals,90264827.777778,0.185011,0.101745,0.713243,0.0,1.0,0.0,1.0,0.0,0.0,1.0,0.286757
+325180,Chemicals,carbon_black_manufacturing,9312014.479167,0.088744,0.152383,0.758872,0.0,1.0,0.0,1.0,0.0,0.0,1.0,0.241128
+325193,Chemicals,ethanol_plant_final,315597423.309733,1.0,0.0,0.0,0.0,1.0,0.0,,,,,1.0
+325194,Chemicals,crude_cyclic_manufacturing,635598.24963,0.000163,0.999837,0.0,0.0,1.0,0.0,0.822154,0.177846,,,0.822183
+325211,Chemicals,polyethylene_manufacturing,2160465.7658,1.0,0.0,0.0,0.0,1.0,0.0,,,,,1.0
+325212,Chemicals,synthetic_rubber_manufacturing,76183468.546725,1.0,0.0,0.0,0.0,1.0,0.0,,,,,1.0
+325311,Chemicals,ammonia_manufacturing,789829666.939541,0.022086,0.496161,0.481754,0.0,1.0,0.0,0.339944,0.660056,0.0,1.0,0.190753
+325312,Chemicals,phosphatic_fertilizers_manufacturing,27313712.800571,1.0,0.0,0.0,0.0,0.296567,0.703433,,,,,0.296567

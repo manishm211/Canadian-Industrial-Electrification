@@ -1,0 +1,47 @@
+name,components,flow_type,temperature,pressure,composition,origin,destination,mass_flow_rate,elec_flow_rate,heat_flow_rate,combustion_energy_content,Set shear,In or out,Set calc
+Raw Feed,['Material'],input,25,1,[1],,Inspection and Grading,1000,0,0,0,,,
+Electricity (Inspector),,Electricity,25,1,[1],,Inspection and Grading,0,47957.0,0,0,,In,False
+Rejects,['Material'],Waste,25,1,[1],Inspection and Grading,,20.0,0,0,0,,Out,False
+Process Flow 1,['Material'],Process Stream,25,1,[1],Inspection and Grading,Washing,980.0,0,0,0,,Out,True
+Electricity (Washing),,Electricity,25,1,[1],,Washing,0,72912.0,0,0,,In,False
+Hot Water (Washing),['Water'],Steam,25,1,[1],,Washing,2152.129095502017,0,317116.22222222225,0,,In,False
+Wastewater (Washing),['Water'],Wastewater,25,1,[1],Washing,,2152.129095502017,0,0,0,,Out,False
+Process Flow 2,['Material'],Process Stream,25,1,[1],Washing,Cutting and Slicing,980.0,0,285404.60000000003,0,,Out,True
+Electricity (Cutting),,Electricity,25,1,[1],,Cutting and Slicing,0,123970.0,0,0,,In,False
+Cut Material,['Material'],Process Stream,25,1,[1],Cutting and Slicing,Scalding and Blanching,975.1,0,0,0,,Out,True
+Waste (Cutting),['Material'],Waste,25,1,[1],Cutting and Slicing,,4.9,0,0,0,,Out,False
+Steam (Scalding),['Water'],Steam,25,1,[1],,Scalding and Blanching,68.5535889872173,0,154931.1111111111,0,,In,False
+Condensate (Scalding),['Water'],Condensate,25,1,[1],Scalding and Blanching,,68.5535889872173,0,0,0,,Out,False
+Waste (Scalding),['Material'],Waste,25,1,[1],Scalding and Blanching,,9.751000000000001,0,0,0,,Out,False
+Scalded Material,['Material'],Process Stream,25,1,[1],Scalding and Blanching,Peeling and Pulping,965.349,0,139438.0,0,,Out,True
+Electricity (Scalding),,Electricity,25,1,[1],,Scalding and Blanching,0,29983.2,0,0,,In,False
+Electricity (Peeling),,Electricity,25,1,[1],,Peeling and Pulping,0,143643.93120000002,0,0,,In,False
+Waste (Peeling),['Peels'],Waste,25,1,[1],Peeling and Pulping,,86.88141,0,0,0,,Out,False
+Pulped Material,['Material'],Process Stream,25,1,[1],Peeling and Pulping,Cooker,878.4675900000001,0,0,0,,Out,True
+Steam (Cooker),['Water'],Steam,25,1,[1],,Cooker,129.53854473942968,0,292757.11111111107,0,,In,False
+Condensate (Cooker),['Water'],Condensate,25,1,[1],Cooker,,129.53854473942968,0,0,0,,Out,False
+Cooked Material,['Material'],Process Stream,25,1,[1],Cooker,Concentrator,878.4675900000001,0,263481.39999999997,0,,Out,True
+Steam (Concentrator),['Water'],Steam,25,1,[1],,Concentrator,276.35417895771883,0,624560.4444444445,0,,In,False
+Condensate (Concentrator),['Water'],Condensate,25,1,[1],Concentrator,,364.20093795771885,0,0,0,,Out,False
+Concentrate,['Material'],Process Stream,25,1,[1],Concentrator,Cooling and Washing,790.6208310000001,0,825585.7999999999,0,,Out,True
+Electricity (Concentrator),,Electricity,25,1,[1],,Concentrator,0,59966.4,0,0,,In,False
+Electricity (Cooler/Washer),,Electricity,25,1,[1],,Cooling and Washing,0,59966.4,0,0,,In,False
+Cool Concentrate,['Material'],Process Stream,25,1,[1],Cooling and Washing,Brine Heater,790.6208310000001,0,0,0,,Out,True
+Water (Cooler/Washer),['Water'],Water,25,1,[1],,Cooling and Washing,1581.2416620000001,0,0,0,,In,False
+Hot Wastewater (Cooler/Washer),['Water'],Waste Water,25,1,[1],Cooling and Washing,,1581.2416620000001,0,825585.7999999999,0,,Out,False
+Steam (Brine Heater),['Water'],Steam,25,1,[1],,Brine Heater,64.78908554572271,0,146423.33333333334,0,,In,False
+Condensate (Brine Heater),['Water'],Condensate,25,1,[1],Brine Heater,,64.78908554572271,0,0,0,,Out,False
+Brine and Material,['Material'],Process Stream,25,1,[1],Brine Heater,Packing,830.1724723632101,0,131781.0,0,,Out,True
+Brine,['Brine'],Process Stream,25,1,[1],,Brine Heater,39.55164136321001,0,0,0,,In,False
+Electricity (Packing),,Electricity,25,1,[1],,Packing,0,32708.795411110477,0,0,,In,False
+Packed Material,['Material'],Process Stream,25,1,[1],Packing,Exhasting,830.1724723632101,0,0,0,,Out,True
+Steam (Exhausting),['Water'],Steam,25,1,[1],,Exhasting,66.73215301444682,0,150814.66581264982,0,,In,False
+Condensate (Exhausting),['Water'],Condensate,25,1,[1],Exhasting,,66.73215301444682,0,0,0,,Out,False
+Exhausted Material,['Material'],Process Stream,25,1,[1],Exhasting,Sealing,830.1724723632101,0,135733.19923138485,0,,Out,True
+Electricity (Sealing),,Electricity,25,1,[1],,Sealing,0,61764.831943822835,0,0,,In,False
+Sealed Material,['Material'],Process Stream,25,1,[1],Sealing,Retort,830.1724723632101,0,135733.19923138485,0,,Out,True
+Steam (Retort),['Water'],Steam,25,1,[1],,Retort,94.77190171226025,0,214184.49786970817,0,,In,False
+Condensate (Retort),['Water'],Condensate,25,1,[1],Retort,,94.77190171226025,0,0,0,,Out,False
+Sterilized Material,['Material'],Process Stream,25,1,[1],Retort,Cooling (2),830.1724723632101,0,328499.2473141222,0,,Out,True
+Electricity (Cooling),,Electricity,25,1,[1],,Cooling (2),0,61764.831943822835,0,0,,In,False
+Cooled Material,['Material'],Product,25,1,[1],Cooling (2),,830.1724723632101,0,0,0,,Out,True

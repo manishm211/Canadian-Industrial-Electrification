@@ -1,0 +1,15 @@
+Unit name,Temperature,Heat demand (Steam kJ),Heat demand (Fuel kJ),Electricity demand (kWh),Heat produced (kJ),Fuel produced (kJ),Electricity produced (kWh),Waste heat (kJ),Compressed air demand (kg),Compressed air produced (kg)
+Fluming washing,,0,0,56.927912840508014,0,0,0,0,0,0
+Slicing,,0,0,152.47722482334,0,0,0,0,0,0
+Diffuser,,16357637.776178692,0,50.82562599159601,0,0,0,0,0,0
+Juice heater,,5574620.991321748,0,0,0,0,0,0,0,0
+Carbonation,,0,0,81.70415766931242,0,0,0,4278571.063973161,0,0
+Lime kiln,,0,9532735.85521895,0,0,0,0,0,0,0
+Lime slaker,,0,0,0,0,0,0,0,0,0
+Sulfonation,,0,0,0,0,0,0,[68.38512188],0,0
+Evaporator,,49966834.60177925,0,0,0,0,0,[12545626.36448026],0,0
+Crystallizer,,13210463.70769699,0,99.2000877066694,0,0,0,115019.25261521741,0,0
+Centrifuge,,0,0,119.49777767186286,0,0,0,0,0,0
+Granulator,,648629.7816833492,0,0,0,0,0,271727.5112348707,0,0
+Pulp press,,0,0,99.96633662245739,0,0,0,955728.3020897829,0,0
+Pulp drying,,0,17132618.09906137,105.6115722953841,0,0,0,15695338.308230901,0,0

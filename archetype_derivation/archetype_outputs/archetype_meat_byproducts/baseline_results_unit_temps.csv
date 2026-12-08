@@ -1,0 +1,11 @@
+unit,unit_or_coeff_temp_C,steam_inflow_temp_C_python,steam_inflow_temp_C_units_csv,resolved_temp_C,temp_source,steam_generated_in_unit_kJ_hr,steam_generated_temp_C
+Reciever,,,,,none,0.0,
+Oil Processing,110,110.0,25.0,110.0,unit/coefficient,0.0,
+Reprocessor,20,,,20.0,unit/coefficient,0.0,
+Cooking and Rendering,100,,,100.0,unit/coefficient,0.0,
+Pressing,,,,,none,0.0,
+Protein Meal Dryer,170,170.0,25.0,170.0,unit/coefficient,136385.62392,160.0
+Meal Grinder,,,,,none,0.0,
+Centrifuge,,,,,none,0.0,
+Lard Refiner,110,110.0,25.0,110.0,unit/coefficient,0.0,
+Grease Treatment,110,110.0,25.0,110.0,unit/coefficient,0.0,

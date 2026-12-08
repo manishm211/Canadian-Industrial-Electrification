@@ -1,0 +1,24 @@
+Unit name,Temperature,Heat demand (Steam kJ),Heat demand (Fuel kJ),Electricity demand (kWh),Heat produced (kJ),Fuel produced (kJ),Electricity produced (kWh),Waste heat (kJ),Compressed air demand (kg),Compressed air produced (kg)
+Compressor One,,0,0,13938.263584735638,0,0,0,0,0,0
+Methane Preheater,,0,161629411.7647059,0,0,0,0,0,0,0
+Primary Reformer,,85259627.32919252,240699451.95469493,0,0,0,0,36104917.79320424,0,0
+Air Compressor,,0,0,16725.916301682766,0,0,0,0,0,0
+Secondary Reformer: Combustion,,0,0,0,0,0,0,0,0,0
+Secondary Reformer: Catalysis,,0,0,0,0,0,0,0,0,0
+Heat Recoverer 1,,0,0,0,0,0,0,0,0,0
+Shift Converter,,0,0,0,0,0,0,0,0,0
+CO2 Absorption,,0,0,4478007.178783087,0,0,0,0,0,0
+Reaction Compressor,,0,0,70902.26402461901,0,0,0,0,0,0
+Reaction Heater,,0,15600755.48305757,0,0,0,0,0,0,0
+Synthesis Converter,,0,0,0,0,0,0,0,0,0
+Heat Recovery 2,,0,0,0,0,0,0,0,0,0
+Recycle Heater,,0,81434069.42772165,0,0,0,0,0,0,0
+Ammonia Splitter,,0,0,0,0,0,0,0,0,0
+Ostwald Preheater,,0,139803867.43802193,19582262.921650376,0,0,0,13980386.743802194,0,0
+Ostwald Process,,0,0,0,0,0,0,0,0,0
+Ammonia Nitrate Cooler,,0,0,0,0,0,0,0,0,0
+Ammonia Nitrate Process,,0,0,0,0,0,0,0,0,0
+AS Preheater,,7056590.356119283,0,0,0,0,0,0,0,0
+AS Process,,0,0,0,0,0,0,0,0,0
+Urea Preheater,,4107533.272345111,0,5597508.973478859,0,0,0,0,0,0
+Urea Process,,0,0,0,0,0,0,0,0,0

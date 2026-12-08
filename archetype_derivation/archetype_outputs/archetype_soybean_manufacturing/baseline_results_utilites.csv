@@ -1,0 +1,17 @@
+Unit name,Temperature,Heat demand (Steam kJ),Heat demand (Fuel kJ),Electricity demand (kWh),Heat produced (kJ),Fuel produced (kJ),Electricity produced (kWh),Waste heat (kJ),Compressed air demand (kg),Compressed air produced (kg)
+Cleaner,,0,0,0,0,0,0,0,0,0
+Dryer,,314043.92032002617,0,21.0,0,0,0,268221.52828802355,0,0
+Cracking mill,,0,0,4308.045554739163,0,0,0,0,0,0
+Dehuller,,0,0,0.0,0,0,0,0,0,0
+Conditioner,,38429.27225779365,0,0.0,0,0,0,0,0,0
+Flaking mill,,0,0,0.0,0,0,0,0,0,0
+Oil extractor,,0,0,0.0,0,0,0,0,0,0
+Desolventizer,,416706.3223540201,0,0.0,0,0,0,0,0,0
+Meal dryer,,0.0,0,0.0,0,0,0,0,0,0
+Meal cooler,,0,0,0.0,0,0,0,0,0,0
+Preheater/condenser,,0,0,0,0,0,0,0,0,0
+Hexane storage,,0,0,0,0,0,0,0,0,0
+Flash chamber,,0,0,0,0,0,0,0,0,0
+Evaporator,,35497.51956229235,0,0,0,0,0,0,0,0
+Vacuum stripper,,322.4854003390889,0,0,0,0,0,0,0,0
+Hexane steam condenser,,0,0,0,0,0,0,0,0,0

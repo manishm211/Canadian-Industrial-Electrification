@@ -1,0 +1,11 @@
+Unit name,Temperature,Heat demand (Steam kJ),Heat demand (Fuel kJ),Electricity demand (kWh),Heat produced (kJ),Fuel produced (kJ),Electricity produced (kWh),Waste heat (kJ),Compressed air demand (kg),Compressed air produced (kg)
+Reciever,,0,0,5.0,0,0,0,0,0,0
+Oil Processing,,6000.0,0,0.3,0,0,0,2100.0,0,0
+Reprocessor,,0,0,19.6,0,0,0,0,0,0
+Cooking and Rendering,,0,0,9.506,0,0,0,71295.0,0,0
+Pressing,,0,0,12.120149999999999,0,0,0,0,0,0
+Protein Meal Dryer,,-84683.88413333334,0,13.1301625,0,0,0,0,0,0
+Meal Grinder,,0,0,7.09028775,0,0,0,0,0,0
+Centrifuge,,0,0,7.0700875,0,0,0,0,0,0
+Lard Refiner,,21210.262499999997,0,0.636307875,0,0,0,0,0,0
+Grease Treatment,,8484.105,0,0.42420525,0,0,0,0,0,0

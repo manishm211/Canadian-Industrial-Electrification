@@ -1,0 +1,10 @@
+Unit name,Temperature,Heat demand (Steam kJ),Heat demand (Fuel kJ),Electricity demand (kWh),Heat produced (kJ),Fuel produced (kJ),Electricity produced (kWh),Waste heat (kJ),Compressed air demand (kg),Compressed air produced (kg)
+Brine Wells,,0,0,0,0,0,0,0,0,0
+Aerator,,0,0,0,0,0,0,0,0,0
+Chlorine Wash,,0,0,0,0,0,0,0,0,0
+Soda Wash,,0,0,0.0,0,0,0,0,0,0
+Settling Tank,,0,0,0,0,0,0,0,0,0
+Vacuum Pan Evaporators,,47685421.99488491,0,1680.0,0,0,0,0,0,0
+Washer,,0,0,0.0,0,0,0,0,0,0
+Rotary Filter,,0,0,5652.173913043478,0,0,0,0,0,0
+Dryer,,5067672.458401844,0,791.3043478260869,0,0,0,0,0,0

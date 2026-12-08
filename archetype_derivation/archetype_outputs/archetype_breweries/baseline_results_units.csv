@@ -1,0 +1,158 @@
+Grinder
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Malt,25,100000,0,0
+Electricity (Grinder),25,0,0,10.0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Milled Cooker Malt,25,10000.0,0,0
+Milled Mash Malt,25,90000.0,0,0
+Cooker
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Milled Cooker Malt,25,10000.0,0,0
+Hot Water (Cooker),82.2,152857.14285714284,39799291.99999999,0
+Cooker Yeast,20,35714.28571428572,0,0
+Steam (Cooker),25,9484.199062988027,21434289.88235294,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Cereal,100.0,198571.42857142855,58018438.39999999,0
+Condensate (Cooker),25,9484.199062988027,0,0
+Losses,Heat loss
+,3215143.482352941
+Mash Turn
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Cereal,100.0,198571.42857142855,58018438.39999999,0
+Milled Mash Malt,25,90000.0,0,0
+Hot Water (Mash Turn),76.5,344234.9528643944,81414664.46700506,0
+Steam (Mash Turn),100,3020.6457677235644,6826659.435055256,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Mash,82,632806.3814358229,145235763.38680202,0
+Condensate (Mash Turn),25,3020.6457677235644,0,0
+Losses,Heat loss
+,1023998.9152582884
+Lautering
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Mash,82,632806.3814358229,145235763.38680202,0
+Hot Water (Lautering),71.1,225198.00051096902,48170888.220098615,0
+Electricity (Lautering),25,0,0,632.8063814358229
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Wort,71.1,764390.5017859306,158194436.29710725,0
+Spent Grain,71.1,93613.88016086131,17499379.76280424,0
+Losses,Heat loss
+,17712835.546989143
+Wort Boiler
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Wort,71.1,764390.5017859306,158194436.29710725,0
+Hops,10.0,2918.983979818983,0,0
+Steam (Wort Boiler),25,112728.86840959969,254767242.60569528,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Strong Wort,100.0,706187.7303095399,228804824.62029094,0
+Exhaust (Wort Boiler),100,61151.24014287445,158680130.02194205,0
+Condensate (Wort Boiler),25,112728.86840959969,0,0
+Losses,Heat loss
+,25476724.260569528
+Clarification Tank
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Strong Wort,100.0,706187.7303095399,228804824.62029094,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Clear Wort,80.60606060606061,699125.8530064445,171603618.4652182,0
+Waste (Clarification Tank),80.60606060606061,7061.8773030954,0,0
+Losses,Heat loss
+,57201206.155072734
+Cooler
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Clear Wort,80.60606060606061,699125.8530064445,171603618.4652182,0
+Air (Cooler),20,5012342.060731807,0,0
+Electricity (Cooler),25,0,0,0.0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Hops,10.0,2918.983979818983,0,0
+Cooled Wort,10.0,696206.8690266255,-28314597.046761,0
+Exhaust (Cooler),59.885190014903124,5012342.060731807,199918215.5119792,0
+Fermentor
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Cooled Wort,10.0,696206.8690266255,-28314597.046761,0
+Yeast,7.222,16642.395275536866,0,0
+Cooling Water (Fermentor),5.0,100258.84209194664,-6295252.69495333,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Beer,7.222,661535.2122025904,-34235042.61317503,0
+Spent Yeast,7.222,16642.395275536866,0,0
+Carbon Dioxide,7.222,34671.65682403514,-374807.12853930274,0
+Water (Fermentor),20,100258.84209194664,0,0
+Compressor
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Carbon Dioxide,7.222,34671.65682403514,-374807.12853930274,0
+Electricity (Compressor),25,0,0,13677.969583044875
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Compressed Carbon Dioxide,25,34671.65682403514,-374807.12853930274,0
+Beer Cooler
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Beer,7.222,661535.2122025904,-34235042.61317503,0
+Electricity (Beer Cooler),25,0,0,0.0
+Cooling Water (Beer Cooler),5.0,118706.53590393066,-7453583.389407806,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Chilled Beer,4.44,661535.2122025904,-41688626.00258283,0
+Water (Beer Cooler),20,118706.53590393066,0,0
+Canner
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Chilled Beer,4.44,661535.2122025904,-41688626.00258283,0
+Compressed Carbon Dioxide,25,34671.65682403514,-374807.12853930274,0
+Electricity (Canner),25,0,0,0.0
+Cans,20,25494.899429144032,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Canned Beer,20,721701.7684557695,0,0
+Losses,Heat loss
+,-42063433.131122135
+Pasteurizer
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Canned Beer,20,721701.7684557695,0,0
+Hot Water (Pasteurizer),82.22,481047.85575107386,125290318.69010599,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Product Beer,20,721701.7684557695,125290318.69010599,0
+Water (Pasteurizer),62.7,481047.85575107386,0,0
+Screen Press
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Spent Grain,71.1,93613.88016086131,17499379.76280424,0
+Electricity (Screen Press),25,0,0,9.361388016086131
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Wet Feed,20,28084.16404825839,10499627.857682543,0
+Wet Grain,20,14042.082024129195,5249813.928841272,0
+Wastewater (Screen Press),20,51487.63408847373,0,0
+Losses,Heat loss
+,1749937.976280424
+Spent Grain Dryer
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Wet Grain,20,14042.082024129195,5249813.928841272,0
+Fuel (Feed Dryer),25,668.0705748144011,0,0
+Air (Feed Dryer),20,42126.246072387585,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Exhaust (Feed Dryer),315.1,49035.241991259405,34319879.155792326,0
+Feed,93.3,7801.156680071775,2315890.377829507,0
+Losses,Heat loss
+,3487328.4005311737
+Reaction heat,
+,34873284.005311735

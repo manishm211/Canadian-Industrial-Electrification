@@ -1,0 +1,101 @@
+Feed Preheater
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Feed,25,10000,0,0
+Steam (Feed Preheater),25,2600.7866273353,5877777.777777778,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Condensate (Feed Preheater),25,2600.7866273353,0,0
+Preheated Feed,250.0,10000,5290000.0,0
+Losses,Heat loss
+,587777.7777777779
+Steam Cracking
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Preheated Feed,250.0,10000,5290000.0,0
+Super Heated Steam (Steam Cracking),25,1296.5848782497749,3782400.0,0
+Fuel (Steam Cracking),25,12380.923076923076,64380800.0,0
+Air (Steam Cracking),20,37142.76923076923,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Cracked Gas Mixture,850.0,10796.584878249774,33951243.07692308,0
+Exhaust (Steam Cracking),900,49523.692307692305,32685636.92307692,0
+Coke,20,500.0,0,0
+Losses,Heat loss
+,6816320.0
+Quench
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Cracked Gas Mixture,850.0,10796.584878249774,33951243.07692308,0
+Fuel Oil,20,68021.9964423077,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Fuel Oil Out,220,68021.9964423077,24487918.71923077,0
+Cooled Cracked Gas,350.0,7505.0,6742444.500000001,0
+Condensate (Quench),350.0,1771.5848782497742,0,0
+Heavy Carbon,220,1519.9999999999998,0,0
+Losses,Heat loss
+,2720879.8576923083
+Multi-Stage Gas Compression
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Cooled Cracked Gas,350.0,7505.0,6742444.500000001,0
+Electricity (Compression),0,0,0,750.5
+Steam (Acetylene Removal),25,832.566371681416,1881600.0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Compressed Cracked Gas,45,7505.0,8435884.5,0
+Waste Heat (Compression),197.5,0,188160.0,0
+Condensate (HAcetylene Removal),25,832.566371681416,0,0
+Cryogenic Separation
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Compressed Cracked Gas,45,7505.0,8435884.5,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Product Stream 1,20,6365.0,0,0
+Methane,20,759.9999999999999,0,0
+Hydrogen,20,379.99999999999994,0,0
+Losses,Heat loss
+,8435884.5
+Deethanizer
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Product Stream 1,20,6365.0,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Ethylene,0.0,2622.3799999999997,0,0
+Product Stream 2,0.0,3742.6200000000003,0,0
+Depropanizer
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Product Stream 2,0.0,3742.6200000000003,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Propylene,0,1497.0480000000002,0,0
+Product Stream 3,0,2245.572,0,0
+Pygas Recovery
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Product Stream 3,0,2245.572,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Butenes,0,741.03876,0,0
+BTX,0,1504.5332400000002,0,0
+Heavy Seperator
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Heavy Carbon,220,1519.9999999999998,0,0
+Steam (Heavy Seperator),25,2223.008849557522,5024000.0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Product Fuel Oil,20,1519.9999999999998,5024000.0,0
+Condensate (Heavy Seperator),25,2223.008849557522,0,0
+Flare
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Methane,20,759.9999999999999,0,0
+Hydrogen,20,379.99999999999994,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Flare Gas,25,1139.9999999999998,0,0

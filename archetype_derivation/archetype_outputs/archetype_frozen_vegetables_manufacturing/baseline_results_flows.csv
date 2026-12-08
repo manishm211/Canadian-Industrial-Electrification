@@ -1,0 +1,33 @@
+name,components,flow_type,temperature,pressure,composition,origin,destination,mass_flow_rate,elec_flow_rate,heat_flow_rate,combustion_energy_content,Set shear,In or out,Set calc
+Feed Material,['Vegetables'],input,25,1,[1],,Inspection,10000,0,0,0,,,
+Electricity (Inspection),,Electricity,0,1,[1],,Inspection,0,99238.0,0,0,,In,
+Graded Feed,['Vegetables'],Process Stream,20,1,[1],Inspection,Washing,10000.0,0,0,0,,Out,True
+Waste (Inspection),['Waste'],Waste,20,1,[1],Inspection,,0.0,0,0,0,,Out,False
+Electricity (Washer),,Electricity,0,1,[1],,Washing,0,124047.5,0,0,,In,
+Washed Feed,['Vegetables'],Process Stream,20,1,[1],Washing,Cutting,10000.0,0,3427988.5,0,,Out,True
+Hot Water (Washer),['Water'],Steam,40,1,[1],,Washing,45495.41460954504,0,3808876.111111111,0,,In,False
+Wastewater (Washer),['Water'],Wastewater,20,1,[1],Washing,,45495.41460954504,0,0,0,,Out,False
+Electricity (Cutting),,Electricity,0,1,[1],,Cutting,0,215586.0,0,0,,In,
+Cut Feed,['Vegetables'],Process Stream,20,1,[1],Cutting,Scalding and Blanching,10000.0,0,0,0,,Out,True
+Blanched Feed,['Vegetables'],Process Stream,92.5,1,[1],Scalding and Blanching,Peeler,10000.0,0,3166205.5,0,,Out,True
+Hot Water (Scalding),['Water'],Steam,92.5,1,[1],,Scalding and Blanching,11592.026331156765,0,3518006.111111111,0,,In,False
+Wastewater (Scalding),['Water'],Wastewater,20,1,[1],Scalding and Blanching,,11592.026331156765,0,0,0,,Out,False
+Electricity (Peeler),,Electricity,0,1,[1],,Peeler,0,123192.0,0,0,,In,
+Peeled Feed,['Vegetables'],Process Stream,20,1,[1],Peeler,Pulper,9000.0,0,0,0,,Out,True
+Peels,['Waste'],Waste,20,1,[1],Peeler,,1000.0,0,3166205.5,0,,Out,False
+Electricity (Pulper),,Electricity,0,1,[1],,Pulper,0,123192.0,0,0,,In,
+Pulped Feed,['Vegetables'],Process Stream,20,1,[1],Pulper,Cooker,8820.0,0,0,0,,Out,True
+Pulp,['Waste'],Waste,20,1,[1],Pulper,,180.0,0,0,0,,Out,False
+Steam (Cooker),Water,Steam,25,1,[1],,Cooker,1556.639872173058,0,3518006.111111111,0,,In,False
+Condensate (Cooker),Water,Condensate,25,1,[1],Cooker,,1556.639872173058,0,0,0,,Out,False
+Cooked Feed,['Vegetables'],Process Stream,95,1,[1],Cooker,Fryer,8820.0,0,3166205.5,0,,Out,True
+Fuel (Fryer),['Fuel'],Fuel,25,1,[1],,Fryer,1381.7787393162391,0,7185249.444444444,7185249.444444444,,In,False
+Exhaust (Fryer),['Fuel'],Exhaust,25,1,[1],Fryer,,1646.378739316239,0,0,0,,Out,False
+Fried Feed,['Vegetables'],Process Stream,170,1,[1],Fryer,Cooler and Washer,8555.4,0,9632930.0,0,,Out,True
+Cooled Fried Feed,['Vegetables'],Process Stream,20,1,[1],Cooler and Washer,Freezer,8555.4,0,0,0,,Out,True
+Water (Cooler),['Water'],Water,20,1,[1],,Cooler and Washer,42777.0,0,0,0,,In,False
+Wastewater (Cooler),['Water'],Condensate,73.79586024304692,1,[1],Cooler and Washer,,42777.0,0,9632930.0,0,,Out,False
+Electricity (Cooler),,Electricity,0,1,[1],,Cooler and Washer,0,123192.0,0,0,,In,
+Product Vegetables,['Vegetables'],Product,0,1,[1],Freezer,,8555.4,0,0,0,,Out,False
+Electricity (Freezer),,Electricity,0,1,[1],,Freezer,0,276326.5,0,0,,In,
+Refridgeration,,Electricity,0,1,[1],,Freezer,0,22168571.5,0,0,,In,

@@ -1,0 +1,10 @@
+Unit name,Temperature,Heat demand (Steam kJ),Heat demand (Fuel kJ),Electricity demand (kWh),Heat produced (kJ),Fuel produced (kJ),Electricity produced (kWh),Waste heat (kJ),Compressed air demand (kg),Compressed air produced (kg)
+Feed Preheater,300,528888.0,0,0,0,0,0,0,0,0
+Reactor,1400,0,5167630.0,0,0,0,0,0,0,0
+Heat Exchanger,540,0,0,0,0,0,0,0,0,0
+Quench,230,0,0,0,0,0,0,0,0,0
+Pelletizer,20,0,0,0,0,0,0,0,0,0
+Dryer,210.0,908158.066666666,0,0,0,0,0,0,0,0
+Product Handling,20,0,0,10.145299999999994,0,0,0,0,0,0
+Bag Filter,540,0,0,133.58399999999992,0,0,0,0,0,0
+Fire Box,980,0,1899000.0,1.2,0,0,0,3949746.8000000017,0,0

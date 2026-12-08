@@ -1,0 +1,70 @@
+name,components,flow_type,temperature,pressure,composition,origin,destination,mass_flow_rate,elec_flow_rate,heat_flow_rate,combustion_energy_content,Set shear,In or out,Set calc
+Methane,['Methane'],input,25,1,[1],,Compressor One,10000,0,0,0,,,
+Air (Compressor),"['Nitrogen', 'O2']",input,25,1,"[0.79, 0.21]",,Air Compressor,16000.0,0,0,0,,,
+Electricity (Methane Compressor),,Electricity,25,1,[1],,Compressor One,0,13938.263584735638,0,0,,In,False
+Compressed Methane,['Methane'],Process Stream,25,32.5,[1],Compressor One,Methane Preheater,10000,0,0,0,,Out,True
+Air (Methane Preheater),['Air'],Air,25,1,[1],,Methane Preheater,30000,0,0,0,,In,False
+Exhaust (Methane Preheater),['Air'],Air,25,1,[1],Methane Preheater,,61082.579185520364,0,10650000.0,0,,Out,False
+Hot Methane,['Methane'],Process Stream,25,1,[1],Methane Preheater,Primary Reformer,10000,0,126735000.0,0,,Out,True
+Fuel (Methane Preheater),['Fuel'],Fuel,25,1,[1],,Methane Preheater,31082.579185520364,0,161629411.7647059,161629411.7647059,,In,False
+Electricity (Air Compressor),,Electricity,25,1,[1],,Air Compressor,0,16725.916301682766,0,0,,In,False
+Compressed Air,"['Nitrogen', 'O2']",Process Stream,25,35,"[0.79, 0.21]",Air Compressor,Primary Reformer,16000.0,0,0,0,,Out,True
+Reaction Mix 1,"['CH4', 'H20', 'CO', 'H2']",Process Stream,25,1,"[0.092, 0.614, 0.239, 0.055]",Primary Reformer,Secondary Reformer: Combustion,43540.37267080745,0,404829161.4906832,0,,Out,True
+Air (Primary Reformer),"['Nitrogen', 'O2']",Process Stream,25,35,"[0.79, 0.21]",Primary Reformer,Secondary Reformer: Combustion,16000.0,0,11760000.0,0,,Out,True
+Exhaust (Primary Reformer),['Air'],Exhaust,25,1,[1],Primary Reformer,,385119.1231275119,0,36104917.79320424,0,,Out,False
+Air In (Primary Reformer),['Air'],Air,25,1,[1],,Primary Reformer,288839.3423456339,0,0,0,,In,False
+Fuel (Primary Reformer),['Fuel'],Fuel,25,1,[1],,Primary Reformer,96279.78078187797,0,240699451.95469493,240699451.95469493,,In,False
+Steam (Primary Reformer),['Water'],Steam,250,1,[1],,Primary Reformer,33540.37267080745,0,85259627.32919252,0,,In,False
+Reaction Mix 2,"['CH4', 'H20', 'CO', 'H2', 'N2']",Process Stream,25,1,"[0.041, 0.457, 0.171, 0.027, 0.304]",Secondary Reformer: Combustion,Secondary Reformer: Catalysis,59540.37267080745,0,224994470.69316772,0,,Out,True
+Heat (Secondary Reformer),,Waste heat,25,1,[1],Secondary Reformer: Combustion,Secondary Reformer: Catalysis,0,0,191634695.79751548,0,,Out,True
+Reaction Mix 3,"['H20', 'CO', 'CO2', 'H2', 'N2']",Process Stream,990,1,"[0.359, 0.159, 0.125, 0.055, 0.302]",Secondary Reformer: Catalysis,Heat Recoverer 1,59540.37267080745,0,118528849.2537267,0,,Out,True
+Reaction Mix 4,"['H20', 'CO', 'CO2', 'H2', 'N2']",Process Stream,355,1,"[0.359, 0.159, 0.125, 0.055, 0.302]",Heat Recoverer 1,Shift Converter,59540.37267080745,0,40761546.77748447,0,,Out,True
+Waste heat (Heat Recovery),,Waste heat,25,1,[1],Heat Recoverer 1,,0,0,66102207.10480591,0,,Out,False
+Reaction Mix 5,"['CO2', 'H2', 'N2']",Process Stream,32.5,1,"[0.506, 0.045, 0.449]",Shift Converter,CO2 Absorption,44249.08279429928,0,850403.3207590873,0,,Out,True
+Steam Out (Shift Converter),['Steam'],Steam,315,1,[1],Shift Converter,,15291.289876508166,0,34558315.120908454,0,,Out,False
+Waste heat (Shift Converter),,Waste heat,25,1,[1],Shift Converter,,0,0,5366685.661394969,0,,Out,False
+Electricity (CO2 Absorption),,Electricity,25,1,[1],,CO2 Absorption,0,4478007.178783087,0,0,,In,False
+Reaction Mix 6,"['H2', 'N2']",Process Stream,20,1,"[0.176, 0.824]",CO2 Absorption,Reaction Compressor,21859.04690038384,0,0,0,,Out,True
+Carbon Dioxide,['CO2'],Process Stream,20,1,[1],CO2 Absorption,Urea Preheater,22390.035893915436,0,0,0,,Out,True
+Electricity (Reaction Compressor),,Electricity,25,1,[1],,Reaction Compressor,0,70902.26402461901,0,0,,In,False
+Reaction Mix 7,"['H2', 'N2']",Process Stream,25,200,"[0.176, 0.824]",Reaction Compressor,Reaction Heater,21859.04690038384,0,18417558.55638741,0,,Out,True
+Cooling Demand (Reaction Compressor),,Waste heat,25,1,[1],,Reaction Compressor,0,0,18417558.55638741,0,,In,False
+Air (Reaction Heater),['Air'],Air,25,1,[1],,Reaction Heater,18720.906579669085,0,0,0,,In,False
+Exhaust (Reaction Heater),['Air'],Air,25,1,[1],Reaction Heater,,24961.20877289211,0,2340113.3224586355,0,,Out,False
+Reaction Feed,"['H2', 'N2']",Process Stream,25,1,"[0.176, 0.824]",Reaction Heater,Synthesis Converter,21859.04690038384,0,31678200.716986343,0,,Out,True
+Fuel (Reaction Heater),['Fuel'],Fuel,25,1,[1],,Reaction Heater,6240.302193223028,0,15600755.48305757,15600755.48305757,,In,False
+Chilling Demand (Synthesis Converter),,Waste heat,25,1,[1],,Synthesis Converter,0,0,-64639834.34039101,0,,In,False
+Recycle,"['H2', 'N2']",Process Stream,25,1,"[0.17700000000000005, 0.823]",Recycle Heater,Synthesis Converter,50931.57927789435,0,74390135.00486802,0,True,In,False
+Product Stream,"['NH3', 'H2', 'N2']",Process Stream,25,1,"[0.3003894894894895, 0.12368978978978973, 0.5759207207207208]",Synthesis Converter,Heat Recovery 2,72790.6261782782,0,41419626.545030564,0,,Out,True
+Chilling Demand (Cooler),,Waste heat,25,1,[1],,Heat Recovery 2,0,0,-17730683.05404371,0,,In,False
+Waste Heat (Heat Recovery 2),,Waste heat,25,1,[1],Heat Recovery 2,,0,0,17730683.05404371,0,,Out,False
+Ammonia,['NH3'],Process Stream,25,1,[1],Heat Recovery 2,Ammonia Splitter,21865.539037313258,0,0,0,,Out,True
+Cooled Recycle,"['H2', 'N2']",Process Stream,25,1,"[0.822, 0.178]",Heat Recovery 2,Recycle Heater,50925.08714096494,0,1089990.1722376465,0,,Out,True
+Air (Recycle Heater),['Air'],Air,25,1,[1],,Recycle Heater,46981.19390060865,0,0,0,,In,False
+Exhaust (Recycle Heater),['Air'],Waste heat,25,1,[1],Recycle Heater,,62641.59186747819,0,8143406.942772165,0,,Out,False
+Fuel (Recycle Heater),['Fuel'],Fuel,25,1,[1],,Recycle Heater,15660.397966869548,0,81434069.42772165,81434069.42772165,,In,False
+Ammonia Product,['NH3'],Product,25,1,[1],Ammonia Splitter,,6996.972491940242,0,0,0,,Out,False
+Ammonia for Urea,['NH3'],Process Stream,25,1,[1],Ammonia Splitter,Urea Preheater,3564.082863082061,0,0,0,,Out,True
+Ammonia for AS,['NH3'],Process Stream,25,1,[1],Ammonia Splitter,AS Preheater,3629.679480194001,0,0,0,,Out,True
+Ammonia for AN,['NH3'],Process Stream,25,1,[1],Ammonia Splitter,Ostwald Preheater,7674.804202096952,0,0,0,,Out,True
+Reaction Mix 9,['NH3'],Process Stream,25,1,[1],Ostwald Preheater,Ostwald Process,138223.22367976612,0,125823480.69421974,0,,Out,True
+Fuel (Ostwald Preheater),['Fuel'],Fuel,25,1,[1],,Ostwald Preheater,26885.359122696525,0,139803867.43802193,139803867.43802193,,In,False
+Air (Ostwald Preheater),['Air'],Air,25,1,[1],,Ostwald Preheater,130548.41947766917,0,0,0,,In,False
+Electricity (Ostwald Preheater),,Electricity,25,1,[1],,Ostwald Preheater,0,19582262.921650376,0,0,,In,False
+Exhaust (Ostwald Preheater),['Air'],Exhaust,25,1,[1],Ostwald Preheater,,26885.359122696525,0,13980386.743802194,0,,Out,False
+Nitrate Product Mix,['Ammonia Nitrate'],Product,25,1,[1],Ostwald Process,,110578.5789438129,0,90969941.95047198,0,,Out,False
+HNO3,['HNO3'],Process Stream,25,1,[1],Ostwald Process,Ammonia Nitrate Cooler,13822.322367976612,0,10807120.966626193,0,,Out,True
+NH3,['NH3'],Process Stream,25,1,[1],Ostwald Process,Ammonia Nitrate Cooler,13822.322367976612,0,24046417.777121555,0,,Out,True
+Reaction Mix 10,['mix'],Process Stream,25,1,[1],Ammonia Nitrate Cooler,Ammonia Nitrate Process,27644.644735953225,0,6718754.4566260725,0,,Out,True
+Heat (AN Cooler),,Waste heat,25,1,[1],Ammonia Nitrate Cooler,,0,0,28134784.287121676,0,,Out,True
+Ammonia Nitrate Product,['AN'],Product,25,1,[1],Ammonia Nitrate Process,,27644.644735953225,0,6801461.795385277,0,,Out,False
+Steam (AS Preheater),['Water'],Steam,120,1,[1],,AS Preheater,3122.385113327116,0,7056590.356119283,0,,In,False
+Reaction Mix 11,"['NH3', 'H2SO4']",Process Stream,25,1,"[0.9714285714285714, 0.02857142857142858]",AS Preheater,AS Process,3736.4347590232364,0,6350931.320507354,0,,Out,True
+Condensate (AS Preheater),['Water'],Condensate,25,1,[1],AS Preheater,,3122.385113327116,0,0,0,,Out,False
+H2SO4,['H2SO4'],Process Stream,25,1,[1],,AS Preheater,106.75527882923532,0,0,0,,In,False
+Ammonia Sulfate Product,['AS'],Product,25,1,[1],AS Process,,3736.4347590232364,0,6375698.545195737,0,,Out,False
+Steam (Urea Preheater),['Water'],Steam,120,1,[1],,Urea Preheater,1817.4925983827923,0,4107533.272345111,0,,In,False
+Reaction Mix 8,"['NH3', 'CO2']",Process Stream,25,1,"[0.1373224379703182, 0.8626775620296818]",Urea Preheater,Urea Process,25954.118756997497,0,3696779.9451106,0,,Out,True
+Condensate (Urea Preaheater),['Water'],Condensate,25,1,[1],Urea Preheater,,1817.4925983827923,0,0,0,,Out,False
+Electricity (Urea Preaheater),,Electricity,25,1,[1],,Urea Preheater,0,5597508.973478859,0,0,,In,False
+Urea,['Urea'],Product,25,1,[1],Urea Process,,25954.118756997497,0,3721099.569352807,0,,Out,False

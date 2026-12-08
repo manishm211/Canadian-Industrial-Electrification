@@ -1,0 +1,141 @@
+Mingler
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Cane Sugar Feed,25,100000,0,0
+Syrup,25,43478.26086956522,0,0
+Steam (Mingler),25,5225.9099653712965,11810556.52173913,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Sugar Water,25,143478.26086956522,10629500.869565219,0
+Condensate (Mingler),25,5225.9099653712965,0,0
+Losses,Heat loss
+,1181055.652173913
+Mixer
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Sugar Water,25,143478.26086956522,10629500.869565219,0
+Electricity (Mixer),25,0,0,0.0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Magma,25,143478.26086956522,10629500.869565219,0
+Centrifuge
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Magma,25,143478.26086956522,10629500.869565219,0
+Electricity (Centrifuge),25,0,0,0.0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Washed Sugar,25,126260.86956521739,9353960.765217392,0
+Molasses,25,17217.391304347824,1275540.104347827,0
+ReMelter
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Molasses,25,17217.391304347824,1275540.104347827,0
+Steam (ReMelter),25,448.38945748364705,1013360.1739130423,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Condensate (ReMelter),25,448.38945748364705,0,0
+Melted Molasses,25,17217.391304347824,2187564.260869565,0
+Losses,Heat loss
+,101336.01739130424
+Premelter
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Washed Sugar,25,126260.86956521739,9353960.765217392,0
+Steam (Premelter),25,748.3370429408144,1691241.7170462406,0
+Sweet Water,60,8598.571428571428,1375771.4285714284,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Condensate (Premelter),25,748.3370429408144,0,0
+Melted Sugar,75,134859.44099378883,12251849.739130437,0
+Losses,Heat loss
+,169124.17170462408
+Melter
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Melted Molasses,25,17217.391304347824,2187564.260869565,0
+Melted Sugar,75,134859.44099378883,12251849.739130437,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Sugar to Clarifier,75,152076.83229813667,14439414.000000002,0
+Clarification
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Sugar to Clarifier,75,152076.83229813667,14439414.000000002,0
+Phosphoric Acid,20,228.115248447205,0,0
+Lime,20,380.1920807453417,0,0
+Steam (Clarifier),25,5512.138376298575,12457432.73043478,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Condensate (Clarifier),25,5512.138376298575,0,0
+Mud,80,2553.6036395643173,429005.4114468053,0
+Clarified Sugar,80,150131.53598776486,25222098.045944497,0
+Losses,Heat loss
+,1245743.273043478
+Decolorization
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Clarified Sugar,80,150131.53598776486,25222098.045944497,0
+Adsorbent,20,15013.153598776487,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Clean Sugar,80,150131.53598776486,25222098.045944497,0
+Used Adsorbent,20,15013.153598776487,0,0
+Heater
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Clean Sugar,80,150131.53598776486,25222098.045944497,0
+Steam (Heater),25,7233.476168535374,16347656.140889946,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Condensate (Heater),25,7233.476168535374,0,0
+Hot Sugar,115,150131.53598776486,39934988.57274545,0
+Losses,Heat loss
+,1634765.6140889947
+Evaporators
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Hot Sugar,115,150131.53598776486,39934988.57274545,0
+Steam (Evaporators),25,18638.922709372942,42123965.32318285,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Condensate (Evaporator),25,65236.2294828053,42123965.32318285,0
+Rock Sugar,100,103534.2292143325,39934988.57274545,0
+Vacuum Pans
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Rock Sugar,100,103534.2292143325,39934988.57274545,0
+Hot Water (Vacuum Pans),60,51767.11460716625,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Massecuite,60,155301.34382149874,39934988.57274545,0
+Centrifuge 2
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Massecuite,60,155301.34382149874,39934988.57274545,0
+Electricity (Centrifuge 2),25,0,0,0.0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Processed Massecuite,25,155301.34382149874,39934988.57274545,0
+Water Wash
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Processed Massecuite,25,155301.34382149874,39934988.57274545,0
+Warm Water (Water Wash),25,6269.051271248929,1049689.9448579205,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Sweet Water,60,8598.571428571428,1375771.4285714284,0
+Cleaned Sugar,25,152971.82366417625,8075669.878717935,0
+Losses,Heat loss
+,31533237.210314006
+Refined Sugar Drying
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Cleaned Sugar,25,152971.82366417625,8075669.878717935,0
+Steam (Sugar Drying),25,2299.207637653111,5196209.2610960305,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Condensate (Sugar Drying),25,3018.3909638726104,1866194.429540455,0
+Product Sugar,25,152252.64033795675,10886063.784163907,0
+Losses,Heat loss
+,519620.9261096031

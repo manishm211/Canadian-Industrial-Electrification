@@ -1,0 +1,85 @@
+Brine Wells
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Brine,25,100000,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Brine to Aerator,25,50000.0,0,0
+Brine to Soda Wash,25,50000.0,0,0
+Aerator
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Brine to Aerator,25,50000.0,0,0
+Air In (Aerator),25,100000.0,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Brine to Chlorine Wash,25,50000.0,0,0
+Air Out (Aerator),25,100000.0,0,0
+Chlorine Wash
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Brine to Chlorine Wash,25,50000.0,0,0
+Chlorine In,25,15000.0,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Brine to Settling Tank,25,50000.0,0,0
+Chlorine Our,25,15000.0,0,0
+Soda Wash
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Brine to Soda Wash,25,50000.0,0,0
+Electricity (Soda Wash),25,0,0,0.0
+Caustic Soda,25,15000.0,0,0
+Soda Ash,25,10000.0,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Brine to Settling Tank (2),25,75000.0,0,0
+Settling Tank
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Brine to Settling Tank (2),25,75000.0,0,0
+Brine to Settling Tank,25,50000.0,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Brine to MEE,25,100000.0,0,0
+Percipiates,25,25000.0,0,0
+Vacuum Pan Evaporators
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Brine to MEE,25,100000.0,0,0
+Electricity (MEE),25,0,0,1680.0
+Steam (MEE),25,21099.744245524296,47685421.99488491,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Salt Slurry,25,28260.86956521739,47685421.99488491,0
+Condensate (MEE),25,92838.87468030691,0,0
+Washer
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Salt Slurry,25,28260.86956521739,47685421.99488491,0
+Electricity (Washer),25,0,0,0.0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Washed Salt Slurry,25,28260.86956521739,0,0
+Losses,Heat loss
+,47685421.99488491
+Rotary Filter
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Washed Salt Slurry,25,28260.86956521739,0,0
+Electricity (Filter),25,0,0,5652.173913043478
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Salt to Dryer,25,28260.86956521739,0,0
+Dryer
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Salt to Dryer,25,28260.86956521739,0,0
+Steam (Dryer),25,2242.3329461955063,5067672.458401844,0
+Electricity (Dryer),25,0,0,791.3043478260869
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Condensate (Dryer),25,4372.549245081237,0,0
+Dry Salt,30,26130.653266331658,4814288.835481752,0
+Losses,Heat loss
+,253383.6229200922

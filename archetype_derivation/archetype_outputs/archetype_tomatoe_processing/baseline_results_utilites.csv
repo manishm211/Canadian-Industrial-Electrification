@@ -1,0 +1,18 @@
+Unit name,Temperature,Heat demand (Steam kJ),Heat demand (Fuel kJ),Electricity demand (kWh),Heat produced (kJ),Fuel produced (kJ),Electricity produced (kWh),Waste heat (kJ),Compressed air demand (kg),Compressed air produced (kg)
+Inspector,,0,0,1163000.0,0,0,0,0,0,0
+Washer,,9230130.0,0,1595636.0,0,0,0,9230130.0,0,0
+Color Sorter,,0,0,0.0,0,0,0,0,0,0
+Peeler,,339.0,0,2598607.1999999997,0,0,0,0,0,0
+Sorter,,0,0,0.0,0,0,0,0,0,0
+Dicer,,0,0,0.0,0,0,0,0,0,0
+Filler and Can Washer (1),,0,0,1757178.1886400005,0,0,0,0,0,0
+Exhausting,,29840300.280000005,0,1353027.2052528001,0,0,0,0,0,0
+Seeling,,0,0,1932896.0075040003,0,0,0,0,0,0
+Heat Sterlization,,23395147.963152006,0,0.0,0,0,0,0,0,0
+Cooler,,0,0,1353027.2052528001,0,0,0,0,0,0
+Packaging 1,,0,0,2899344.0112560005,0,0,0,0,0,0
+Pulping,,0,0,347330.7045544,0,0,0,0,0,0
+Evaporator,,45575868.720950395,0,0.0,0,0,0,0,0,0
+Mixer,,0,0,0.0,0,0,0,0,0,0
+Heat Sterlization (2),,1810667.6864203203,0,0.0,0,0,0,0,0,0
+Filling and Packaging,,0,0,0.0,0,0,0,0,0,0

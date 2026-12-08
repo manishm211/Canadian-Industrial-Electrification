@@ -1,0 +1,92 @@
+Feed Preheater
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Feed Oil,25,1000,0,0
+Hot Air,540,11826.03668261563,6149539.0749601275,0
+Steam (Feed Preheater),25,234.0212389380531,528888.0,0
+Additives,300,12.0,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Reactor Feed,300,12838.03668261563,6625539.0749601275,0
+Condensate (Feed Preheater),25,234.0212389380531,0,0
+Losses,Heat loss
+,52888.8
+Reactor
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Reactor Feed,300,12838.03668261563,6625539.0749601275,0
+Fuel (Reactor),25,993.775,5167630.0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Process Flow 1,1400,12838.03668261563,11276406.074960127,0
+Spent Fuel (Reactor),25,993.775,0,0
+Losses,Heat loss
+,516763.0
+Heat Exchanger
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Process Flow 1,1400,12838.03668261563,11276406.074960127,0
+Feed Air,20,0,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Hot Air,540,11826.03668261563,6149539.0749601275,0
+Process Flow 2,540,1012.0,5126867.0,0
+Quench
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Unpure Carbon Black,540,607.1999999999996,3076120.1999999983,0
+Water (Quench),20,3643.1999999999975,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Hot Water (Quench),20,3643.1999999999975,2986861.7999999984,0
+Quenched Carbon Black,230,607.1999999999996,89258.39999999994,0
+Pelletizer
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Quenched Carbon Black,230,607.1999999999996,89258.39999999994,0
+Water (Pelletizer),20,1214.3999999999992,0,0
+Pellet Additives,20,1.517999999999999,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Carbon Pellets,20,1823.1179999999988,0,0
+Losses,Heat loss
+,89258.39999999994
+Dryer
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Carbon Pellets,20,1823.1179999999988,0,0
+Steam (Dryer),25,401.8398525073743,908158.066666666,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Dry Pellets,210.0,614.8666666666662,817342.2599999993,0
+Exhaust (Dryer),210.0,1208.2513333333327,0,0
+Condensate (Dryer),25,401.8398525073743,0,0
+Losses,Heat loss
+,90815.8066666666
+Product Handling
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Dry Pellets,210.0,614.8666666666662,817342.2599999993,0
+Electricity (Product Handling),0,0,0,10.145299999999994
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Product Carbon,20,614.8666666666662,817342.2599999993,0
+Bag Filter
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Process Flow 2,540,1012.0,5126867.0,0
+Electricity (Bag Filter),0,0,0,133.58399999999992
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Unpure Carbon Black,540,607.1999999999996,3076120.1999999983,0
+Waste to Fire Box,540,404.8000000000004,2050746.8000000017,0
+Fire Box
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Waste to Fire Box,540,404.8000000000004,2050746.8000000017,0
+Electricity (Fire Box),0,0,0,1.2
+Fuel (Fire Box),25,0,1899000.0,0
+Water (Fire Box),20,324.0,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Stack,980,728.8000000000004,3949746.8000000017,0

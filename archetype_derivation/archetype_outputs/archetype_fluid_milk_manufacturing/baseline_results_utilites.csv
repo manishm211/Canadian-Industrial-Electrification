@@ -1,0 +1,7 @@
+Unit name,Temperature,Heat demand (Steam kJ),Heat demand (Fuel kJ),Electricity demand (kWh),Heat produced (kJ),Fuel produced (kJ),Electricity produced (kWh),Waste heat (kJ),Compressed air demand (kg),Compressed air produced (kg)
+Clarification,4,0,0,2.3,0,0,0,0,0,0
+Seperator,4,0,0,5.148,0,0,0,0,0,0
+Pasturization,70,270362.4,0,0,0,0,0,0,0,0
+Homogenization,70,0,0,2.81358,0,0,0,0,0,0
+Cooler,7,0,0,0,0,0,0,0,0,0
+Packaging,7,0,0,14.553,0,0,0,0,0,0

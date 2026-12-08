@@ -1,0 +1,102 @@
+Feed Mixer
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Feed,25,1000,0,0
+Cooled Low Pressure Ethylene,20,21.8,1,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Reaction Feed 1,20,1021.8,1,0
+Feed Compressor
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Reaction Feed 1,20,1021.8,1,0
+Electricity (Feed Compressor),25,0,0,0.0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Compressed Feed 2,20,1021.8,1,0
+Recycle Mixer
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Compressed Feed 2,20,1021.8,1,0
+Initiators,25,32.318000000000005,-2,0
+Cooled High Pressure Ethylene,20,2210.0,1,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Reaction Feed 3,20,3264.1180000000004,0,0
+Compressor 2
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Reaction Feed 3,20,3264.1180000000004,0,0
+Electricity (Compressor 2),25,0,0,0.0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Compressed Feed 4,20,3264.1180000000004,0,0
+Pre-Heater
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Compressed Feed 4,20,3264.1180000000004,0,0
+Comonomer,25,32.641180000000006,0,0
+Steam (Preheater),25,120.90397199822773,272880.2648,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Hot Feed 5,70,3296.7591800000005,245592.23832000003,0
+Condensate (Preheater),25,120.90397199822773,0,0
+Losses,Heat loss
+,27288.02648
+Reactor
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Hot Feed 5,70,3296.7591800000005,245592.23832000003,0
+Oxygen,100,0.020812873611111116,0,0
+Oxygen Out,100,0.020812873611111116,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Reactor Output,100,3296.7591800000005,396877.0571251201,0
+Waste Heat (Reactor),100,0,-147981.46610676005,0
+Reaction heat,
+,3303.35269836
+High Pressure Seperator
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Reactor Output,100,3296.7591800000005,396877.0571251201,0
+Steam (High Pressure Seperator),25,491.7116739798989,1109793.2481726317,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Product Flow 1,100,1041.0818463157896,0,0
+Ethylene Recycle 1,100,2255.6773336842107,1506670.305297752,0
+Condensate (High Pressure Seperator),25,491.7116739798989,0,0
+Low Pressure Seperator
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Product Flow 1,100,1041.0818463157896,0,0
+Steam (Low Pressure Seperator),25,0.010889295116542182,24.577139078035707,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Polyethylene,100,990.0177717717719,0,0
+Ethylene Recycle 2,100,51.06407454401767,24.577139078035707,0
+Condensate (Low Pressure Seperator),25,0.010889295116542182,0,0
+Ethylene Cooler (1)
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Ethylene Recycle 1,100,2255.6773336842107,1506670.305297752,0
+Chilling Demand (Cooler 1),25,0,-1506669.305297752,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Cooled High Pressure Ethylene,20,2210.0,1,0
+Wax Waste 1,20,45.67733368421068,0,0
+Ethylene Cooler (2)
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Ethylene Recycle 2,100,51.06407454401767,24.577139078035707,0
+Chilling Demand (Cooler 2),25,0,-23.577139078035707,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Cooled Low Pressure Ethylene,20,21.8,1,0
+Wax Waste 2,20,29.26407454401767,0,0
+Pelletizer
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Polyethylene,100,990.0177717717719,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Pellets,100,990.0177717717719,0,0

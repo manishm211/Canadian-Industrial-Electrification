@@ -1,0 +1,34 @@
+name,components,flow_type,temperature,pressure,composition,origin,destination,mass_flow_rate,elec_flow_rate,heat_flow_rate,combustion_energy_content,Set shear,In or out,Set calc
+Live Chicken,['Chicken'],input,20,1,[1],,Recieving,1000,nan,0,0,,,
+Electricity (Recieving),,Electricity,25,1,[1],,Recieving,0,0.0,0,0,,In,False
+Recieved Chickens,['Chicken'],Process stream,25,1,[1],Recieving,Stunning,1000,0,0,0,,Out,True
+Electricity (Stunning),,Electricity,25,1,[1],,Stunning,0,0.0,0,0,,In,False
+Stunned Chickens,['Chicken'],Process stream,25,1,[1],Stunning,Slaughtering,1000,0,0,0,,Out,True
+Carcuss Chicken,['Chicken'],Process stream,25,1,[1],Slaughtering,Scalding,920.0,0,0,0,,Out,True
+Blood,['Blood'],Process stream,25,1,[1],Slaughtering,Blood Processer,80.0,0,0,0,,Out,True
+Scalded Chicken,['Chicken'],Process stream,25,1,[1],Scalding,Defeathering,920.0,0,103684.0,0,,Out,True
+Steam (Scalding),Water,Steam,25,1,[1],,Scalding,50.975417895771876,0,115204.44444444444,0,,In,False
+Condensate (Scalding),Water,Condensate,25,1,[1],Scalding,,50.975417895771876,0,0,0,,Out,False
+Defeathered Chicken,['Chicken'],Process stream,25,1,[1],Defeathering,Evisceration,860.2,0,0,0,,Out,True
+Feathers,['Feathers'],Process stream,25,1,[1],Defeathering,,59.800000000000004,0,103684.0,0,,Out,False
+Eviscerated Chicken,['Chicken'],Process stream,25,1,[1],Evisceration,Cleaning,709.6650000000001,0,0,0,,Out,True
+Viscera,['Viscera'],Process Stream,25,1,[1],Evisceration,Visceria Proceser,150.535,0,0,0,,Out,True
+Cleaned Chicken,['Chicken'],Process stream,25,1,[1],Cleaning,Chilling,709.6650000000001,0,0,0,,Out,True
+Water (Cleaning),Water,Water,25,1,[1],,Cleaning,1419.3300000000002,0,0,0,,In,False
+Wastewater (Cleaning),Water,Wastewater,25,1,[1],Cleaning,,1419.3300000000002,0,0,0,,Out,False
+Cooled Chicken,['Chicken'],Process stream,25,1,[1],Chilling,Second Processing,709.6650000000001,0,-59753.793000000005,0,,Out,True
+Chilling Demand (Cooling),Water,Chilling Demand,25,1,[1],,Chilling,0,0,-59753.793000000005,0,,In,False
+Electricity (Second Processing),,Electricity,25,1,[1],,Second Processing,0,0.0,0,0,,In,False
+Product Chickens,['Chicken'],Product,25,1,[1],Second Processing,,709.6650000000001,0,-59753.793000000005,0,,Out,True
+Electricity (Blood Processer),,Electricity,25,1,[1],,Blood Processer,0,12.0,0,0,,In,False
+Blood to Dryer,['Blood'],Process Stream,25,1,[1],Blood Processer,Blood Dryer,80.0,0,0,0,,Out,True
+Water (Blood Processer),['Water'],Water,25,1,[1],,Blood Processer,60.0,0,0,0,,In,False
+Waster Water (Blood Processer),['Water'],Waste Water,25,1,[1],Blood Processer,,60.0,0,0,0,,Out,False
+Steam (Blood Dryer),['Water'],Steam,25,1,[1],,Blood Dryer,70.2129257173505,0,158681.21212121213,0,,In,False
+Condensate (Blood Dryer),['Water'],Condensate,25,1,[1],Blood Dryer,,70.2129257173505,0,0,0,,Out,False
+Waste Water (Blood Dryer),['Water'],Waste Water,25,1,[1],Blood Dryer,,52.72727272727273,0,136922.18181818182,0,,Out,False
+Electricity (Blood Dryer),,Electricity,25,1,[1],,Blood Dryer,0,6.818181818181818,0,0,,In,False
+Feed Suppliment,['Feed'],Product,25,1,[1],Blood Dryer,,27.272727272727273,0,5890.909090909091,0,,Out,False
+Steam (Processer),['Water'],Steam,25,1,[1],,Visceria Proceser,65.80762600786628,0,148725.23477777778,0,,In,False
+Waste Water (Processer),['Water'],Wastewater,25,1,[1],Visceria Proceser,,95.91462600786627,0,72881.52025,0,,Out,False
+Tripe,['Tripe'],Product,25,1,[1],Visceria Proceser,,120.428,0,60971.191049999994,0,,Out,False

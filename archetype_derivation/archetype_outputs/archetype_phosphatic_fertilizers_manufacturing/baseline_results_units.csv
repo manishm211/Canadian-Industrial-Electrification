@@ -1,0 +1,91 @@
+Blending and Grinding
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Phosphate Rock,25,10000,0,0
+Electricity (Grinding),0,0,0,300.0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Phosphate Powder,20,10000,0,0
+Reactor
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Phosphate Powder,20,10000,0,0
+Electricity (Reactor),0,0,0,230.0
+Water (Reactor),20,3333.333333333333,0,0
+Sulfuric Acid,20,10752.640845070422,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Process Stream 1,75,24085.974178403754,1600000,0
+Reaction heat,
+,1600000
+Filtration
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Process Stream 1,75,24085.974178403754,1600000,0
+Electricity (Filtration),0,0,0,313.1176643192488
+Water (Filtration),20,9115.989963032302,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Process Stream 2,75,24085.974178403754,1600000,0
+Wastewater (Filtration),20,9115.989963032302,0,0
+Evaporator
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Process Stream 2,75,24085.974178403754,1600000,0
+Steam (Evaporator),25,2293.9023027051194,5184219.20411357,0
+Electricity (Evaporator),0,0,0,0.02
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Condensate (Evaporator),25,10322.560362173037,0,0
+Process Stream 3,102.5,16057.316118935836,6265797.283702213,0
+Losses,Heat loss
+,518421.920411357
+MAP Reactor
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Process Stream 3,102.5,16057.316118935836,6265797.283702213,0
+Electricity (MAP Reactor),0,0,0,112.40121283255085
+Ammonia,102.5,3156.0541752077406,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Process Stream 4,110,19213.370294143577,13987487.630924433,0
+Reaction heat,
+,7721690.347222221
+Granulation
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Process Stream 4,110,19213.370294143577,13987487.630924433,0
+Electricity (Granulation),0,0,0,153.7069623531486
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Granules,110,19213.370294143577,13987487.630924433,0
+Dryer
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Granules,110,19213.370294143577,13987487.630924433,0
+Electricity (Dryer),0,0,0,115.28022176486147
+Fuel (Dryer),25,3694.878902719919,19213370.29414358,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Dried Granules,110,15370.696235314861,31279520.895653654,0
+Exhaust (Dryer),25,7537.552961548635,0,0
+Losses,Heat loss
+,1921337.029414358
+Cooler
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Dried Granules,110,15370.696235314861,31279520.895653654,0
+Electricity (Cooler),0,0,0,61.482784941259446
+Cool Air (Cooler),10,153706.9623531486,-31279520.895653654,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Cool Granules,20,15370.696235314861,0,0
+Air (Cooler),20,153706.9623531486,0,0
+Blending and Grinding
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Cool Granules,20,15370.696235314861,0,0
+Electricity (Finishing),0,0,0,46.112088705944586
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Product Granules,20,15370.696235314861,0,0

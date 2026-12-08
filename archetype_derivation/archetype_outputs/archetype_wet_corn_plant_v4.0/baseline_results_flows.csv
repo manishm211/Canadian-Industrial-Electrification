@@ -1,0 +1,119 @@
+name,components,flow_type,temperature,pressure,composition,origin,destination,mass_flow_rate,elec_flow_rate,heat_flow_rate,combustion_energy_content,Set shear,In or out,Set calc
+Dirty Corn,"['Solids', 'Water']",input,25,1,"[0.845, 0.155]",,Cleaner,100000,0,0,0,,,
+Corn,"['Solids', 'Water']",Process Stream,25,1,"[0.845, 0.155]",Cleaner,Steep Tank,100000,0,0,0,,Out,True
+Electricity (Cleaner),,Electricity,25,1,[1],,Cleaner,0,3490000.0,0,0,,In,False
+Compressed Air (Cleaner),['Air'],Compressed Air,25,1,[1],,Cleaner,100000.0,0,0,0,,In,False
+Compressed Air (Cleaner),['Air'],Compressed Air,25,1,[1],Cleaner,,100000.0,0,0,0,,Out,False
+Steam (steep tank),Water,Steam,25,1,[1],,Steep Tank,13735.789085545723,0,31042883.333333332,0,,In,False
+Condensate (steep tank),Water,Condensate,25,1,[1],Steep Tank,,13735.789085545723,0,0,0,,Out,False
+Water (steep tank),['Water'],Water,25,1,[1],,Steep Tank,150000.0,0,0,0,,In,False
+SO2,['SO2'],Process stream,25,1,[1],,Steep Tank,300.0,0,0,0,,In,False
+Hydrated Corn,"['Starch', 'Germ', 'Bran', 'Gluten', 'Moisture']",Process stream,51.0,1,"[0.40171858216971, 0.04430719656283567, 0.07089151450053706, 0.0330827067669173, 0.45]",Steep Tank,Degerminator,143035.45454545453,0,13636408.38227273,0,,Out,True
+Light Steep Water,"['Solids', 'Moisture', 'SO2']",Process stream,51.0,1,"[0.0543562644608487, 0.9428469120526142, 0.0027968234865371083]",Steep Tank,Steep Water Evaporator,107264.54545454547,0,14302186.61772727,0,,Out,True
+Steam (MEE),['Water'],Steam,120,1,[1],,Steep Water Evaporator,37875.923444976084,0,101511262.4248804,0,False,In,False
+Steep Concentrate,"['Solids', 'Water']",Process,93.3,1,"[0.475, 0.525]",Steep Water Evaporator,Feed Dryer,12274.736842105263,0,3018171.8272105264,0,False,Out,True
+"Condensate (MLE, process)",['Water'],Wastewater,263.621001860279,1,[1],Steep Water Evaporator,,94989.8086124402,0,96887389.36850718,0,False,Out,False
+"Condensate (MLE, utility)",['Water'],Condensate,120,1.98,[1],Steep Water Evaporator,,37875.923444976084,0,15907887.846889956,0,False,Out,False
+Germ,"['Germ', 'Water']",Process stream,47.9,1,"[0.45, 0.55]",Degerminator,Germ Dryer,14083.333333333332,0,1208382.0532089153,0,,Out,True
+Kernal,"['Starch', 'Bran', 'Gluten', 'Water']",Process stream,47.9,1,"[0.3574766355140187, 0.0630841121495327, 0.0294392523364486, 0.55]",Degerminator,Grinding Mill,128952.1212121212,0,11064385.49083654,0,,Out,True
+Electricity (Degerminator),,Electricity,25,1,[1],,Degerminator,0,65.20986372727272,0,0,,In,False
+Steam (Germ Dryer),Water,Steam,25,1,[1],,Germ Dryer,9650.49751850197,0,21810124.39181445,0,,In,False
+Dried Germ,"['Solids', 'Water']",Process stream,90,1,"[0.97, 0.03]",Germ Dryer,Oil Extractor,6533.505154639175,0,665646.5721649484,0,,Out,True
+Condensate (Germ Dryer),Water,Condensate,25,1,[1],Germ Dryer,,9650.49751850197,0,0,0,,Out,False
+Exhaust (Germ Dryer),Air,Exhaust,90,1,[1],Germ Dryer,,49799.82817869416,0,20171847.433676973,0,,Out,False
+Air (Germ Dryer),Air,Air,20,1,[1],,Germ Dryer,42250.0,0,0,0,,In,False
+Steam (Oil Extractor),Water,Steam,25,1,[1],,Oil Extractor,422.3708717270322,0,954558.1701030927,0,,In,False
+Condensate (Oil Extractor),Water,Condensate,25,1,[1],Oil Extractor,,618.3760263662075,0,451176.425257732,0,,Out,False
+Electricity (Oil Extractor),,Electricity,25,1,[1],,Oil Extractor,0,152230.6701030928,0,0,,In,False
+Cooling Water In (Oil Extractor),['Water'],Cooling Water,20,1,[1],,Oil Extractor,1140.1793718383813,0,0,0,,In,False
+Cooling Water Out (Oil Extractor),['Water'],Cooling Water,40.0,1,[1],Oil Extractor,,1140.1793718383813,0,95455.81701030927,0,,Out,False
+Corn Oil Meal,['Solids'],Product,90,1,[1],Oil Extractor,,3403.4722222222217,0,576548.1944444443,0,,Out,False
+Corn Oil,['Solids'],Process stream,90,1,[1],Oil Extractor,Oil Separators,2934.0277777777783,0,497024.3055555556,0,,Out,True
+Electricity (Oil Seperator),,Electricity,25,1,[1],,Oil Separators,0,2040909.7222222227,0,0,,In,False
+Corn Oil,['Solids'],Product,79.8562874251497,1,[1],Oil Separators,,2934.0277777777783,0,447321.87500000006,0,,Out,False
+Ground Kernal,"['Starch', 'Bran', 'Gluten', 'Water']",Process stream,45.11,1,"[0.3574766355140187, 0.0630841121495327, 0.0294392523364486, 0.55]",Grinding Mill,Washing Screens,128952.1212121212,0,9957946.941752886,0,,Out,True
+Electricity (Grinding Mill),,Electricity,25,1,[1],,Grinding Mill,0,4165153.515151514,0,0,,In,False
+Water (Washing Screens),Water,Water,20,1,[1],,Washing Screens,53730.0505050505,0,0,0,,In,False
+Electricity (Washing Screens),,Electricity,25,1,[1],,Washing Screens,0,119925.47272727272,0,0,,In,False
+Wet Fiber,"['Solids', 'Water']",Process stream,34.409961252046514,1,"[0.13149350649350647, 0.8685064935064936]",Washing Screens,Fiber Dewater,61864.88058151609,0,3035011.4263374386,0,,Out,True
+Hull,"['Starch', 'Gluten', 'Water']",Process stream,34.409961252046514,1,"[0.41576086956521735, 0.034239130434782605, 0.55]",Washing Screens,Centrifugal Seperators,120817.29113565561,0,5927140.82124016,0,,Out,True
+Water (Centrifugal Seperators),Water,Water,20,1,[1],,Centrifugal Seperators,94388.50869973096,0,0,0,,In,False
+Electricity (Centrifugal Seperators),,Electricity,25,1,[1],,Centrifugal Seperators,0,10978667.245497026,0,0,,In,False
+Wet Gluten,"['Solids', 'Water']",Process stream,27.28082252734982,1,"[0.04198600466511162, 0.9580139953348884]",Centrifugal Seperators,Gluten Dewater,98525.18768970176,0,2442199.0303718606,0,,Out,True
+Unpure Starch,"['Solids', 'Water']",Process stream,27.28082252734982,1,"[0.44999999999999996, 0.55]",Centrifugal Seperators,Starch Washing Filter,116680.6121456848,0,2892227.708744283,0,,Out,True
+Electricity (Washing Filters),,Electricity,25,1,[1],,Starch Washing Filter,0,8078965.584967216,0,0,,In,False
+Starch,"['Solids', 'Water']",Process stream,27.28082252734982,1,"[0.5, 0.5]",Starch Washing Filter,Starch Splitter,105012.55093111632,0,2603004.9378698547,0,,Out,True
+Water (Washing Filters),Water,Water,20,1,[1],,Starch Washing Filter,208358.23597443715,0,0,0,,In,False
+Waste Water (Washing Filters),Water,Waste Water,20,1,[1],Starch Washing Filter,,220026.29718900565,0,0,0,,Out,False
+Conversion Starch,"['Solids', 'Water']",Process stream,27.28082252734982,1,"[0.5, 0.5]",Starch Splitter,Starch Converter,34654.14180726839,0,858991.6294970523,0,,Out,True
+Product Starch,"['Solids', 'Water']",Process stream,27.28082252734982,1,"[0.5, 0.5]",Starch Splitter,Starch Dryer,35704.26731657954,0,885021.6788757505,0,,Out,True
+Ethanol Starch,"['Solids', 'Water']",Process stream,27.28082252734982,1,"[0.5, 0.5]",Starch Splitter,Heater,34654.14180726839,0,858991.629497052,0,,Out,True
+Dry Starch - Dextrin,"['Solids', 'Moisture']",Process stream,54.4,1,"[0.88, 0.12]",Starch Dryer,Dextrin Roaster,0.0,0,0.0,0,,Out,True
+Dry Starch,"['Solids', 'Moisture']",Product,54.4,1,"[0.12, 0.88]",Starch Dryer,,20286.515520783832,0,2375851.2079134947,0,,Out,False
+Air (Starch Dryer),Air,Air,20,1,[1],,Starch Dryer,89743.15839032155,0,0,0,,In,False
+Exhaust (Starch Dryer),Air,Exhaust,71.1,1,[1],Starch Dryer,,105160.91018611725,0,44123196.28712129,0,,Out,False
+Steam (Starch Dryer),Water,Steam,25,1,[1],,Starch Dryer,22425.774737541313,0,50682250.906843364,0,,In,False
+Condensate (Starch Dryer),Water,Condensate,25,1,[1],Starch Dryer,,22425.774737541313,0,0,0,,Out,False
+Dextrin,"['Solids', 'Moisture']",Product,93.3,1,"[0.97, 0.03]",Dextrin Roaster,,0.0,0,0.0,0,,Out,False
+Air (Dextrin Roaster),Air,Air,20,1,[1],,Dextrin Roaster,0.0,0,0,0,,In,False
+Exhaust (Dextrin Roaster),Air,Exhaust,350.0,1,[1],Dextrin Roaster,,0.0,0,0.0,0,,Out,False
+Fuel (Dextrin Roaster),,Fuel,25,1,[1],,Dextrin Roaster,0.0,0,0,0.0,,In,False
+Hydrolysized Starch,['Solids'],Process stream,88,1,[1],Starch Converter,Filter,38985.909533176935,0,9025471.972387662,0,,Out,True
+Acid In,['Acid'],Process stream,20,1,[1],,Starch Converter,4331.7677259085485,0,0,0,,In,False
+Electricity (Starch Converter),,Electricity,25,1,[1],,Starch Converter,0,4203443.438796233,0,0,,In,False
+Steam (Starch Converter),Water,Steam,25,1,[1],,Starch Converter,4014.985419316917,0,9073867.047656232,0,,In,False
+Condensate (Starch Converter),Water,Condensate,25,1,[1],Starch Converter,,4014.985419316917,0,0,0,,Out,False
+Electricity (Filter),,Electricity,25,1,[1],,Filter,0,1679435.0108701962,0,0,,In,False
+Starch for Syrup,['Solids'],Process stream,81.19999999999999,1,[1],Filter,Light Refiner,38985.909533176935,0,8122924.775148896,0,,Out,True
+Light HFCS,['Solids'],Process stream,93.3,1,[1],Light Refiner,HFCS Evaporator,38985.909533176935,0,9728927.876117878,0,,Out,True
+Steam (Light Refiner),Water,Steam,25,1,[1],,Light Refiner,789.5787123741308,0,1784447.8899655356,0,,In,False
+Condensate (Light Refiner),Water,Condensate,25,1,[1],Light Refiner,,789.5787123741308,0,0,0,,Out,False
+Electricity (Light Refiner),,Electricity,25,1,[1],,Light Refiner,0,1679435.0108701962,0,0,,In,False
+Corn Syrup,['Solids'],Product,121.1,1,[1],HFCS Evaporator,,5733.221990173079,0,1576590.1815216753,0,,Out,False
+Sugar,['Solids'],Product,121.1,1,[1],HFCS Evaporator,,33252.687543003856,0,11445407.12622984,0,,Out,False
+Steam (HFCS Evaporator),Water,Steam,25,1,[1],,HFCS Evaporator,1619.0115199772056,0,3658966.0351484846,0,,In,False
+Condensate (HFCS Evaporator),Water,Condensate,25,1,[1],HFCS Evaporator,,1619.0115199772056,0,0,0,,Out,False
+Gluten,"['Solids', 'Water']",Process stream,27.28082252734982,1,"[0.43000000000000005, 0.57]",Gluten Dewater,Feed Dryer,9620.183697606542,0,2442199.0303718606,0,,Out,True
+Gluten Water,['Water'],Process stream,27.28082252734982,1,[1],Gluten Dewater,,88905.00399209523,0,0,0,,Out,False
+Fiber,"['Solids', 'Water']",Process stream,34.409961252046514,1,"[0.4, 0.6]",Fiber Dewater,Feed Dryer,20337.075191163964,0,3035011.4263374386,0,,Out,True
+Fiber Water,['Water'],Process stream,34.409961252046514,1,[1],Fiber Dewater,,41527.80539035212,0,0,0,,Out,False
+Hot Slurry,"['Ethanol', 'Solids', 'Water']",Process stream,85.0,1,"[0.1552, 0.3448, 0.5]",Heater,Liquifaction Tank,34654.14180726839,0,6594060.797536315,0,,Out,True
+Steam (Heater),Water,Steam,25,1,[1],,Heater,2819.6013608845938,0,6372299.0755991815,0,,In,False
+Condensate (Heater),Water,Condensate,25,1,[1],Heater,,2819.6013608845938,0,0,0,,Out,False
+Glucose Slurry,"['Ethanol', 'Solids', 'Water']",Process stream,90.0,1,"[0.1552, 0.3448, 0.5]",Liquifaction Tank,Knockout Tank,34685.33053489493,0,7107687.410119799,0,,Out,True
+"Yeast, Enzymes and Acid",['Solids'],Process stream,20,1,[1],,Liquifaction Tank,31.18872762654155,0,0,0,,In,False
+Steam (Liquifaction Tank),Water,Steam,25,1,[1],,Liquifaction Tank,252.52045849728788,0,570696.2362038706,0,,In,False
+Condensate (Liquifaction Tank),Water,Condensate,25,1,[1],Liquifaction Tank,,252.52045849728788,0,0,0,,Out,False
+Cooled Slurry,"['Ethanol', 'Solids', 'Water']",Process stream,32.0,1,"[0.1552, 0.3448, 0.5]",Knockout Tank,Fermentation,34685.33053489493,0,1218460.6988776796,0,,Out,True
+Cooling Water (Knockout Tank),['Water'],Cooling Water,20,1,[1],,Knockout Tank,0,0,0,0,,In,False
+Recovered Heat (Knockout Tank),['Water'],Cooling Water,0,1,[1],Knockout Tank,,0,0,5300304.040117907,0,,Out,False
+Cooled Mash,"['Ethanol', 'Solids', 'Water']",Process stream,30.8,1,"[0.18221457339011324, 0.23075394017266634, 0.5870314864372204]",Fermentation,Preheater,29542.989887480522,0,1096614.6289899116,0,,Out,True
+Carbon Dioxide,['CO2'],Product,30.8,1,[1],Fermentation,,5142.340647414405,0,121846.06988776797,0,,Out,False
+Steam (Preheater),Water,Steam,25,1,[1],,Preheater,2011.798023794267,0,4546663.533775044,0,,In,False
+Condensate (Preheater),Water,Condensate,25,1,[1],Preheater,,2011.798023794267,0,0,0,,Out,False
+Mash,"['Ethanol', 'Solids', 'Water']",Process stream,71.1,1,"[0.18221457339011324, 0.23075394017266634, 0.5870314864372204]",Preheater,Distillation Column,29542.989887480522,0,5188611.809387451,0,,Out,True
+Tops,"['Ethanol', 'Water']",Process stream,78.2,1,"[0.956, 0.04400000000000004]",Distillation Column,Vaporizer,5630.923952945286,0,824812.9926323484,0,,Out,True
+Bottoms,"['Solids', 'Water']",Process stream,95.0,1,"[0.285092945949585, 0.714907054050415]",Distillation Column,Centrifuge,23912.065934535236,0,6604260.083178588,0,,Out,True
+Steam (Distillation Column),Water,Steam,25,1,[1],,Distillation Column,7358.929574462166,0,16631180.838284494,0,,In,False
+Condensate (Distillation Column),Water,Condensate,25,1,[1],Distillation Column,,7358.929574462166,0,0,0,,Out,False
+Vaporized Tops,"['Ethanol', 'Water']",Process stream,78.2,1,"[0.956, 0.04400000000000004]",Vaporizer,Molecular Sieve,5630.923952945286,0,6148851.590142116,0,,Out,True
+Steam (Vaporizer),Water,Steam,25,1,[1],,Vaporizer,2617.5214343705843,0,5915598.44167752,0,,In,False
+Condensate (Vaporizer),Water,Condensate,25,1,[1],Vaporizer,,2617.5214343705843,0,0,0,,Out,False
+Ethanol,"['Ethanol', 'Water']",Product,25,1,"[0.997, 0.0030000000000000027]",Molecular Sieve,,5399.361383165189,0,0,0,,Out,False
+Wastewater,['Water'],Waste water,25,1,[1],Molecular Sieve,,231.56256978009696,0,0,0,,Out,False
+Waste Heat,,Waste,25,1,[1],Molecular Sieve,,0,0,5533966.431127904,0,,Out,False
+Wet Cake,"['Solids', 'Water']",Process stream,95.0,1,"[0.65, 0.35]",Centrifuge,Drum Dryer,8736.967610308215,0,2413058.185551723,0,,Out,True
+Thin Stillage,"['Solids', 'Water']",Process stream,95.0,1,"[0.075, 0.925]",Centrifuge,Evaporator,15175.098324227021,0,4191201.897626865,0,,Out,True
+Electricity (Centrifuge),,Electricity,25,1,[1],,Centrifuge,0,239.12065934535235,0,0,,In,False
+Stillage,"['Solids', 'Water']",Process stream,90,1,"[0.42, 0.5800000000000001]",Evaporator,Drum Dryer,2709.8389864691076,0,698533.6496044766,0,,Out,True
+Water (Evaporator),['Water'],Waste Water,100,1,[1],Evaporator,,12465.259337757914,0,28432383.981272157,0,,Out,False
+Steam (Evaporator),Water,Steam,25,1,[1],,Evaporator,12261.41383148956,0,27710795.25916641,0,,In,False
+Condensate (Evaporator),Water,Condensate,25,1,[1],Evaporator,,12261.41383148956,0,0,0,,Out,False
+DDGS,"['Solids', 'Water']",Product,107.0,1,"[0.9, 0.1]",Drum Dryer,,7574.6236900192935,0,1435285.1445269957,0,,Out,False
+Water (Drum Dryer),['Water'],Process Stream,100,1,[1],Drum Dryer,,3872.182906758029,0,10047849.981088275,0,,Out,False
+Steam (Drum Dryer),['Water'],Steam,25,1,[1],,Drum Dryer,4115.8029943259935,0,9301714.767176745,0,,In,False
+Condensate (Drum Dryer),Water,Condensate,25,1,[1],Drum Dryer,,4115.8029943259935,0,0,0,,Out,False
+Fuel (Feed Dryer),,Fuel,25,1,[1],,Feed Dryer,1829.8908596412998,0,0,95520302.87327585,,In,False
+Air (Feed Dryer),Air,Air,20,1,[1],,Feed Dryer,126695.98719262732,0,0,0,,In,False
+Exhaust (Feed Dryer),Air,Exhaust,200,1,[1],Feed Dryer,,150644.53037599285,0,89596225.76533741,0,,Out,False
+Feed,"['Solids', 'Water']",Product,120,1,"[0.9, 0.1]",Feed Dryer,,20113.343407151555,0,4867429.104530676,0,,Out,False

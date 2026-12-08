@@ -1,0 +1,108 @@
+Vaporizer
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Benzene,25,1000,0,0
+Steam (Vaporizer),25,77.33150590293447,174537.2088229231,0
+Propylene,25,287.56957328385903,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Condensate (Vaporizer),25,77.33150590293447,0,0
+Process Flow 1,25,1287.569573283859,157083.4879406308,0
+Losses,Heat loss
+,17453.72088229231
+Heater
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Process Flow 1,25,1287.569573283859,157083.4879406308,0
+Fuel (Heater),25,21.73461459175745,113019.99587713873,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Process Flow 2,25,1287.569573283859,258801.48423005562,0
+Exhaust,25,21.73461459175745,0,0
+Losses,Heat loss
+,11301.999587713874
+Reactor
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Process Flow 2,25,1287.569573283859,258801.48423005562,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Process Flow 3,25,1287.569573283859,259560.02987081866,0
+Wasteheat (Reactor),25,0,252.84854692100882,0
+Reaction heat,
+,1011.3941876840353
+Cooler
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Process Flow 3,25,1287.569573283859,259560.02987081866,0
+Coolant (Cooler),25,0,-79300.28961107839,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Process Flow 4,25,1287.569573283859,180259.74025974027,0
+Flash Tank
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Process Flow 4,25,1287.569573283859,180259.74025974027,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Liquid Flow,25,257.5139146567718,36051.94805194806,0
+Gas Flow,25,1030.0556586270873,144207.79220779223,0
+Benzene Distillation
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Liquid Flow,25,257.5139146567718,36051.94805194806,0
+Steam (Benzene Distillation),25,70.82260946429564,159846.62956091526,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Bottoms,25,2.832653061224505,0,0
+Unreacted Benzene,25,243.60816326530613,0,0
+Cumene,25,11.073098330241187,179913.9146567718,0
+Condensate (Benzene Distillation),25,70.82260946429564,0,0
+Losses,Heat loss
+,15984.662956091526
+Cooler 2
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Cumene,25,11.073098330241187,179913.9146567718,0
+Coolant (Cooler 2),25,0,-177699.29499072357,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Process Flow 5,25,11.073098330241187,2214.6196660482374,0
+Oxidizer
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Process Flow 5,25,11.073098330241187,2214.6196660482374,0
+Air (Oxidizer),25,4567.65306122449,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Offgas (Oxidizer),25,4567.303820985412,0,0
+Process Flow 6,25,11.422338569318379,2214.6196660482374,0
+Cooler 3
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Process Flow 6,25,11.422338569318379,2214.6196660482374,0
+Coolant (Cooler 3),25,0,-1072.3858091163995,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Process Flow 7,25,11.422338569318379,1142.2338569318379,0
+Cleavage
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Process Flow 7,25,11.422338569318379,1142.2338569318379,0
+Sulfuric Acid,25,1.0654507693558428,0,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Process Flow 8,25,12.487789338674222,1142.2338569318379,0
+Product Distillation
+Flows in
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Process Flow 8,25,12.487789338674222,1142.2338569318379,0
+Steam (Product Column),25,0.029350473086360216,66.24401775591501,0
+Flows out
+Name,Temperature,Mass flow rate,Heat flow rate,Electricity
+Condensate (Product Column),25,0.029350473086360216,0,0
+Product Phenol,25,1.022324346493458,1201.8534729121614,0
+Product Cumene,25,10.834537375090763,0,0
+Product Acetone,25,0.6309276170900013,0,0
+Losses,Heat loss
+,6.624401775591501

@@ -1,0 +1,5 @@
+Unit name,Temperature,Heat demand (Steam kJ),Heat demand (Fuel kJ),Electricity demand (kWh),Heat produced (kJ),Fuel produced (kJ),Electricity produced (kWh),Waste heat (kJ),Compressed air demand (kg),Compressed air produced (kg)
+Batter Mixer,20,0,0,10.0,0,0,0,0,0,0
+Extruder,120,1762298.3644444444,0,0.0,0,0,0,1214205.8133333332,0,0
+Fryer,180,0,2493333.3333333335,14.666666666666668,0,0,0,705748.853333333,0,0
+Finishing and Packaging,20,0,0,27.866666666666667,0,0,0,0,0,0

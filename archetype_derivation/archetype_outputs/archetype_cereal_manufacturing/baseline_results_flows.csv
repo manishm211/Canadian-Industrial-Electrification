@@ -1,0 +1,33 @@
+name,components,flow_type,temperature,pressure,composition,origin,destination,mass_flow_rate,elec_flow_rate,heat_flow_rate,combustion_energy_content,Set shear,In or out,Set calc
+Feed Grain,['Grain'],input,25,1,[1],,Grain Cleaning,1000,0,0,0,,,
+Electricity (Cleaning),,Electricity,25,1,[1],,Grain Cleaning,0,0.0,0,0,,In,False
+Waste Grain,['Grain'],Waste,25,1,[1],Grain Cleaning,,30.0,0,0,0,,Out,False
+Grain to Miller,['Grain'],Process Stream,25,1,[1],Grain Cleaning,Miller,970.0,0,0,0,,Out,True
+Compressed Air (Cleaning),['Air'],Air,25,1,[1],,Grain Cleaning,0,0,0,0,,In,False
+Electricity (Miller),,Electricity,25,1,[1],,Miller,0,0.0,0,0,,In,False
+Bran/Husk,['Grain'],Product,25,1,[1],Miller,,19.400000000000002,0,0,0,,Out,False
+Grain to Mixer,['Grain'],Process Stream,25,1,[1],Miller,Mixer,950.6,0,0,0,,Out,True
+Steam (Mixer),['Water'],Steam,25,1,[1],,Mixer,53.915060829063805,0,121848.0374736842,0,,In,False
+Condensate (Mixer),['Water'],Condensate,25,1,[1],Mixer,,53.915060829063805,0,0,0,,Out,False
+Syrup,"['Solids', 'Water']",Process Stream,25,1,"[0.7, 0.3]",,Mixer,120.0,0,0,0,,In,False
+Grain to Cooker,"['Solids', 'Water']",Process Stream,25,1,"[0.859824397534093, 0.140175602465907]",Mixer,Cooker,1070.6,0,115755.6356,0,,Out,True
+Steam (Cooker),['Water'],Steam,25,1,[1],,Cooker,65.1701238938053,0,147284.47999999998,0,,In,False
+Cooked Grain,"['Solids', 'Water']",Process Stream,25,1,"[0.8104879505406585, 0.18951204945934153]",Cooker,Delumper,1135.7701238938052,0,263040.11559999996,0,,Out,True
+Electricity (Delumper),,Electricity,25,1,[1],,Delumper,0,0.0,0,0,,In,False
+Delumped Grain,"['Solids', 'Water']",Process Stream,25,1,"[0.8104879505406585, 0.18951204945934153]",Delumper,Dryer,1135.7701238938052,0,178426.060619469,0,,Out,True
+Air (Dryer),['Air'],Air,20,1,[1],,Dryer,3407.3103716814157,0,0,0,True,In,False
+Fuel (Dryer),['Fuel'],Fuel,25,1,[1],,Dryer,83.48333321490126,0,434113.33271748654,434113.33271748654,,In,False
+Exhaust (Dryer),['Fuel'],Exhaust,110,1,[1],Dryer,,3657.5869866848593,0,445099.0242757333,0,,Out,False
+Dry Grain,"['Solids', 'Water']",Process Stream,25,1,"[0.95, 0.05]",Dryer,Cooler,968.9768421052632,0,124029.03578947371,0,,Out,True
+Cereal,['Cereal'],Process Stream,25,1,[1],Cooler,Flaker,968.9768421052632,0,0,0,,Out,True
+Flakes,['Cereal'],Process Stream,25,1,[1],Flaker,Toaster,968.9768421052632,0,0,0,,Out,True
+Electricity (Flaker),,Electricity,25,1,[1],,Flaker,0,0.0,0,0,,In,False
+Steam (Toaster),['Water'],Steam,25,1,[1],,Toaster,85.95846300930212,0,194266.1264010228,0,,In,False
+Condensate (Toaster),['Water'],Condensate,25,1,[1],Toaster,,85.95846300930212,0,0,0,,Out,False
+Toasted Flakes,['Cereal'],Process Stream,25,1,[1],Toaster,Coating,944.1312820512821,0,128401.85435897438,0,,Out,True
+Exhaust (Toaster),['Water'],Wasteheat,25,1,[1],Toaster,,24.845560053981103,0,56150.965721997294,0,,Out,False
+Steam (Coating),['Water'],Steam,25,1,[1],,Coating,2.7732115755237885,0,6267.458160683762,0,,In,False
+Condensate (Coating),['Water'],Condensate,25,1,[1],Coating,,2.7732115755237885,0,0,0,,Out,False
+Coating Syrup,['Syrup'],Process Stream,25,1,[1],,Coating,47.20656410256411,0,0,0,,In,False
+Hot Cereal,['Cereal'],Process Stream,25,1,[1],Coating,Cooler 2,991.3378461538463,0,134042.56670358975,0,,Out,True
+Product Cereal,['Cereal'],Product,25,1,[1],Cooler 2,,991.3378461538463,0,0,0,,Out,True

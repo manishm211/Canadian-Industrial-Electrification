@@ -1,0 +1,11 @@
+Unit name,Temperature,Heat demand (Steam kJ),Heat demand (Fuel kJ),Electricity demand (kWh),Heat produced (kJ),Fuel produced (kJ),Electricity produced (kWh),Waste heat (kJ),Compressed air demand (kg),Compressed air produced (kg)
+Inspection,20,0,0,99238.0,0,0,0,0,0,0
+Washing,40,3808876.111111111,0,124047.5,0,0,0,0,0,0
+Cutting,20,0,0,215586.0,0,0,0,0,0,0
+Scalding and Blanching,92.5,3518006.111111111,0,0,0,0,0,0,0,0
+Peeler,20,0,0,123192.0,0,0,0,3166205.5,0,0
+Pulper,20,0,0,123192.0,0,0,0,0,0,0
+Cooker,95,3518006.111111111,0,0,0,0,0,0,0,0
+Fryer,170,0,7185249.444444444,0,0,0,0,0,0,0
+Cooler and Washer,20,-9632930.0,0,123192.0,0,0,0,0,0,0
+Freezer,-18,0,0,22444898.0,0,0,0,0,0,0
