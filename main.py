@@ -6,7 +6,7 @@ Single entry point for the full analysis. Run with:
 
     python main.py
 
-This executes all 12 pipeline stages in order, from raw data loading
+This executes all 14 pipeline stage files in order, from raw data loading
 through final figures and the output manifest. Each stage script can
 also be run independently (it will auto-chain through its predecessors);
 this file simply runs all of them in sequence from one place.
@@ -26,6 +26,9 @@ Stages
   Stage 6        Fossil-fuel baseline figures
   Stage 7        Electrification potential
   Stage 8        Marginal abatement cost (MAC) curves
+  Stage 8b       Scenario-bundle sensitivity analysis (Optimistic/Pessimistic)
+  Stage 8c       One-at-a-time (OAT) parameter sensitivity
+  Stage 8d       Price-model comparison (GCAM vs. AEO vs. CER)
   Stage 9        Load-profile integration (NREL heat load shapes)
   Stage 10       US-native facility analysis
   Stage 11       Canada vs. US comparison figures
@@ -41,6 +44,8 @@ Files
   05_merge_reconciliation_shared_constants.py
   06_lcoh_and_fossil_fuel_figures_stage5_6.py
   07_electrification_and_mac_stage7_8.py
+  11_scenario_sensitivity_analysis.py
+  12_price_model_comparison_analysis.py
   08a_load_profile_setup_naics_matching_stage9.py
   08b_load_profile_peak_demand_output_stage9.py
   09_us_native_and_comparison_stage10_11.py
@@ -61,6 +66,8 @@ PIPELINE = [
     ("05_merge_reconciliation_shared_constants.py",     "Stages 3d/4/4b — merge & reconciliation"),
     ("06_lcoh_and_fossil_fuel_figures_stage5_6.py",     "Stages 5/6 — LCOH & fossil-fuel figures"),
     ("07_electrification_and_mac_stage7_8.py",          "Stages 7/8 — electrification & MAC"),
+    ("11_scenario_sensitivity_analysis.py",             "Stages 8b/8c — scenario-bundle sensitivity (Optimistic/Pessimistic) + one-at-a-time (OAT) parameter sensitivity"),
+    ("12_price_model_comparison_analysis.py",           "Stage 8d — price-model comparison (GCAM vs. AEO vs. CER)"),
     ("08a_load_profile_setup_naics_matching_stage9.py", "Stage 9a — load-profile setup & NAICS matching"),
     ("08b_load_profile_peak_demand_output_stage9.py",   "Stage 9b — peak demand & output"),
     ("09_us_native_and_comparison_stage10_11.py",       "Stages 10/11 — US-native & comparison"),
@@ -104,27 +111,14 @@ def main() -> None:
 
     _check_files()
 
-    # The pipeline accumulates state in a SINGLE shared namespace dict that is
-    # reused, in place, across all 12 stages via exec() — not runpy.run_path().
-    #
-    # This matters for correctness, not just style: runpy.run_path() builds a
-    # brand-new globals dict for every stage (only pre-populated/copied from
-    # the previous one). A function defined in an early stage keeps a
-    # permanent reference to *that stage's own* dict as its __globals__. If a
-    # later stage calls that function, and the function looks up a name that
-    # is only assigned for the first time in that later stage (a legitimate,
-    # correct forward reference in the original single-file script — Python
-    # only resolves function globals at call time, not definition time), the
-    # lookup would fail with a NameError, because it would be checking a
-    # different dict than the one the later stage populated.
-    # (Concretely: resolve_bp_shares_for_tier() is defined in Stage 2 but
-    # reads can_bp_lookup, which isn't built until Stage 3 — this only works
-    # if both stages share the same namespace object.)
-    #
-    # Using exec(code, pipeline_ns) for every stage, with the *same*
-    # pipeline_ns object throughout, makes every function's __globals__ point
-    # to this one dict, so later stages' names are visible to earlier-defined
-    # functions exactly as they would be in the original monolithic script.
+    # All stages run via exec() in a SINGLE shared namespace dict that is reused,
+    # in place, throughout (not runpy.run_path(), which builds a fresh globals
+    # dict per stage). A function defined in an early stage keeps a permanent
+    # reference to the dict it was defined in as its __globals__; sharing one
+    # dict means a function can read a name first assigned in a later stage
+    # (Python resolves function globals at call time). For example,
+    # resolve_bp_shares_for_tier() is defined in Stage 2 but reads
+    # can_bp_lookup, which is built in Stage 3.
     pipeline_ns: dict = {"__name__": "__pipeline__", "__builtins__": __builtins__}
 
     pipeline_start = time.perf_counter()
