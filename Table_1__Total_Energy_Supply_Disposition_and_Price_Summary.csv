@@ -1,0 +1,183 @@
+"Table 1.  Total Energy Supply, Disposition, and Price Summary"
+"https://www.eia.gov/outlooks/aeo/data/browser/#/?id=1-AEO2026&region=0-0&cases=cb2026~highZTC~lowZTC&start=2025&end=2050&f=Q&sourcekey=0"
+"Tue Aug 25 2026 08:39:31 GMT-0600 (Mountain Daylight Time)"
+"Source: U.S. Energy Information Administration"
+"",full name,api key,"units","2025","2030","2035","2040","2045","2050","Growth (2025-2050)"
+Production,,,,,,,,,,
+Crude Oil and Lease Condensate,"Total Energy: Production: Crude Oil and Lease Condensate",,"quads",,,,,,,
+Counterfactual Baseline case,"Total Energy: Production: Crude Oil and Lease Condensate": Counterfactual Baseline case,AEO.2026.CB2026.SUP_PRD_TEN_NA_CLC_NA_USA_QBTU.A,"quads",28.09622,28.324112,26.140158,25.740511,26.441511,25.655769,"-0.4%"
+High Zero-Carbon Technology Cost,"Total Energy: Production: Crude Oil and Lease Condensate": High Zero-Carbon Technology Cost,AEO.2026.HIGHZTC.SUP_PRD_TEN_NA_CLC_NA_USA_QBTU.A,"quads",28.09622,28.3515,26.219927,25.689472,26.381706,25.590353,"-0.4%"
+Low Zero-Carbon Technology Cost,"Total Energy: Production: Crude Oil and Lease Condensate": Low Zero-Carbon Technology Cost,AEO.2026.LOWZTC.SUP_PRD_TEN_NA_CLC_NA_USA_QBTU.A,"quads",28.107454,28.379753,26.312864,25.777462,26.399117,25.443142,"-0.4%"
+Natural Gas Plant Liquids,"Total Energy: Production: Natural Gas Plant Liquids",,"quads",,,,,,,
+Counterfactual Baseline case,"Total Energy: Production: Natural Gas Plant Liquids": Counterfactual Baseline case,AEO.2026.CB2026.SUP_PRD_TEN_NA_NGP_NA_USA_QBTU.A,"quads",9.619033,10.663062,12.643995,13.694187,14.198423,14.319385,"1.6%"
+High Zero-Carbon Technology Cost,"Total Energy: Production: Natural Gas Plant Liquids": High Zero-Carbon Technology Cost,AEO.2026.HIGHZTC.SUP_PRD_TEN_NA_NGP_NA_USA_QBTU.A,"quads",9.619033,10.641012,12.696527,13.799728,14.263707,14.47002,"1.6%"
+Low Zero-Carbon Technology Cost,"Total Energy: Production: Natural Gas Plant Liquids": Low Zero-Carbon Technology Cost,AEO.2026.LOWZTC.SUP_PRD_TEN_NA_NGP_NA_USA_QBTU.A,"quads",9.619033,10.656506,12.564635,13.548396,13.630759,13.571184,"1.4%"
+Dry Natural Gas,"Total Energy: Production: Dry Natural Gas",,"quads",,,,,,,
+Counterfactual Baseline case,"Total Energy: Production: Dry Natural Gas": Counterfactual Baseline case,AEO.2026.CB2026.SUP_PRD_TEN_NA_DNG_NA_USA_QBTU.A,"quads",40.560963,42.879963,46.551743,48.753288,52.14135,54.733475,"1.2%"
+High Zero-Carbon Technology Cost,"Total Energy: Production: Dry Natural Gas": High Zero-Carbon Technology Cost,AEO.2026.HIGHZTC.SUP_PRD_TEN_NA_DNG_NA_USA_QBTU.A,"quads",40.560608,42.845001,46.910332,49.289078,52.467529,55.148933,"1.2%"
+Low Zero-Carbon Technology Cost,"Total Energy: Production: Dry Natural Gas": Low Zero-Carbon Technology Cost,AEO.2026.LOWZTC.SUP_PRD_TEN_NA_DNG_NA_USA_QBTU.A,"quads",40.563457,42.761963,46.09174,47.09811,49.624546,50.200653,"0.9%"
+Coal,"Total Energy: Production: Coal",,"quads",,,,,,,
+Counterfactual Baseline case,"Total Energy: Production: Coal": Counterfactual Baseline case,AEO.2026.CB2026.SUP_PRD_TEN_NA_CL_NA_USA_QBTU.A,"quads",10.761737,8.525725,5.312304,4.657903,3.877812,3.59346,"-4.3%"
+High Zero-Carbon Technology Cost,"Total Energy: Production: Coal": High Zero-Carbon Technology Cost,AEO.2026.HIGHZTC.SUP_PRD_TEN_NA_CL_NA_USA_QBTU.A,"quads",10.762977,8.73665,5.47113,4.649858,3.939824,3.592472,"-4.3%"
+Low Zero-Carbon Technology Cost,"Total Energy: Production: Coal": Low Zero-Carbon Technology Cost,AEO.2026.LOWZTC.SUP_PRD_TEN_NA_CL_NA_USA_QBTU.A,"quads",10.762207,8.51656,5.054474,4.4647,3.767824,3.591165,"-4.3%"
+Nuclear / Uranium,"Total Energy: Production: Nuclear",,"quads",,,,,,,
+Counterfactual Baseline case,"Total Energy: Production: Nuclear": Counterfactual Baseline case,AEO.2026.CB2026.SUP_PRD_TEN_NA_NUC_NA_USA_QBTU.A,"quads",8.18765,8.373834,8.373577,8.373577,8.373578,8.373294,"0.1%"
+High Zero-Carbon Technology Cost,"Total Energy: Production: Nuclear": High Zero-Carbon Technology Cost,AEO.2026.HIGHZTC.SUP_PRD_TEN_NA_NUC_NA_USA_QBTU.A,"quads",8.18765,8.37375,8.373577,8.373578,8.373577,8.373294,"0.1%"
+Low Zero-Carbon Technology Cost,"Total Energy: Production: Nuclear": Low Zero-Carbon Technology Cost,AEO.2026.LOWZTC.SUP_PRD_TEN_NA_NUC_NA_USA_QBTU.A,"quads",8.187651,8.373843,8.364581,8.606585,8.34329,8.067057,"-0.1%"
+Conventional Hydroelectric Power,"Total Energy: Production: Hydropower",,"quads",,,,,,,
+Counterfactual Baseline case,"Total Energy: Production: Hydropower": Counterfactual Baseline case,AEO.2026.CB2026.SUP_PRD_TEN_NA_HYD_CNV_USA_QBTU.A,"quads",0.833391,0.942691,0.948875,0.949,0.950144,0.95011,"0.5%"
+High Zero-Carbon Technology Cost,"Total Energy: Production: Hydropower": High Zero-Carbon Technology Cost,AEO.2026.HIGHZTC.SUP_PRD_TEN_NA_HYD_CNV_USA_QBTU.A,"quads",0.833378,0.941014,0.945549,0.946507,0.946762,0.947465,"0.5%"
+Low Zero-Carbon Technology Cost,"Total Energy: Production: Hydropower": Low Zero-Carbon Technology Cost,AEO.2026.LOWZTC.SUP_PRD_TEN_NA_HYD_CNV_USA_QBTU.A,"quads",0.833373,0.941555,0.947477,0.948274,0.947097,0.946755,"0.5%"
+Biomass,"Total Energy: Production: Biomass",,"quads",,,,,,,
+Counterfactual Baseline case,"Total Energy: Production: Biomass": Counterfactual Baseline case,AEO.2026.CB2026.SUP_PRD_TEN_NA_BMS_NA_USA_QBTU.A,"quads",4.753609,4.734867,4.619613,4.66468,4.702348,4.868554,"0.1%"
+High Zero-Carbon Technology Cost,"Total Energy: Production: Biomass": High Zero-Carbon Technology Cost,AEO.2026.HIGHZTC.SUP_PRD_TEN_NA_BMS_NA_USA_QBTU.A,"quads",4.753613,4.623448,4.575476,4.644876,4.685068,4.850868,"0.1%"
+Low Zero-Carbon Technology Cost,"Total Energy: Production: Biomass": Low Zero-Carbon Technology Cost,AEO.2026.LOWZTC.SUP_PRD_TEN_NA_BMS_NA_USA_QBTU.A,"quads",4.753603,4.634926,4.712688,4.924292,4.884863,5.043523,"0.2%"
+Other Renewable Energy,"Total Energy: Production: Other Renewable Energy",,"quads",,,,,,,
+Counterfactual Baseline case,"Total Energy: Production: Other Renewable Energy": Counterfactual Baseline case,AEO.2026.CB2026.SUP_PRD_TEN_NA_PRE_NA_USA_QBTU.A,"quads",2.880705,4.653461,6.770176,7.660566,7.980086,8.16676,"4.3%"
+High Zero-Carbon Technology Cost,"Total Energy: Production: Other Renewable Energy": High Zero-Carbon Technology Cost,AEO.2026.HIGHZTC.SUP_PRD_TEN_NA_PRE_NA_USA_QBTU.A,"quads",2.88071,4.575665,6.422143,7.42961,7.664279,7.801525,"4.1%"
+Low Zero-Carbon Technology Cost,"Total Energy: Production: Other Renewable Energy": Low Zero-Carbon Technology Cost,AEO.2026.LOWZTC.SUP_PRD_TEN_NA_PRE_NA_USA_QBTU.A,"quads",2.88071,4.679991,7.203752,8.822959,9.870122,10.945726,"5.5%"
+Other,"Total Energy: Production: Other",,"quads",,,,,,,
+Counterfactual Baseline case,"Total Energy: Production: Other": Counterfactual Baseline case,AEO.2026.CB2026.SUP_PRD_TEN_NA_OTH_NA_USA_QBTU.A,"quads",1.597606,0.602155,0.512244,0.489373,0.48301,0.508346,"-4.5%"
+High Zero-Carbon Technology Cost,"Total Energy: Production: Other": High Zero-Carbon Technology Cost,AEO.2026.HIGHZTC.SUP_PRD_TEN_NA_OTH_NA_USA_QBTU.A,"quads",1.597606,0.601762,0.507962,0.488023,0.493343,0.498631,"-4.6%"
+Low Zero-Carbon Technology Cost,"Total Energy: Production: Other": Low Zero-Carbon Technology Cost,AEO.2026.LOWZTC.SUP_PRD_TEN_NA_OTH_NA_USA_QBTU.A,"quads",1.598015,0.60216,0.511588,0.488379,0.500212,0.501781,"-4.5%"
+Total,"Total Energy: Production: Total",,"quads",,,,,,,
+Counterfactual Baseline case,"Total Energy: Production: Total": Counterfactual Baseline case,AEO.2026.CB2026.SUP_PRD_TEN_NA_TOT_NA_USA_QBTU.A,"quads",107.290909,109.699875,111.872681,114.983086,119.148262,121.169159,"0.5%"
+High Zero-Carbon Technology Cost,"Total Energy: Production: Total": High Zero-Carbon Technology Cost,AEO.2026.HIGHZTC.SUP_PRD_TEN_NA_TOT_NA_USA_QBTU.A,"quads",107.291801,109.689804,112.122627,115.31073,119.21579,121.273552,"0.5%"
+Low Zero-Carbon Technology Cost,"Total Energy: Production: Total": Low Zero-Carbon Technology Cost,AEO.2026.LOWZTC.SUP_PRD_TEN_NA_TOT_NA_USA_QBTU.A,"quads",107.305504,109.547241,111.763794,114.679153,117.967834,118.310982,"0.4%"
+Imports,,,,,,,,,,
+Crude Oil,"Total Energy: Imports: Crude Oil",,"quads",,,,,,,
+Counterfactual Baseline case,"Total Energy: Imports: Crude Oil": Counterfactual Baseline case,AEO.2026.CB2026.TRAD_IMP_TEN_NA_CR_NA_USA_QBTU.A,"quads",13.255006,13.218298,15.337398,15.296943,14.587667,15.305886,"0.6%"
+High Zero-Carbon Technology Cost,"Total Energy: Imports: Crude Oil": High Zero-Carbon Technology Cost,AEO.2026.HIGHZTC.TRAD_IMP_TEN_NA_CR_NA_USA_QBTU.A,"quads",13.254951,13.361458,15.329078,15.216464,15.080843,15.088949,"0.5%"
+Low Zero-Carbon Technology Cost,"Total Energy: Imports: Crude Oil": Low Zero-Carbon Technology Cost,AEO.2026.LOWZTC.TRAD_IMP_TEN_NA_CR_NA_USA_QBTU.A,"quads",13.254772,13.403963,15.316098,15.073825,15.02222,15.321587,"0.6%"
+Petroleum and Other Liquids,"Total Energy: Imports: Liquid Fuels",,"quads",,,,,,,
+Counterfactual Baseline case,"Total Energy: Imports: Liquid Fuels": Counterfactual Baseline case,AEO.2026.CB2026.TRAD_IMP_TEN_NA_LFL_NA_USA_QBTU.A,"quads",3.506377,3.375459,3.15733,3.114707,3.127891,3.077912,"-0.5%"
+High Zero-Carbon Technology Cost,"Total Energy: Imports: Liquid Fuels": High Zero-Carbon Technology Cost,AEO.2026.HIGHZTC.TRAD_IMP_TEN_NA_LFL_NA_USA_QBTU.A,"quads",3.506377,3.378792,3.170178,3.115326,3.143865,3.080064,"-0.5%"
+Low Zero-Carbon Technology Cost,"Total Energy: Imports: Liquid Fuels": Low Zero-Carbon Technology Cost,AEO.2026.LOWZTC.TRAD_IMP_TEN_NA_LFL_NA_USA_QBTU.A,"quads",3.506377,3.379566,3.162705,3.116113,3.136305,3.079364,"-0.5%"
+Natural Gas,"Total Energy: Imports: Natural Gas",,"quads",,,,,,,
+Counterfactual Baseline case,"Total Energy: Imports: Natural Gas": Counterfactual Baseline case,AEO.2026.CB2026.TRAD_IMP_TEN_NA_NG_NA_USA_QBTU.A,"quads",3.260926,3.014358,2.228828,2.389855,2.451039,2.80473,"-0.6%"
+High Zero-Carbon Technology Cost,"Total Energy: Imports: Natural Gas": High Zero-Carbon Technology Cost,AEO.2026.HIGHZTC.TRAD_IMP_TEN_NA_NG_NA_USA_QBTU.A,"quads",3.261383,3.001338,2.239655,2.374561,2.449576,2.781851,"-0.6%"
+Low Zero-Carbon Technology Cost,"Total Energy: Imports: Natural Gas": Low Zero-Carbon Technology Cost,AEO.2026.LOWZTC.TRAD_IMP_TEN_NA_NG_NA_USA_QBTU.A,"quads",3.258634,3.041752,2.19744,2.350782,2.386822,2.770575,"-0.6%"
+Other,"Total Energy: Imports: Other",,"quads",,,,,,,
+Counterfactual Baseline case,"Total Energy: Imports: Other": Counterfactual Baseline case,AEO.2026.CB2026.TRAD_IMP_TEN_NA_OTH_NA_USA_QBTU.A,"quads",0.094426,0.293455,0.317253,0.308381,0.276023,0.224817,"3.5%"
+High Zero-Carbon Technology Cost,"Total Energy: Imports: Other": High Zero-Carbon Technology Cost,AEO.2026.HIGHZTC.TRAD_IMP_TEN_NA_OTH_NA_USA_QBTU.A,"quads",0.094426,0.295284,0.317588,0.308492,0.276112,0.224817,"3.5%"
+Low Zero-Carbon Technology Cost,"Total Energy: Imports: Other": Low Zero-Carbon Technology Cost,AEO.2026.LOWZTC.TRAD_IMP_TEN_NA_OTH_NA_USA_QBTU.A,"quads",0.094426,0.29532,0.314635,0.307803,0.275848,0.216758,"3.4%"
+Total,"Total Energy: Imports: Total",,"quads",,,,,,,
+Counterfactual Baseline case,"Total Energy: Imports: Total": Counterfactual Baseline case,AEO.2026.CB2026.TRAD_IMP_TEN_NA_TOT_NA_USA_QBTU.A,"quads",20.116735,19.901571,21.04081,21.109886,20.442619,21.413345,"0.3%"
+High Zero-Carbon Technology Cost,"Total Energy: Imports: Total": High Zero-Carbon Technology Cost,AEO.2026.HIGHZTC.TRAD_IMP_TEN_NA_TOT_NA_USA_QBTU.A,"quads",20.117138,20.036873,21.056499,21.014843,20.950396,21.17568,"0.2%"
+Low Zero-Carbon Technology Cost,"Total Energy: Imports: Total": Low Zero-Carbon Technology Cost,AEO.2026.LOWZTC.TRAD_IMP_TEN_NA_TOT_NA_USA_QBTU.A,"quads",20.114212,20.120602,20.990877,20.848524,20.821196,21.388285,"0.2%"
+Exports,,,,,,,,,,
+Petroleum and Other Liquids,"Total Energy: Exports: Petroleum",,"quads",,,,,,,
+Counterfactual Baseline case,"Total Energy: Exports: Petroleum": Counterfactual Baseline case,AEO.2026.CB2026.TRAD_EXP_TEN_NA_PET_NA_USA_QBTU.A,"quads",20.072178,22.167023,26.523422,28.675236,30.177338,30.450104,"1.7%"
+High Zero-Carbon Technology Cost,"Total Energy: Exports: Petroleum": High Zero-Carbon Technology Cost,AEO.2026.HIGHZTC.TRAD_EXP_TEN_NA_PET_NA_USA_QBTU.A,"quads",20.073519,22.167372,26.551561,28.682632,30.628477,30.333693,"1.7%"
+Low Zero-Carbon Technology Cost,"Total Energy: Exports: Petroleum": Low Zero-Carbon Technology Cost,AEO.2026.LOWZTC.TRAD_EXP_TEN_NA_PET_NA_USA_QBTU.A,"quads",20.073755,22.230961,26.473927,28.430794,30.002686,29.62327,"1.6%"
+Natural Gas,"Total Energy: Exports: Natural Gas",,"quads",,,,,,,
+Counterfactual Baseline case,"Total Energy: Exports: Natural Gas": Counterfactual Baseline case,AEO.2026.CB2026.TRAD_EXP_TEN_NA_NG_NA_USA_QBTU.A,"quads",8.975659,12.253229,13.959843,14.517134,15.302746,15.96717,"2.3%"
+High Zero-Carbon Technology Cost,"Total Energy: Exports: Natural Gas": High Zero-Carbon Technology Cost,AEO.2026.HIGHZTC.TRAD_EXP_TEN_NA_NG_NA_USA_QBTU.A,"quads",8.975658,12.159904,13.862387,14.402837,14.882353,15.561737,"2.2%"
+Low Zero-Carbon Technology Cost,"Total Energy: Exports: Natural Gas": Low Zero-Carbon Technology Cost,AEO.2026.LOWZTC.TRAD_EXP_TEN_NA_NG_NA_USA_QBTU.A,"quads",8.975647,12.260685,14.162628,15.163856,16.320368,17.184349,"2.6%"
+Coal,"Total Energy: Exports: Coal",,"quads",,,,,,,
+Counterfactual Baseline case,"Total Energy: Exports: Coal": Counterfactual Baseline case,AEO.2026.CB2026.TRAD_EXP_TEN_NA_CL_NA_USA_QBTU.A,"quads",2.461454,2.886292,3.127396,3.149484,3.108285,3.034203,"0.8%"
+High Zero-Carbon Technology Cost,"Total Energy: Exports: Coal": High Zero-Carbon Technology Cost,AEO.2026.HIGHZTC.TRAD_EXP_TEN_NA_CL_NA_USA_QBTU.A,"quads",2.4627,2.88629,3.127398,3.149451,3.108233,3.034203,"0.8%"
+Low Zero-Carbon Technology Cost,"Total Energy: Exports: Coal": Low Zero-Carbon Technology Cost,AEO.2026.LOWZTC.TRAD_EXP_TEN_NA_CL_NA_USA_QBTU.A,"quads",2.461923,2.88629,3.127403,3.149437,3.108236,3.034203,"0.8%"
+Total,"Total Energy: Exports: Total",,"quads",,,,,,,
+Counterfactual Baseline case,"Total Energy: Exports: Total": Counterfactual Baseline case,AEO.2026.CB2026.TRAD_EXP_TEN_NA_TOT_NA_USA_QBTU.A,"quads",31.509291,37.306541,43.610661,46.34185,48.588367,49.451477,"1.8%"
+High Zero-Carbon Technology Cost,"Total Energy: Exports: Total": High Zero-Carbon Technology Cost,AEO.2026.HIGHZTC.TRAD_EXP_TEN_NA_TOT_NA_USA_QBTU.A,"quads",31.511877,37.21357,43.541348,46.234921,48.619064,48.929634,"1.8%"
+Low Zero-Carbon Technology Cost,"Total Energy: Exports: Total": Low Zero-Carbon Technology Cost,AEO.2026.LOWZTC.TRAD_EXP_TEN_NA_TOT_NA_USA_QBTU.A,"quads",31.511326,37.377937,43.763958,46.744087,49.431286,49.84182,"1.9%"
+Discrepancy,"Total Energy: Discrepancy",,"quads",,,,,,,
+Counterfactual Baseline case,"Total Energy: Discrepancy": Counterfactual Baseline case,AEO.2026.CB2026.UNC_NA_TEN_NA_DESCR_NA_USA_QBTU.A,"quads",0.606798,-0.21859,-0.170879,-0.018929,-0.115643,-0.066711,"- -"
+High Zero-Carbon Technology Cost,"Total Energy: Discrepancy": High Zero-Carbon Technology Cost,AEO.2026.HIGHZTC.UNC_NA_TEN_NA_DESCR_NA_USA_QBTU.A,"quads",0.605436,0.010872,-0.118103,0.192085,0.16423,0.055351,"-9.1%"
+Low Zero-Carbon Technology Cost,"Total Energy: Discrepancy": Low Zero-Carbon Technology Cost,AEO.2026.LOWZTC.UNC_NA_TEN_NA_DESCR_NA_USA_QBTU.A,"quads",0.616528,-0.037464,0.140385,0.180931,0.184689,-0.036537,"- -"
+Consumption,,,,,,,,,,
+Petroleum and Other Liquids,"Total Energy: Use: Liquid Fuels",,"quads",,,,,,,
+Counterfactual Baseline case,"Total Energy: Use: Liquid Fuels": Counterfactual Baseline case,AEO.2026.CB2026.CNSM_USE_TEN_NA_LFL_NA_USA_QBTU.A,"quads",37.415333,36.309612,33.579506,31.799593,30.992764,30.793692,"-0.8%"
+High Zero-Carbon Technology Cost,"Total Energy: Use: Liquid Fuels": High Zero-Carbon Technology Cost,AEO.2026.HIGHZTC.CNSM_USE_TEN_NA_LFL_NA_USA_QBTU.A,"quads",37.415329,36.350655,33.549164,31.759239,30.977087,30.764898,"-0.8%"
+Low Zero-Carbon Technology Cost,"Total Energy: Use: Liquid Fuels": Low Zero-Carbon Technology Cost,AEO.2026.LOWZTC.CNSM_USE_TEN_NA_LFL_NA_USA_QBTU.A,"quads",37.415325,36.344013,33.563446,31.761868,30.953344,30.678093,"-0.8%"
+Natural Gas,"Total Energy: Use: Natural Gas",,"quads",,,,,,,
+Counterfactual Baseline case,"Total Energy: Use: Natural Gas": Counterfactual Baseline case,AEO.2026.CB2026.CNSM_USE_TEN_NA_NG_NA_USA_QBTU.A,"quads",34.311832,33.050011,34.174107,36.007229,38.608917,40.823772,"0.7%"
+High Zero-Carbon Technology Cost,"Total Energy: Use: Natural Gas": High Zero-Carbon Technology Cost,AEO.2026.HIGHZTC.CNSM_USE_TEN_NA_NG_NA_USA_QBTU.A,"quads",34.311913,32.973686,34.71106,36.4389,39.162369,41.505573,"0.8%"
+Low Zero-Carbon Technology Cost,"Total Energy: Use: Natural Gas": Low Zero-Carbon Technology Cost,AEO.2026.LOWZTC.CNSM_USE_TEN_NA_NG_NA_USA_QBTU.A,"quads",34.312168,32.902737,33.306309,33.416847,34.770817,35.001694,"0.1%"
+Coal,"Total Energy: Use: Coal",,"quads",,,,,,,
+Counterfactual Baseline case,"Total Energy: Use: Coal": Counterfactual Baseline case,AEO.2026.CB2026.CNSM_USE_TEN_NA_CL_NA_USA_QBTU.A,"quads",8.312329,5.648995,2.178451,1.51435,0.773897,0.566108,"-10.2%"
+High Zero-Carbon Technology Cost,"Total Energy: Use: Coal": High Zero-Carbon Technology Cost,AEO.2026.HIGHZTC.CNSM_USE_TEN_NA_CL_NA_USA_QBTU.A,"quads",8.312325,5.864034,2.351274,1.506424,0.838187,0.566034,"-10.2%"
+Low Zero-Carbon Technology Cost,"Total Energy: Use: Coal": Low Zero-Carbon Technology Cost,AEO.2026.LOWZTC.CNSM_USE_TEN_NA_CL_NA_USA_QBTU.A,"quads",8.31233,5.650354,1.925773,1.321542,0.666531,0.564179,"-10.2%"
+Nuclear / Uranium,"Total Energy: Use: Nuclear",,"quads",,,,,,,
+Counterfactual Baseline case,"Total Energy: Use: Nuclear": Counterfactual Baseline case,AEO.2026.CB2026.CNSM_USE_TEN_NA_NUC_NA_USA_QBTU.A,"quads",8.18765,8.373834,8.373577,8.373577,8.373578,8.373294,"0.1%"
+High Zero-Carbon Technology Cost,"Total Energy: Use: Nuclear": High Zero-Carbon Technology Cost,AEO.2026.HIGHZTC.CNSM_USE_TEN_NA_NUC_NA_USA_QBTU.A,"quads",8.18765,8.37375,8.373577,8.373578,8.373577,8.373294,"0.1%"
+Low Zero-Carbon Technology Cost,"Total Energy: Use: Nuclear": Low Zero-Carbon Technology Cost,AEO.2026.LOWZTC.CNSM_USE_TEN_NA_NUC_NA_USA_QBTU.A,"quads",8.187651,8.373843,8.364581,8.606585,8.34329,8.067057,"-0.1%"
+Conventional Hydroelectric Power,"Total Energy: Use: Hydropower",,"quads",,,,,,,
+Counterfactual Baseline case,"Total Energy: Use: Hydropower": Counterfactual Baseline case,AEO.2026.CB2026.CNSM_USE_TEN_NA_HYD_CNV_USA_QBTU.A,"quads",0.833391,0.942691,0.948875,0.949,0.950144,0.95011,"0.5%"
+High Zero-Carbon Technology Cost,"Total Energy: Use: Hydropower": High Zero-Carbon Technology Cost,AEO.2026.HIGHZTC.CNSM_USE_TEN_NA_HYD_CNV_USA_QBTU.A,"quads",0.833378,0.941014,0.945549,0.946507,0.946762,0.947465,"0.5%"
+Low Zero-Carbon Technology Cost,"Total Energy: Use: Hydropower": Low Zero-Carbon Technology Cost,AEO.2026.LOWZTC.CNSM_USE_TEN_NA_HYD_CNV_USA_QBTU.A,"quads",0.833373,0.941555,0.947477,0.948274,0.947097,0.946755,"0.5%"
+Biomass,"Total Energy: Use: Biomass",,"quads",,,,,,,
+Counterfactual Baseline case,"Total Energy: Use: Biomass": Counterfactual Baseline case,AEO.2026.CB2026.CNSM_USE_TEN_NA_BMS_NA_USA_QBTU.A,"quads",2.925742,2.907497,2.778086,2.794357,2.794131,2.914278,"-0.0%"
+High Zero-Carbon Technology Cost,"Total Energy: Use: Biomass": High Zero-Carbon Technology Cost,AEO.2026.HIGHZTC.CNSM_USE_TEN_NA_BMS_NA_USA_QBTU.A,"quads",2.925747,2.796052,2.733949,2.774548,2.776839,2.896526,"-0.0%"
+Low Zero-Carbon Technology Cost,"Total Energy: Use: Biomass": Low Zero-Carbon Technology Cost,AEO.2026.LOWZTC.CNSM_USE_TEN_NA_BMS_NA_USA_QBTU.A,"quads",2.925736,2.807529,2.871434,3.054295,2.976991,3.089692,"0.2%"
+Other Renewable Energy,"Total Energy: Use: Other Renewable Energy",,"quads",,,,,,,
+Counterfactual Baseline case,"Total Energy: Use: Other Renewable Energy": Counterfactual Baseline case,AEO.2026.CB2026.CNSM_USE_TEN_NA_PRE_NA_USA_QBTU.A,"quads",2.880705,4.653461,6.770176,7.660566,7.980086,8.16676,"4.3%"
+High Zero-Carbon Technology Cost,"Total Energy: Use: Other Renewable Energy": High Zero-Carbon Technology Cost,AEO.2026.HIGHZTC.CNSM_USE_TEN_NA_PRE_NA_USA_QBTU.A,"quads",2.88071,4.575665,6.422143,7.42961,7.664279,7.801525,"4.1%"
+Low Zero-Carbon Technology Cost,"Total Energy: Use: Other Renewable Energy": Low Zero-Carbon Technology Cost,AEO.2026.LOWZTC.CNSM_USE_TEN_NA_PRE_NA_USA_QBTU.A,"quads",2.88071,4.679991,7.203752,8.822959,9.870122,10.945726,"5.5%"
+Other,"Total Energy: Use: Other",,"quads",,,,,,,
+Counterfactual Baseline case,"Total Energy: Use: Other": Counterfactual Baseline case,AEO.2026.CB2026.CNSM_USE_TEN_NA_OTH_NA_USA_QBTU.A,"quads",0.424569,0.627414,0.670929,0.671382,0.644636,0.609725,"1.5%"
+High Zero-Carbon Technology Cost,"Total Energy: Use: Other": High Zero-Carbon Technology Cost,AEO.2026.HIGHZTC.CNSM_USE_TEN_NA_OTH_NA_USA_QBTU.A,"quads",0.424569,0.627381,0.669167,0.669755,0.643785,0.608944,"1.5%"
+Low Zero-Carbon Technology Cost,"Total Energy: Use: Other": Low Zero-Carbon Technology Cost,AEO.2026.LOWZTC.CNSM_USE_TEN_NA_OTH_NA_USA_QBTU.A,"quads",0.424569,0.62736,0.667558,0.670293,0.644856,0.600794,"1.4%"
+Total,"Total Energy: Use: Total",,"quads",,,,,,,
+Counterfactual Baseline case,"Total Energy: Use: Total": Counterfactual Baseline case,AEO.2026.CB2026.CNSM_USE_TEN_NA_TOT_NA_USA_QBTU.A,"quads",95.291557,92.513496,89.473709,89.77005,91.118156,93.197739,"-0.1%"
+High Zero-Carbon Technology Cost,"Total Energy: Use: Total": High Zero-Carbon Technology Cost,AEO.2026.HIGHZTC.CNSM_USE_TEN_NA_TOT_NA_USA_QBTU.A,"quads",95.291626,92.502235,89.755882,89.898567,91.382889,93.464249,"-0.1%"
+Low Zero-Carbon Technology Cost,"Total Energy: Use: Total": Low Zero-Carbon Technology Cost,AEO.2026.LOWZTC.CNSM_USE_TEN_NA_TOT_NA_USA_QBTU.A,"quads",95.291862,92.32737,88.850327,88.602661,89.173058,89.893982,"-0.2%"
+Prices (2025 dollars per unit),,,,,,,,,,
+Brent Spot Price (dollars per barrel),"Total Energy: Real Prices: Brent",,"2025 $/b",,,,,,,
+Counterfactual Baseline case,"Total Energy: Real Prices: Brent": Counterfactual Baseline case,AEO.2026.CB2026.PRCE_RLP_TEN_NA_BRN_NA_USA_Y13DLRPBBL.A,"2025 $/b",68.758003,67.168015,71.79158,76.019547,81.29702,86.927704,"0.9%"
+High Zero-Carbon Technology Cost,"Total Energy: Real Prices: Brent": High Zero-Carbon Technology Cost,AEO.2026.HIGHZTC.PRCE_RLP_TEN_NA_BRN_NA_USA_Y13DLRPBBL.A,"2025 $/b",68.758003,67.546982,72.118385,75.631516,80.733414,86.383308,"0.9%"
+Low Zero-Carbon Technology Cost,"Total Energy: Real Prices: Brent": Low Zero-Carbon Technology Cost,AEO.2026.LOWZTC.PRCE_RLP_TEN_NA_BRN_NA_USA_Y13DLRPBBL.A,"2025 $/b",68.758003,67.615166,72.263321,75.725166,81.43103,87.46756,"1.0%"
+West Texas Intermediate Spot Price (dollars per barrel),"Total Energy: Real Prices: West Texas Intermediate",,"2025 $/b",,,,,,,
+Counterfactual Baseline case,"Total Energy: Real Prices: West Texas Intermediate": Counterfactual Baseline case,AEO.2026.CB2026.PRCE_RLP_TEN_NA_WTI_NA_USA_Y13DLRPBBL.A,"2025 $/b",65.148003,65.117981,68.21875,72.12532,77.335464,83.599159,"1.0%"
+High Zero-Carbon Technology Cost,"Total Energy: Real Prices: West Texas Intermediate": High Zero-Carbon Technology Cost,AEO.2026.HIGHZTC.PRCE_RLP_TEN_NA_WTI_NA_USA_Y13DLRPBBL.A,"2025 $/b",65.148003,65.455238,68.768761,71.795464,76.64138,83.065529,"1.0%"
+Low Zero-Carbon Technology Cost,"Total Energy: Real Prices: West Texas Intermediate": Low Zero-Carbon Technology Cost,AEO.2026.LOWZTC.PRCE_RLP_TEN_NA_WTI_NA_USA_Y13DLRPBBL.A,"2025 $/b",65.148003,65.478058,68.726974,71.859543,77.144882,84.135864,"1.0%"
+Natural Gas at Henry Hub (dollars per MMBtu),"Total Energy: Real Prices: Gas Price at Henry Hub",,"2025 $/MMBtu",,,,,,,
+Counterfactual Baseline case,"Total Energy: Real Prices: Gas Price at Henry Hub": Counterfactual Baseline case,AEO.2026.CB2026.PRCE_RLP_TEN_NA_HHP_NA_USA_Y13DLRPMMBTU.A,"2025 $/MMBtu",3.467205,4.476052,5.049441,5.35787,4.996877,4.636305,"1.2%"
+High Zero-Carbon Technology Cost,"Total Energy: Real Prices: Gas Price at Henry Hub": High Zero-Carbon Technology Cost,AEO.2026.HIGHZTC.PRCE_RLP_TEN_NA_HHP_NA_USA_Y13DLRPMMBTU.A,"2025 $/MMBtu",3.467234,4.340984,5.250583,5.416241,5.042354,4.658864,"1.2%"
+Low Zero-Carbon Technology Cost,"Total Energy: Real Prices: Gas Price at Henry Hub": Low Zero-Carbon Technology Cost,AEO.2026.LOWZTC.PRCE_RLP_TEN_NA_HHP_NA_USA_Y13DLRPMMBTU.A,"2025 $/MMBtu",3.46813,4.400257,5.009689,5.177292,4.670078,4.420742,"1.0%"
+Coal, Minemouth (dollars per ton),"Total Energy: Real Prices: Coal at Minemouth",,"2025 $/ton",,,,,,,
+Counterfactual Baseline case,"Total Energy: Real Prices: Coal at Minemouth": Counterfactual Baseline case,AEO.2026.CB2026.PRCE_RLP_TEN_NA_CMN_NA_USA_Y13DLRPTN.A,"2025 $/ton",49.66497,54.694645,81.31324,89.216583,94.648766,96.68644,"2.7%"
+High Zero-Carbon Technology Cost,"Total Energy: Real Prices: Coal at Minemouth": High Zero-Carbon Technology Cost,AEO.2026.HIGHZTC.PRCE_RLP_TEN_NA_CMN_NA_USA_Y13DLRPTN.A,"2025 $/ton",49.765629,53.635723,78.722687,89.044899,94.403053,96.640526,"2.7%"
+Low Zero-Carbon Technology Cost,"Total Energy: Real Prices: Coal at Minemouth": Low Zero-Carbon Technology Cost,AEO.2026.LOWZTC.PRCE_RLP_TEN_NA_CMN_NA_USA_Y13DLRPTN.A,"2025 $/ton",49.693764,54.722713,83.070549,89.885941,95.838615,96.226929,"2.7%"
+Coal, Minemouth (dollars per MMBtu),"Total Energy: Real Prices: Coal Minemouth",,"2025 $/MMBtu",,,,,,,
+Counterfactual Baseline case,"Total Energy: Real Prices: Coal Minemouth": Counterfactual Baseline case,AEO.2026.CB2026.PRCE_RLP_TEN_NA_CMN_NA_USA_Y13DLRPMMBTU.A,"2025 $/MMBtu",2.369421,2.552572,3.358513,3.54823,3.68698,3.736401,"1.8%"
+High Zero-Carbon Technology Cost,"Total Energy: Real Prices: Coal Minemouth": High Zero-Carbon Technology Cost,AEO.2026.HIGHZTC.PRCE_RLP_TEN_NA_CMN_NA_USA_Y13DLRPMMBTU.A,"2025 $/MMBtu",2.372882,2.51662,3.289029,3.548522,3.676684,3.734644,"1.8%"
+Low Zero-Carbon Technology Cost,"Total Energy: Real Prices: Coal Minemouth": Low Zero-Carbon Technology Cost,AEO.2026.LOWZTC.PRCE_RLP_TEN_NA_CMN_NA_USA_Y13DLRPMMBTU.A,"2025 $/MMBtu",2.370679,2.555203,3.419198,3.578152,3.715469,3.71816,"1.8%"
+Coal, Delivered (dollars per MMBtu),"Total Energy: Real Prices: Delivered Coal",,"2025 $/MMBtu",,,,,,,
+Counterfactual Baseline case,"Total Energy: Real Prices: Delivered Coal": Counterfactual Baseline case,AEO.2026.CB2026.PRCE_RLP_TEN_NA_DCL_NA_USA_Y13DLRPMMBTU.A,"2025 $/MMBtu",2.825505,2.846142,3.357144,3.642439,4.347449,4.7761,"2.1%"
+High Zero-Carbon Technology Cost,"Total Energy: Real Prices: Delivered Coal": High Zero-Carbon Technology Cost,AEO.2026.HIGHZTC.PRCE_RLP_TEN_NA_DCL_NA_USA_Y13DLRPMMBTU.A,"2025 $/MMBtu",2.827753,2.824442,3.277809,3.645365,4.171951,4.769889,"2.1%"
+Low Zero-Carbon Technology Cost,"Total Energy: Real Prices: Delivered Coal": Low Zero-Carbon Technology Cost,AEO.2026.LOWZTC.PRCE_RLP_TEN_NA_DCL_NA_USA_Y13DLRPMMBTU.A,"2025 $/MMBtu",2.826202,2.847423,3.472461,3.808067,4.663786,4.772645,"2.1%"
+Electricity (cents per kilowatthour),"Total Energy: Real Prices: Electricity",,"2025 cents/kWh",,,,,,,
+Counterfactual Baseline case,"Total Energy: Real Prices: Electricity": Counterfactual Baseline case,AEO.2026.CB2026.PRCE_RLP_TEN_NA_ELC_NA_USA_Y13CNTPKWH.A,"2025 cents/kWh",13.537404,13.139533,13.632535,13.956967,13.981838,14.04584,"0.1%"
+High Zero-Carbon Technology Cost,"Total Energy: Real Prices: Electricity": High Zero-Carbon Technology Cost,AEO.2026.HIGHZTC.PRCE_RLP_TEN_NA_ELC_NA_USA_Y13CNTPKWH.A,"2025 cents/kWh",13.533119,13.0349,13.781221,14.014295,14.117238,14.068438,"0.2%"
+Low Zero-Carbon Technology Cost,"Total Energy: Real Prices: Electricity": Low Zero-Carbon Technology Cost,AEO.2026.LOWZTC.PRCE_RLP_TEN_NA_ELC_NA_USA_Y13CNTPKWH.A,"2025 cents/kWh",13.533124,13.042019,13.4007,13.482509,13.407724,13.401458,"-0.0%"
+Prices (nominal dollars per unit),,,,,,,,,,
+Brent Spot Price (dollars per barrel),"Total Energy: Nominal Prices: Brent",,"nom $/b",,,,,,,
+Counterfactual Baseline case,"Total Energy: Nominal Prices: Brent": Counterfactual Baseline case,AEO.2026.CB2026.PRCE_NOMP_TEN_NA_BRN_NA_USA_NDLRPBRL.A,"nom $/b",68.758003,74.840385,88.94075,104.040672,122.506973,143.375107,"3.0%"
+High Zero-Carbon Technology Cost,"Total Energy: Nominal Prices: Brent": High Zero-Carbon Technology Cost,AEO.2026.HIGHZTC.PRCE_NOMP_TEN_NA_BRN_NA_USA_NDLRPBRL.A,"nom $/b",68.758003,75.23101,89.482964,103.726288,121.867577,142.662292,"3.0%"
+Low Zero-Carbon Technology Cost,"Total Energy: Nominal Prices: Brent": Low Zero-Carbon Technology Cost,AEO.2026.LOWZTC.PRCE_NOMP_TEN_NA_BRN_NA_USA_NDLRPBRL.A,"nom $/b",68.758003,75.302895,89.594185,103.77346,122.837692,144.435562,"3.0%"
+West Texas Intermediate Spot Price (dollars per barrel),"Total Energy: Nominal Prices: West Texas Intermediate",,"nom $/b",,,,,,,
+Counterfactual Baseline case,"Total Energy: Nominal Prices: West Texas Intermediate": Counterfactual Baseline case,AEO.2026.CB2026.PRCE_NOMP_TEN_NA_WTI_NA_USA_NDLRPBRL.A,"nom $/b",65.148003,72.55619,84.514465,98.711014,116.537277,137.885147,"3.0%"
+High Zero-Carbon Technology Cost,"Total Energy: Nominal Prices: West Texas Intermediate": High Zero-Carbon Technology Cost,AEO.2026.HIGHZTC.PRCE_NOMP_TEN_NA_WTI_NA_USA_NDLRPBRL.A,"nom $/b",65.148003,72.901314,85.32682,98.465271,115.690628,137.182983,"3.0%"
+Low Zero-Carbon Technology Cost,"Total Energy: Nominal Prices: West Texas Intermediate": Low Zero-Carbon Technology Cost,AEO.2026.LOWZTC.PRCE_NOMP_TEN_NA_WTI_NA_USA_NDLRPBRL.A,"nom $/b",65.148003,72.922798,85.209724,98.476028,116.372093,138.933914,"3.1%"
+Natural Gas at Henry Hub (dollars per MMBtu),"Total Energy: Nominal Prices: Gas Price at Henry Hub",,"nom $/MMBtu",,,,,,,
+Counterfactual Baseline case,"Total Energy: Nominal Prices: Gas Price at Henry Hub": Counterfactual Baseline case,AEO.2026.CB2026.PRCE_NOMP_TEN_NA_HHP_NA_USA_NDLRPMBTU.A,"nom $/MMBtu",3.467205,4.987336,6.255623,7.332803,7.529825,7.646938,"3.2%"
+High Zero-Carbon Technology Cost,"Total Energy: Nominal Prices: Gas Price at Henry Hub": High Zero-Carbon Technology Cost,AEO.2026.HIGHZTC.PRCE_NOMP_TEN_NA_HHP_NA_USA_NDLRPMBTU.A,"nom $/MMBtu",3.467234,4.834808,6.514812,7.428208,7.611464,7.694127,"3.2%"
+Low Zero-Carbon Technology Cost,"Total Energy: Nominal Prices: Gas Price at Henry Hub": Low Zero-Carbon Technology Cost,AEO.2026.LOWZTC.PRCE_NOMP_TEN_NA_HHP_NA_USA_NDLRPMBTU.A,"nom $/MMBtu",3.46813,4.900558,6.21116,7.094941,7.044755,7.299989,"3.0%"
+Coal, Minemouth (dollars per ton),"Total Energy: Nominal Prices: Coal at Minemouth",,"nom $/ton",,,,,,,
+Counterfactual Baseline case,"Total Energy: Nominal Prices: Coal at Minemouth": Counterfactual Baseline case,AEO.2026.CB2026.PRCE_NOMP_TEN_NA_CAM_NA_USA_NDLRPTON.A,"nom $/ton",49.66497,60.942226,100.736893,122.102188,142.626801,159.470779,"4.8%"
+High Zero-Carbon Technology Cost,"Total Energy: Nominal Prices: Coal at Minemouth": High Zero-Carbon Technology Cost,AEO.2026.HIGHZTC.PRCE_NOMP_TEN_NA_CAM_NA_USA_NDLRPTON.A,"nom $/ton",49.765629,59.737232,97.677444,122.122337,142.501984,159.602112,"4.8%"
+Low Zero-Carbon Technology Cost,"Total Energy: Nominal Prices: Coal at Minemouth": Low Zero-Carbon Technology Cost,AEO.2026.LOWZTC.PRCE_NOMP_TEN_NA_CAM_NA_USA_NDLRPTON.A,"nom $/ton",49.693764,60.944592,102.993309,123.179329,144.57135,158.899948,"4.8%"
+Coal, Minemouth (dollars per MMBtu),"Total Energy: Nominal Prices: Coal Minemouth",,"nom $/MMBtu",,,,,,,
+Counterfactual Baseline case,"Total Energy: Nominal Prices: Coal Minemouth": Counterfactual Baseline case,AEO.2026.CB2026.PRCE_NOMP_TEN_NA_CMN_NA_USA_NDLRPMBTU.A,"nom $/MMBtu",2.369421,2.844143,4.160776,4.856122,5.555932,6.162673,"3.9%"
+High Zero-Carbon Technology Cost,"Total Energy: Nominal Prices: Coal Minemouth": High Zero-Carbon Technology Cost,AEO.2026.HIGHZTC.PRCE_NOMP_TEN_NA_CMN_NA_USA_NDLRPMBTU.A,"nom $/MMBtu",2.372882,2.802907,4.080958,4.866689,5.549976,6.167776,"3.9%"
+Low Zero-Carbon Technology Cost,"Total Energy: Nominal Prices: Coal Minemouth": Low Zero-Carbon Technology Cost,AEO.2026.LOWZTC.PRCE_NOMP_TEN_NA_CMN_NA_USA_NDLRPMBTU.A,"nom $/MMBtu",2.370679,2.845725,4.239223,4.903486,5.604739,6.139813,"3.9%"
+Coal, Delivered (dollars per MMBtu),"Total Energy: Nominal Prices: Delivered Coal",,"nom $/MMBtu",,,,,,,
+Counterfactual Baseline case,"Total Energy: Nominal Prices: Delivered Coal": Counterfactual Baseline case,AEO.2026.CB2026.PRCE_NOMP_TEN_NA_DCL_NA_USA_NDLRPMBTU.A,"nom $/MMBtu",2.825505,3.171247,4.15908,4.985057,6.551197,7.877511,"4.2%"
+High Zero-Carbon Technology Cost,"Total Energy: Nominal Prices: Delivered Coal": High Zero-Carbon Technology Cost,AEO.2026.HIGHZTC.PRCE_NOMP_TEN_NA_DCL_NA_USA_NDLRPMBTU.A,"nom $/MMBtu",2.827753,3.145746,4.067036,4.999506,6.297585,7.877487,"4.2%"
+Low Zero-Carbon Technology Cost,"Total Energy: Nominal Prices: Delivered Coal": Low Zero-Carbon Technology Cost,AEO.2026.LOWZTC.PRCE_NOMP_TEN_NA_DCL_NA_USA_NDLRPMBTU.A,"nom $/MMBtu",2.826202,3.17117,4.30526,5.218559,7.035263,7.881088,"4.2%"
+Electricity (cents per kilowatthour),"Total Energy: Nominal Prices: Electricity",,"nom cents/kWh",,,,,,,
+Counterfactual Baseline case,"Total Energy: Nominal Prices: Electricity": Counterfactual Baseline case,AEO.2026.CB2026.PRCE_NOMP_TEN_NA_ELC_NA_USA_NCNTPKWH.A,"nom cents/kWh",13.537404,14.640417,16.888998,19.101564,21.069317,23.166653,"2.2%"
+High Zero-Carbon Technology Cost,"Total Energy: Nominal Prices: Electricity": High Zero-Carbon Technology Cost,AEO.2026.HIGHZTC.PRCE_NOMP_TEN_NA_ELC_NA_USA_NCNTPKWH.A,"nom cents/kWh",13.533119,14.517728,17.099449,19.220173,21.310057,23.234066,"2.2%"
+Low Zero-Carbon Technology Cost,"Total Energy: Nominal Prices: Electricity": Low Zero-Carbon Technology Cost,AEO.2026.LOWZTC.PRCE_NOMP_TEN_NA_ELC_NA_USA_NCNTPKWH.A,"nom cents/kWh",13.533124,14.524874,16.614582,18.476376,20.225386,22.129885,"2.0%"
