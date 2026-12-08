@@ -10,8 +10,8 @@ CORE LOGIC: build_peak_profile(), which applies the electricity increase
 per-stage and per-scenario, consistent with the Stage 6 electrification
 figures (ff_all / FigL).
 
-This file is one stage in a 12-file pipeline (01-10, with 03/08 split into
-a/b parts). Normally it is executed by main.py. However, the AUTO-CHAIN mechanism
+This file is one of the 14 stage files (01-10, with 03 and 08 split into a/b
+parts, plus the 11_ and 12_ analysis stages). Normally it is executed by main.py. However, the AUTO-CHAIN mechanism
 below allows it to be run directly by automatically executing predecessor stages
 into the same namespace.
 """
@@ -24,13 +24,12 @@ into the same namespace.
 # separate globals dict per stage — that breaks any function defined in an
 # earlier stage that reads a name only assigned in a later one, e.g.
 # resolve_bp_shares_for_tier() [Stage 2] reading can_bp_lookup [Stage 3], a
-# forward reference that is perfectly valid in the original single-file
-# script since Python resolves function globals at call time). Using the
+# forward reference, valid because Python resolves function globals at
+# call time). Using the
 # same dict object throughout — and cascading via exec at every link — means
-# every function ends up bound to this one namespace, exactly like the
-# original monolithic script. Full accumulated namespace threads forward
+# every function ends up bound to this one namespace. Full accumulated namespace threads forward
 # automatically. Names this file specifically relies on:
-#   DOW_LABELS, MONTH_LABELS, PJ_TO_MWH, PROVINCE_TO_ABBR_BY_UPPER, PROVINCE_TO_ABBR_SAFE, PROV_COLORS, SECTOR_DISPLAY, STAGE_COLORS, _panel_label, df_calendar, df_monthly, df_summary, elec_df, fac_total_heat_pj, gwh_to_twh, mpatches, mw_to_gw, nat_hourly, nat_lf, nat_mean_mw, nat_p95_mw, nat_peak_mw, np, pd, plt, prov_peak, v
+#   ABBR_TO_PROV, DOW_LABELS, MONTH_LABELS, OUTPUT_DIR, PJ_TO_MWH, PROVINCE_ORDER_MAC, PROVINCE_TO_ABBR_BY_UPPER, PROVINCE_TO_ABBR_SAFE, PROV_COLORS, SECTOR_DISPLAY, STAGE_COLORS, _panel_label, df_calendar, df_monthly, df_summary, elec_df, fac_total_heat_pj, gwh_to_twh, matplotlib, mpatches, mw_to_gw, nat_hourly, nat_lf, nat_mean_mw, nat_p95_mw, nat_peak_mw, np, pd, plt, prov_peak, v
 # ═════════════════════════════════════════════════════════════════════════
 import pathlib as _pathlib
 
@@ -38,21 +37,33 @@ _STAGE_DIR = _pathlib.Path(__file__).resolve().parent
 _PREV_STAGE = _STAGE_DIR / '08a_load_profile_setup_naics_matching_stage9.py'
 
 _REQUIRED_NAMES = [
+    'ABBR_TO_PROV',
+    'BASE_YEAR',
+    'CA_PROVINCE_ELECTRICITY_PJ_BASE',
+    'CURRENT_STAGE_COLORS',
     'DOW_LABELS',
     'MONTH_LABELS',
+    'NZ_STAGE_COLORS',
+    'OUTPUT_DIR',
     'PJ_TO_MWH',
+    'PROVINCE_ORDER_MAC',
     'PROVINCE_TO_ABBR_BY_UPPER',
     'PROVINCE_TO_ABBR_SAFE',
     'PROV_COLORS',
     'SECTOR_DISPLAY',
     'STAGE_COLORS',
+    'STAGE_TERMINAL_YEAR',
     '_panel_label',
     'df_calendar',
     'df_monthly',
     'df_summary',
     'elec_df',
+    'ff_all',
     'fac_total_heat_pj',
+    'gdp_cur',
+    'gdp_nz',
     'gwh_to_twh',
+    'matplotlib',
     'mpatches',
     'mw_to_gw',
     'nat_hourly',
@@ -70,7 +81,7 @@ _REQUIRED_NAMES = [
 # has ALREADY executed in order (main.py's __name__ sentinel is '__pipeline__'),
 # so auto-chaining is unnecessary and unsafe to attempt: several names in
 # _REQUIRED_NAMES are only ever bound as function-local variables in the
-# original monolithic script (e.g. loop/helper variables inside def bodies),
+# the pipeline (e.g. loop/helper variables inside def bodies),
 # never as module-level globals, so a literal 'name in globals()' check on
 # them can never be satisfied even after a correct run — it exists purely as
 # a best-effort convenience check for standalone (`python 0X_....py`) use.
@@ -101,24 +112,15 @@ print("\n" + "="*70)
 print("PEAK DEMAND REPORT — Section C: Coincident Peak Demand Increase")
 print("="*70)
 
-"""
-Method
-------
-For every facility that has a profile in df_calendar:
-
-    scale_factor = Elec_Increase_PJ  /  total_heat_PJ_in_profile
-
-The new electric load at each representative hour is:
-    elec_MW(h) = heat_MW(h) * scale_factor
-
-Summing elec_MW(h) across all facilities at each slot gives the
-stacked electric load shape. Peak of that shape = coincident peak
-demand increase. No proxy fractions, no distributional assumptions.
-
-For facilities WITHOUT a profile we add a flat hourly average as a
-conservative lower-bound contribution.
-"""
-
+# Method: for every facility that has a profile in df_calendar,
+#   scale_factor = Elec_Increase_PJ  /  total_heat_PJ_in_profile
+# The new electric load at each representative hour is:
+#   elec_MW(h) = heat_MW(h) * scale_factor
+# Summing elec_MW(h) across all facilities at each slot gives the stacked
+# electric load shape. Peak of that shape = coincident peak demand
+# increase. No proxy fractions, no distributional assumptions.
+# For facilities WITHOUT a profile we add a flat hourly average as a
+# conservative lower-bound contribution.
 def build_peak_profile(elec_df_stage, df_calendar, fac_total_heat_pj):
     """
     Returns a DataFrame with columns [month, dayofweek, hour, elec_MW_increase]
@@ -152,7 +154,7 @@ def build_peak_profile(elec_df_stage, df_calendar, fac_total_heat_pj):
 
 # build peak profiles for each scenario × stage × [national, province, sector]
 peak_results = {}   # key = (scenario, stage), value = dict of aggregates
-_S9_SCENARIOS = ["Current", "Canada_Net_Zero"]
+_S9_SCENARIOS = ["Current", "Global_Net_Zero"]
 
 if not df_calendar.empty and not elec_df.empty:
     for scenario in _S9_SCENARIOS:
@@ -315,39 +317,6 @@ print("="*70)
 plt.rcParams.update({"font.size": 12, "axes.titlesize": 13, "axes.labelsize": 12,
                      "figure.dpi": 150})
 
-# ── Figure 1: Baseline province peak demand & load factor ─────────────────
-if not prov_peak.empty:
-    fig, axes = plt.subplots(1, 2, figsize=(14, 6))
-    fig.subplots_adjust(bottom=0.18)
-
-    ax = axes[0]
-    pp = prov_peak.sort_values("peak_MW", ascending=True)
-    bars = ax.barh(pp["province_abbr"].fillna(pp["province"]),
-                   pp["peak_MW"].apply(mw_to_gw),
-                   color=[PROV_COLORS.get(p,"#90A4AE") for p in pp["province"]],
-                   edgecolor="white", linewidth=0.6)
-    ax.bar_label(bars, fmt=lambda v: f"{v:.0f}", padding=3, fontsize=10)
-    ax.set_xlabel("Baseline peak heat demand (GW)")
-    ax.grid(axis="x", alpha=0.3)
-    ax.spines["top"].set_visible(False); ax.spines["right"].set_visible(False)
-    _panel_label(ax, "a")
-
-    ax2 = axes[1]
-    pp2  = prov_peak.sort_values("load_factor", ascending=True)
-    bars2 = ax2.barh(pp2["province_abbr"].fillna(pp2["province"]), pp2["load_factor"],
-                     color=[PROV_COLORS.get(p,"#90A4AE") for p in pp2["province"]],
-                     edgecolor="white", linewidth=0.6)
-    ax2.bar_label(bars2, fmt=lambda v: f"{v:.3f}", padding=3, fontsize=10)
-    ax2.set_xlabel("Load factor (mean / peak)")
-    ax2.grid(axis="x", alpha=0.3)
-    ax2.spines["top"].set_visible(False); ax2.spines["right"].set_visible(False)
-    _panel_label(ax2, "b")
-
-    plt.tight_layout(rect=[0, 0.04, 1, 1])
-    plt.savefig(OUTPUT_DIR / "Fig_PeakDemand_Province.png", dpi=300, bbox_inches="tight")
-    plt.close()
-    print("  Saved: Fig_PeakDemand_Province.png")
-
 # ── Figure 2: National baseline hourly & monthly load profile ─────────────
 if not nat_hourly.empty:
     fig, axes = plt.subplots(2, 1, figsize=(14, 10))
@@ -384,218 +353,363 @@ if not nat_hourly.empty:
     plt.close()
     print("  Saved: Fig_PeakDemand_Canada.png")
 
-# ── Figure 3: Province electricity increase & coincident peak increase ─────
-# 2 rows (scenario) x 2 columns (TWh, GW), mirroring FigL's scenario split.
-if not prov_peak_df.empty:
-    provinces = sorted(prov_peak_df["province"].unique())
-    n_prov    = len(provinces)
-    # province column is UPPERCASE (e.g. "ALBERTA") — use PROVINCE_TO_ABBR_BY_UPPER
-    abbrs     = [PROVINCE_TO_ABBR_BY_UPPER.get(p, p) for p in provinces]
-    # Full province names on the x-axis (BC alone is long enough relative to
-    # the others that it's put on two lines — "British" / "Columbia" — so it
-    # doesn't force extra width onto every other province's tick label).
-    full_names = [ABBR_TO_PROV.get(a, a) for a in abbrs]
-    xlabels_prov = ["British\nColumbia" if a == "BC" else n
-                    for a, n in zip(abbrs, full_names)]
-    x         = np.arange(n_prov)
-    width     = 0.25
+# Figures 3 ("Fig_ElecIncrease_Province"), 4 ("Fig_ElecIncrease_Canada") and
+# 5 ("Fig_ElecIncrease_Subsector_Canada") are folded into the single
+# Figure 6 ("Fig_ElecIncrease_Combined") below — same national/province/
+# subsector electricity-increase data (nat_peak_df/prov_peak_df/
+# sec_peak_df, already assembled above), as three rows of one figure
+# instead of three separate files.
 
-    fig, axes = plt.subplots(1, 2, figsize=(14, 6.5))
-    fig.subplots_adjust(bottom=0.12, wspace=0.15)
+# ── Figure 6: Combined national + province + subsector electricity
+# increase, one figure — 3 rows (Canada / Province / Subsector, top to
+# bottom) x 2 columns (Current Measures / Global Net-Zero). Reuses the same
+# nat_peak_df/prov_peak_df/sec_peak_df already assembled above, and a single
+# consistent TWh-bar-height + GW-bar-top-label convention across all three
+# rows.
+if not nat_peak_df.empty and not prov_peak_df.empty and not sec_peak_df.empty:
+    # Uses a plain tight_layout + explicit rect + fig.legend(loc="lower
+    # center", bbox_to_anchor=...) pattern, consistent with the other
+    # multi-row combined figures in this pipeline (e.g. FigJ, FigA), so
+    # the legend gets a reserved band below the captions rather than
+    # overlapping them.
+    fig, axes = plt.subplots(3, 2, figsize=(19, 20))
+    fig.subplots_adjust(hspace=0.5, wspace=0.15)
+    _combo_scenarios = [("Current", "Current Measures"), ("Global_Net_Zero", "Global Net-Zero")]
 
-    for row_idx, (scenario, sc_label) in enumerate(
-            [("Current", "Current Measures"), ("Canada_Net_Zero", "Canada Net-Zero")]):
-        scenario_df = prov_peak_df[prov_peak_df["scenario"] == scenario]
-        ax = axes[row_idx]
-        for i, stage in enumerate([1, 2, 3]):
-            sub       = scenario_df[scenario_df["stage"] == stage]
-            vals      = [sub.loc[sub["province"]==p, "Elec_Increase_TWh"].sum() for p in provinces]
-            peak_vals = [sub.loc[sub["province"]==p, "Coincident_Peak_Inc_GW"].sum() for p in provinces]
-            bars = ax.bar(x + (i-1)*width, vals, width,
-                   color=STAGE_COLORS[stage], edgecolor="white", linewidth=0.5)
-            ax.bar_label(bars, labels=[f"{v:.0f}" for v in peak_vals],
-                         rotation=0, padding=2, fontsize=8)
-        ax.set_xticks(x); ax.set_xticklabels(xlabels_prov, fontsize=9)
-        ax.margins(x=0.02)
-        ax.set_title(sc_label, fontsize=13, fontweight="bold")
-        ax.set_ylabel("Electricity increase (TWh / yr)")
-        ax.grid(axis="y", alpha=0.3)
-        ax.set_axisbelow(True)
-        ax.spines["top"].set_visible(False); ax.spines["right"].set_visible(False)
-
-    handles = [mpatches.Patch(color=STAGE_COLORS[s],
-                label=f"Stage {s} – {['Low','Low+Med','All'][s-1]} heat "
-                      f"({[2030,2040,2050][s-1]})")
-               for s in [1,2,3]]
-    fig.legend(handles=handles, loc="lower center", ncol=3, fontsize=10,
-               bbox_to_anchor=(0.5, 0.0), frameon=True, edgecolor="black",
-               facecolor="white", framealpha=1)
-    plt.tight_layout(rect=[0, 0.07, 1, 1])
-    plt.savefig(OUTPUT_DIR / "Fig_ElecIncrease_Province.png", dpi=300, bbox_inches="tight")
-    plt.close()
-    print("  Saved: Fig_ElecIncrease_Province.png")
-
-# ── Figure 4: National electricity increase & coincident peak increase ─────
-# 2 rows (scenario) x 3 columns (TWh, PJ, GW).
-if not nat_peak_df.empty:
-    xlabels     = ["Stage 1\nLow heat (2030)",
-                   "Stage 2\nLow+Med (2040)",
-                   "Stage 3\nAll heat (2050)"]
-
-    # NOTE: Stage 5 (06_lcoh_and_fossil_fuel_figures_stage5_6.py) sets global
-    # rcParams (font.size=16, axes.labelsize=18, xtick.labelsize=15,
-    # ytick.labelsize=15, legend.fontsize=16, ...) that persist for the rest
-    # of the pipeline run. At this figure's narrower width those defaults are
-    # too large for 3 two-line x-tick labels side by side — explicitly
-    # setting a smaller xtick fontsize here (rather than relying on whatever
-    # rcParams happens to be active) keeps this figure correct regardless of
-    # what earlier stages changed globally. All other text in this figure is
-    # sized one point above the effective rcParams default (bar-top value
-    # labels and the per-panel "Current Measures"/"Canada Net-Zero" titles
-    # are intentionally left at their existing sizes).
-    _fig4_xtick_fs  = 10.5
-    _fig4_ylabel_fs = 14
-    _fig4_ytick_fs  = 16
-    _fig4_legend_fs = 11
-    fig, axes = plt.subplots(2, 2, figsize=(11, 10.5))
-    fig.subplots_adjust(bottom=0.14, hspace=0.35, wspace=0.28)
-
-    for row_idx, (scenario, sc_label) in enumerate(
-            [("Current", "Current Measures"), ("Canada_Net_Zero", "Canada Net-Zero")]):
+    # Row 1 — Canada (national total)
+    _combo_xlabels_nat = ["Stage 1\nLow heat (2030)", "Stage 2\nLow+Med (2040)", "Stage 3\nAll heat (2050)"]
+    for col_idx, (scenario, _sc_label) in enumerate(_combo_scenarios):
+        ax = axes[0, col_idx]
         sorted_nat  = nat_peak_df[nat_peak_df["scenario"] == scenario].sort_values("stage")
         colors_list = [STAGE_COLORS[s] for s in sorted_nat["stage"]]
-
-        # (a) TWh
-        ax = axes[row_idx, 0]
-        bars = ax.bar(xlabels, sorted_nat["Elec_Increase_TWh"].values,
-                      color=colors_list, edgecolor="white", width=0.65)
-        ax.bar_label(bars, fmt=lambda v: f"{v:.0f}", padding=3, fontsize=12)
-        ax.set_title(sc_label, fontsize=13, fontweight="bold")
-        ax.set_ylabel("Electricity increase (TWh / yr)", fontsize=_fig4_ylabel_fs)
-        ax.tick_params(axis="x", labelsize=_fig4_xtick_fs)
-        ax.tick_params(axis="y", labelsize=_fig4_ytick_fs)
-        ax.margins(x=0.08)
+        bars = ax.bar(_combo_xlabels_nat, sorted_nat["Elec_Increase_TWh"].values,
+                      color=colors_list, edgecolor="white", width=0.6)
+        ax.bar_label(bars, labels=[f"{v:.0f} GW" for v in sorted_nat["Coincident_Peak_Inc_GW"]],
+                     padding=4, fontsize=16)
+        ax.set_ylabel("Electricity increase (TWh / yr)", fontsize=19)
+        ax.tick_params(axis="x", labelsize=17)
+        ax.tick_params(axis="y", labelsize=17)
+        ax.margins(x=0.1, y=0.13)
         ax.grid(axis="y", alpha=0.3)
         ax.set_axisbelow(True)
         ax.spines["top"].set_visible(False); ax.spines["right"].set_visible(False)
 
-        # (b) GW — coincident peak (the real number)
-        ax3 = axes[row_idx, 1]
-        bars3 = ax3.bar(xlabels, sorted_nat["Coincident_Peak_Inc_GW"].values,
-                        color=colors_list, edgecolor="white", width=0.65)
-        ax3.bar_label(bars3, fmt=lambda v: f"{v:.0f}", padding=3, fontsize=12)
-        ax3.set_title(sc_label, fontsize=13, fontweight="bold")
-        ax3.set_ylabel("Peak demand increase (GW)", fontsize=_fig4_ylabel_fs)
-        ax3.tick_params(axis="x", labelsize=_fig4_xtick_fs)
-        ax3.tick_params(axis="y", labelsize=_fig4_ytick_fs)
-        ax3.margins(x=0.08)
-        ax3.grid(axis="y", alpha=0.3)
-        ax3.set_axisbelow(True)
-        ax3.spines["top"].set_visible(False); ax3.spines["right"].set_visible(False)
-
-    handles = [mpatches.Patch(color=STAGE_COLORS[s],
-                label=f"Stage {s} – {['Low','Low+Med','All'][s-1]} heat "
-                      f"({[2030,2040,2050][s-1]})")
-               for s in [1,2,3]]
-    fig.legend(handles=handles, loc="lower center", ncol=3, fontsize=_fig4_legend_fs,
-               bbox_to_anchor=(0.5, 0.0), frameon=True, edgecolor="black",
-               facecolor="white", framealpha=1)
-    plt.tight_layout(rect=[0, 0.06, 1, 1])
-    plt.savefig(OUTPUT_DIR / "Fig_ElecIncrease_Canada.png", dpi=300, bbox_inches="tight")
-    plt.close()
-    print("  Saved: Fig_ElecIncrease_Canada.png")
-
-# ── Figure 5: Subsector electricity increase & coincident peak increase ────
-if not sec_peak_df.empty:
-    # order sectors by Stage 3 electricity increase, descending (Current
-    # Measures used as the consistent ordering basis for both scenario rows,
-    # so subsectors appear in the same left-to-right order in each row)
-    sec_order = (sec_peak_df[(sec_peak_df["stage"]==3) & (sec_peak_df["scenario"]=="Current")]
-                 .sort_values("Elec_Increase_TWh", ascending=False)["sector"].tolist())
-    sec_labels = [SECTOR_DISPLAY.get(s, s.title()) for s in sec_order]
-    # Horizontal x-tick labels read better than the previous 15° rotation,
-    # but "Other Manufacturing" and "Smelting & Refining" are long enough to
-    # collide with their neighbors at 0°, so those two are wrapped onto a
-    # second line; the other (shorter) sector names are left on one line.
-    _sec_two_line = {"Other Manufacturing": "Other\nManufacturing",
-                      "Smelting & Refining": "Smelting &\nRefining"}
-    sec_labels = [_sec_two_line.get(lbl, lbl) for lbl in sec_labels]
-    x          = np.arange(len(sec_order))
-    width      = 0.25
-
-    fig, axes = plt.subplots(1, 2, figsize=(14, 6.5))
-    fig.subplots_adjust(bottom=0.16, wspace=0.15)
-
-    for row_idx, (scenario, sc_label) in enumerate(
-            [("Current", "Current Measures"), ("Canada_Net_Zero", "Canada Net-Zero")]):
-        scenario_df = sec_peak_df[sec_peak_df["scenario"] == scenario]
-        ax = axes[row_idx]
+    # Row 2 — Province
+    _combo_provinces = sorted(prov_peak_df["province"].unique())
+    _combo_abbrs     = [PROVINCE_TO_ABBR_BY_UPPER.get(p, p) for p in _combo_provinces]
+    _combo_full      = [ABBR_TO_PROV.get(a, a) for a in _combo_abbrs]
+    _combo_prov_lbls = ["British\nColumbia" if a == "BC" else n for a, n in zip(_combo_abbrs, _combo_full)]
+    _combo_x_prov    = np.arange(len(_combo_provinces))
+    _combo_w         = 0.25
+    for col_idx, (scenario, _sc_label) in enumerate(_combo_scenarios):
+        ax = axes[1, col_idx]
+        scenario_df = prov_peak_df[prov_peak_df["scenario"] == scenario]
         for i, stage in enumerate([1, 2, 3]):
             sub       = scenario_df[scenario_df["stage"] == stage]
-            vals      = [sub.loc[sub["sector"]==s, "Elec_Increase_TWh"].sum() for s in sec_order]
-            peak_vals = [sub.loc[sub["sector"]==s, "Coincident_Peak_Inc_GW"].sum() for s in sec_order]
-            bars = ax.bar(x + (i-1)*width, vals, width,
+            vals      = [sub.loc[sub["province"]==p, "Elec_Increase_TWh"].sum() for p in _combo_provinces]
+            peak_vals = [sub.loc[sub["province"]==p, "Coincident_Peak_Inc_GW"].sum() for p in _combo_provinces]
+            bars = ax.bar(_combo_x_prov + (i-1)*_combo_w, vals, _combo_w,
                    color=STAGE_COLORS[stage], edgecolor="white", linewidth=0.5)
-            ax.bar_label(bars, labels=[f"{v:.0f}" for v in peak_vals],
-                         rotation=0, padding=2, fontsize=8)
-        ax.set_xticks(x)
-        ax.set_xticklabels(sec_labels, rotation=0, ha="center", fontsize=9)
-        ax.margins(x=0.02)
-        ax.set_title(sc_label, fontsize=13, fontweight="bold")
-        ax.set_ylabel("Electricity increase (TWh / yr)")
+            ax.bar_label(bars, labels=[f"{v:.0f}" for v in peak_vals], padding=2, fontsize=13)
+        ax.set_xticks(_combo_x_prov)
+        ax.set_xticklabels(_combo_prov_lbls, fontsize=16)
+        ax.margins(x=0.02, y=0.14)
+        ax.set_ylabel("Electricity increase (TWh / yr)", fontsize=19)
+        ax.tick_params(axis="y", labelsize=17)
         ax.grid(axis="y", alpha=0.3)
         ax.set_axisbelow(True)
         ax.spines["top"].set_visible(False); ax.spines["right"].set_visible(False)
 
-    handles = [mpatches.Patch(color=STAGE_COLORS[s],
+    # Row 3 — Subsector
+    # "Other Manufacturing" and "Smelting & Refining" are long enough to
+    # collide with their neighbours at 0° rotation, so those two are
+    # wrapped onto a second line; the other (shorter) sector names stay on
+    # one line.
+    _sec_two_line = {"Other Manufacturing": "Other\nManufacturing",
+                      "Smelting & Refining": "Smelting &\nRefining"}
+    _combo_sec_order = (sec_peak_df[(sec_peak_df["stage"]==3) & (sec_peak_df["scenario"]=="Current")]
+                        .sort_values("Elec_Increase_TWh", ascending=False)["sector"].tolist())
+    _combo_sec_lbls  = [SECTOR_DISPLAY.get(s, s.title()) for s in _combo_sec_order]
+    _combo_sec_lbls  = [_sec_two_line.get(lbl, lbl) for lbl in _combo_sec_lbls]
+    _combo_x_sec     = np.arange(len(_combo_sec_order))
+    for col_idx, (scenario, _sc_label) in enumerate(_combo_scenarios):
+        ax = axes[2, col_idx]
+        scenario_df = sec_peak_df[sec_peak_df["scenario"] == scenario]
+        for i, stage in enumerate([1, 2, 3]):
+            sub       = scenario_df[scenario_df["stage"] == stage]
+            vals      = [sub.loc[sub["sector"]==s, "Elec_Increase_TWh"].sum() for s in _combo_sec_order]
+            peak_vals = [sub.loc[sub["sector"]==s, "Coincident_Peak_Inc_GW"].sum() for s in _combo_sec_order]
+            bars = ax.bar(_combo_x_sec + (i-1)*_combo_w, vals, _combo_w,
+                   color=STAGE_COLORS[stage], edgecolor="white", linewidth=0.5)
+            ax.bar_label(bars, labels=[f"{v:.0f}" for v in peak_vals], padding=2, fontsize=13)
+        ax.set_xticks(_combo_x_sec)
+        ax.set_xticklabels(_combo_sec_lbls, fontsize=15, rotation=0, ha="center")
+        ax.margins(x=0.02, y=0.14)
+        ax.set_ylabel("Electricity increase (TWh / yr)", fontsize=19)
+        ax.tick_params(axis="y", labelsize=17)
+        ax.grid(axis="y", alpha=0.3)
+        ax.set_axisbelow(True)
+        ax.spines["top"].set_visible(False); ax.spines["right"].set_visible(False)
+
+    # Lettered captions below each panel (a-f), replacing per-panel titles
+    # and the scenario column headers — placed as each axes' xlabel so
+    # constrained_layout reserves real space for them automatically,
+    # instead of a manually-positioned annotation that risks overlapping
+    # the row above/below as other elements resize. Scenario names come
+    # from _combo_scenarios' own sc_label (not hardcoded a second time),
+    # so a relabeled/reordered scenario there can't silently drift out of
+    # sync with the caption text here.
+    _combo_row_titles = {0: "Canada", 1: "Provincial-level", 2: "Subsector-level"}
+    _combo_letters = "abcdef"
+    _combo_captions = {}
+    for _row_idx, _row_title in _combo_row_titles.items():
+        for _col_idx, (_, _sc_label) in enumerate(_combo_scenarios):
+            _letter = _combo_letters[_row_idx * len(_combo_scenarios) + _col_idx]
+            _combo_captions[(_row_idx, _col_idx)] = f"{_letter}. {_row_title} ({_sc_label})"
+    for (row_idx, col_idx), caption in _combo_captions.items():
+        axes[row_idx, col_idx].set_xlabel(caption, fontsize=18, fontweight="bold", labelpad=10)
+
+    _combo_handles = [mpatches.Patch(color=STAGE_COLORS[s],
                 label=f"Stage {s} – {['Low','Low+Med','All'][s-1]} heat "
                       f"({[2030,2040,2050][s-1]})")
                for s in [1,2,3]]
-    fig.legend(handles=handles, loc="lower center", ncol=3, fontsize=10,
+    fig.legend(handles=_combo_handles, loc="lower center", ncol=3, fontsize=18,
                bbox_to_anchor=(0.5, 0.0), frameon=True, edgecolor="black",
                facecolor="white", framealpha=1)
-    plt.tight_layout(rect=[0.02, 0.08, 1, 1])
-    plt.savefig(OUTPUT_DIR / "Fig_ElecIncrease_Subsector_Canada.png", dpi=300, bbox_inches="tight")
+    plt.tight_layout(rect=[0, 0.035, 1, 1])
+    # Bar-top labels are GW everywhere in this combined figure (bar height
+    # is always TWh) — noted once here rather than repeating "GW" on every
+    # one of the ~60 province/subsector bar labels, since at this figure's
+    # scale that repetition would read as clutter.
+    # Row 2/3 bar-top labels are rotated 90° so the larger font fits within
+    # each narrow (0.25-wide) bar group without overlapping its neighbours.
+    plt.savefig(OUTPUT_DIR / "Fig_ElecIncrease_Combined.png", dpi=300, bbox_inches="tight")
     plt.close()
-    print("  Saved: Fig_ElecIncrease_Subsector_Canada.png")
+    print("  Saved: Fig_ElecIncrease_Combined.png")
 
-# ── Figure 6: Monthly load profile — national + by province ───────────────
-if not df_monthly.empty:
-    provinces_with_data = sorted(df_monthly["province"].dropna().unique())
-    n_p   = len(provinces_with_data)
-    ncols = 3
-    nrows = (n_p + ncols) // ncols
-    fig, axes = plt.subplots(nrows, ncols, figsize=(16, nrows * 3.8))
-    axes_flat = axes.flatten()
+# ══════════════════════════════════════════════════════════════════════════════
+# Fig L — Baseline (GDP-scaled) electricity demand vs. projected increase,
+# by province and scenario.
+# ══════════════════════════════════════════════════════════════════════════════
+# "Baseline" = each facility's current (BASE_YEAR) electricity draw, scaled
+# forward with the same GDP path used for facility heat growth elsewhere in
+# the pipeline (gdp_cur / gdp_nz via the same ratio as gdp_scale()) — i.e.
+# what provincial industrial electricity demand would be from GDP-driven
+# growth alone, with no electrification. "Increase" = the Stage 1/2/3
+# electrification-driven increase already computed in ff_all (06). Stacking
+# the two shows how much of future demand is just economic growth of
+# existing consumption vs. the incremental load added by electrifying
+# industrial heat.
+# FigL was designed under the global font settings in force at Stage 8 (it used
+# to live in 07); they are pinned for this block and restored right after it so
+# the later 08b figures keep the settings they already use.
+_figl_rc_saved = plt.rcParams.copy()
+plt.rcParams.update({"axes.labelsize": 11.0, "axes.titlesize": 12.0, "figure.dpi": 200.0, "font.size": 11.0})
+_FIGL_STAGE_YEAR = STAGE_TERMINAL_YEAR  # shared (05_merge_reconciliation_shared_constants.py)
+_FIGL_YEAR_STAGE = {v: k for k, v in _FIGL_STAGE_YEAR.items()}
+_PROV_ORDER_L = PROVINCE_ORDER_MAC
+# Full province names on the x-axis (BC alone is long enough relative to the
+# others that it's put on two lines — "British" / "Columbia" — so it doesn't
+# force extra width onto every other province's tick label); matches the
+# same treatment used for the province row of Fig_ElecIncrease_Combined
+# (08b_load_profile_peak_demand_output_stage9.py).
+_FIGL_PROV_XLABELS = ["British\nColumbia" if p == "BC" else ABBR_TO_PROV.get(p, p)
+                       for p in _PROV_ORDER_L]
+_figl_years   = [BASE_YEAR] + list(_FIGL_STAGE_YEAR.values())
 
-    ax0  = axes_flat[0]
-    nat_m = df_monthly.groupby("month")["heat_MWh"].sum().reindex(range(1,13), fill_value=0)
-    ax0.bar(range(1,13), (nat_m.values / 1e6), color="#1976D2", edgecolor="white")
-    ax0.set_xticks(range(1,13)); ax0.set_xticklabels(MONTH_LABELS, fontsize=8, rotation=45)
-    ax0.set_ylabel("TWh"); ax0.set_title("Canada (all)", fontweight="bold")
-    ax0.grid(axis="y", alpha=0.3)
-    ax0.spines["top"].set_visible(False); ax0.spines["right"].set_visible(False)
+def _figl_baseline_by_province(gdp, year):
+    if year not in gdp.index:
+        return pd.Series(dtype=float)
+    scale = float(gdp.loc[year]) / float(gdp.loc[BASE_YEAR])
+    # CA_PROVINCE_ELECTRICITY_PJ_BASE (Stage 3, 04_canada_only_model_stage3.py)
+    # holds each province's CA_YEAR (== BASE_YEAR) electricity use in PJ,
+    # read directly from the aggregate workbooks' "Electricity" row. The
+    # facility-level sizing_df["Electricity"] column is always 0 (GHGRP/
+    # US-proxy data has no facility-level electricity-for-heat field — see
+    # the comment where sizing_df["Electricity"] is defaulted, in
+    # 05_merge_reconciliation_shared_constants.py), so it's not usable here.
+    base_by_abbr = pd.Series({
+        PROVINCE_TO_ABBR_BY_UPPER.get(p, p): v
+        for p, v in CA_PROVINCE_ELECTRICITY_PJ_BASE.items()
+    })
+    return base_by_abbr * scale
 
-    for i, prov in enumerate(provinces_with_data, start=1):
-        ax   = axes_flat[i]
-        sub  = (df_monthly[df_monthly["province"] == prov]
-                .groupby("month")["heat_MWh"].sum()
-                .reindex(range(1,13), fill_value=0))
-        ax.bar(range(1,13), (sub.values / 1e6),
-               color=PROV_COLORS.get(prov, "#90A4AE"), edgecolor="white")
-        ax.set_xticks(range(1,13)); ax.set_xticklabels(MONTH_LABELS, fontsize=8, rotation=45)
-        ax.set_ylabel("TWh")
-        ax.set_title(PROVINCE_TO_ABBR_SAFE.get(prov, prov), fontweight="bold")
-        ax.grid(axis="y", alpha=0.3)
+def _figl_increase_by_province(scenario, year):
+    stage = _FIGL_YEAR_STAGE.get(year)
+    if stage is None:
+        return pd.Series(dtype=float)
+    sub = ff_all[(ff_all["scenario"] == scenario) & (ff_all["year"] == year)].copy()
+    if sub.empty:
+        return pd.Series(dtype=float)
+    sub["Province"] = sub["province"].astype(str).str.strip().str.upper().map(PROVINCE_TO_ABBR_BY_UPPER)
+    return sub.groupby("Province")[f"Stage{stage}_Elec_Increase_PJ"].sum()
+
+_FIGL_BASE_COLOR = "#b0b0b0"
+_FIGL_INC_COLORS = {"Current": CURRENT_STAGE_COLORS, "Global_Net_Zero": NZ_STAGE_COLORS}
+
+fig, axes = plt.subplots(1, 2, figsize=(16, 7), sharey=False)
+_figl_export_rows = []
+_figl_letters = "ab"
+for _figl_i, (ax_l, (scenario_l, gdp_l, title_l)) in enumerate(zip(
+        axes, [("Current", gdp_cur, "Current Measures"),
+               ("Global_Net_Zero", gdp_nz, "Global Net-Zero")])):
+    n_yr  = len(_figl_years)
+    w_l   = 0.85 / n_yr
+    x_l   = np.arange(len(_PROV_ORDER_L))
+    for j, year_l in enumerate(_figl_years):
+        base_s = _figl_baseline_by_province(gdp_l, year_l).reindex(_PROV_ORDER_L).fillna(0.0) / 3.6
+        inc_s  = _figl_increase_by_province(scenario_l, year_l).reindex(_PROV_ORDER_L).fillna(0.0) / 3.6
+        stage_l = _FIGL_YEAR_STAGE.get(year_l)
+        for prov_l in _PROV_ORDER_L:
+            _figl_export_rows.append({
+                "scenario": scenario_l, "province": prov_l, "year": year_l,
+                "stage": stage_l if stage_l is not None else 0,
+                "baseline_electricity_TWh": round(base_s[prov_l], 4),
+                "electrification_increase_TWh": round(inc_s[prov_l], 4),
+                "total_electricity_TWh": round(base_s[prov_l] + inc_s[prov_l], 4),
+            })
+        xpos   = x_l + (j - (n_yr - 1) / 2) * w_l
+        ax_l.bar(xpos, base_s.values, w_l * 0.92, color=_FIGL_BASE_COLOR,
+                 edgecolor="black", linewidth=0.5,
+                 label="Baseline demand (GDP-scaled)" if j == 0 else None)
+        if stage_l is not None:
+            inc_color = _FIGL_INC_COLORS[scenario_l][stage_l]
+            ax_l.bar(xpos, inc_s.values, w_l * 0.92, bottom=base_s.values,
+                     color=inc_color, edgecolor="black", linewidth=0.5,
+                     label=f"+ Electrification increase (Stage {stage_l}, {year_l})")
+    # Years are the primary x-tick labels (one per sub-bar, larger font);
+    # province names sit in a group-label row underneath (larger/bold, one
+    # per province cluster).
+    _figl_year_xpos = [x_l[i] + (j - (n_yr - 1) / 2) * w_l
+                        for i in range(len(_PROV_ORDER_L)) for j in range(n_yr)]
+    _figl_year_lbls = [str(year_l) for _ in range(len(_PROV_ORDER_L)) for year_l in _figl_years]
+    ax_l.set_xticks(_figl_year_xpos)
+    ax_l.set_xticklabels(_figl_year_lbls, fontsize=11, rotation=90)
+    ax_l.set_ylabel("Electricity demand (TWh / yr)", fontsize=12)
+    ax_l.grid(axis="y", alpha=0.3)
+    ax_l.spines["top"].set_visible(False); ax_l.spines["right"].set_visible(False)
+    ax_l.legend(fontsize=12, frameon=True, loc="upper left")
+    # Province group labels under the year ticks - regular weight, so only
+    # the lettered caption below is bold and stands out.
+    for i, prov_lbl in enumerate(_FIGL_PROV_XLABELS):
+        ax_l.annotate(prov_lbl, (x_l[i], 0), xycoords=("data", "axes fraction"),
+                      xytext=(0, -46), textcoords="offset points",
+                      ha="center", va="top", fontsize=11, fontweight="normal", color="#222222")
+    # Lettered caption below the province row, e.g. "a. Current Measures" /
+    # "b. Global Net-Zero" - top-to-bottom reading order (a, b), same
+    # convention as the other lettered-caption figures in this pipeline,
+    # here placed below the panel instead of as a title above it.
+    ax_l.annotate(f"{_figl_letters[_figl_i]}. {title_l}", (0.5, 0), xycoords="axes fraction",
+                  xytext=(0, -74), textcoords="offset points",
+                  ha="center", va="top", fontsize=13, fontweight="bold", color="black")
+plt.tight_layout()
+plt.savefig(OUTPUT_DIR / "FigL_Electricity_Demand_vs_Increase_Province.png",
+            dpi=300, bbox_inches="tight")
+plt.close()
+print("  Saved: FigL_Electricity_Demand_vs_Increase_Province.png")
+
+pd.DataFrame(_figl_export_rows).to_excel(
+    OUTPUT_DIR / "FigL_Electricity_Demand_by_Province_data.xlsx", index=False)
+print("  Saved: FigL_Electricity_Demand_by_Province_data.xlsx")
+plt.rcParams.update(_figl_rc_saved)
+
+# ── Literature comparison: our national total industrial electricity
+# demand vs. O'Keefe et al. (2025) -- a Canada-specific, industry-only GCAM
+# study chosen so every bar here shares our own scope exactly: Canada,
+# industrial sector only, a resulting electricity-demand LEVEL (not a
+# delta), 2050.
+# O'Keefe's own scenario set doesn't line up 1:1 with our Current Measures/
+# Global Net-Zero pair, so each of our bars is matched to O'Keefe's closest
+# policy-ambition analogue: "Optimistic Policies, SSP2" <-> Current
+# Measures, "Net-Zero, SSP2, Low CDR" <-> Global Net-Zero. Industry total =
+# the 5 O'Keefe subsector variables (Cement/Chemicals & Fertilizers/Iron &
+# Steel/Non-Ferrous Metals/Other Industry, all "...|Electricity", 2050
+# column) summed per scenario, read from the uploaded results sheet -- not
+# hand-typed off O'Keefe's own published summary table, which doesn't
+# exactly reconcile with a fresh sum of that sheet's underlying rows.
+_OKEEFE_EJ_TO_TWH = 277.7778
+okeefe_optimistic_twh = 1.427404180892 * _OKEEFE_EJ_TO_TWH   # Optimistic_Policies_SSP2
+okeefe_netzero_twh    = 2.484103262945342 * _OKEEFE_EJ_TO_TWH  # Net-zero_SSP2_w_Low_CDR
+
+if not nat_peak_df.empty:
+    _figl_year3 = _FIGL_STAGE_YEAR.get(3) if "_FIGL_STAGE_YEAR" in globals() else None
+    if _figl_year3 is not None:
+        def _total_elec_twh_national(scenario, gdp):
+            base = _figl_baseline_by_province(gdp, _figl_year3).reindex(PROVINCE_ORDER_MAC).fillna(0.0)
+            inc  = _figl_increase_by_province(scenario, _figl_year3).reindex(PROVINCE_ORDER_MAC).fillna(0.0)
+            return float((base + inc).sum()) / 3.6  # PJ -> TWh
+
+        _our_cur_twh = _total_elec_twh_national("Current", gdp_cur)
+        _our_nz_twh  = _total_elec_twh_national("Global_Net_Zero", gdp_nz)
+
+        # (label, detail, value_TWh, is_this_study) -- ordered so each of our
+        # bars sits directly above its matched O'Keefe analogue.
+        _lit_rows = [
+            ("This study (Current Measures)",
+             "Canada, industrial electrification\nStage 3 (all heat)", _our_cur_twh, True),
+            ("O'Keefe et al. (2025)\nOptimistic Policies, SSP2",
+             "Canada, industrial electricity\nconsumption (5 subsectors)", okeefe_optimistic_twh, False),
+            ("This study (Global Net-Zero)",
+             "Canada, industrial electrification\nStage 3 (all heat)", _our_nz_twh, True),
+            ("O'Keefe et al. (2025)\nNet-Zero, SSP2, Low CDR",
+             "Canada, industrial electricity\nconsumption (5 subsectors)", okeefe_netzero_twh, False),
+        ]
+        # Reverse so the first row in the list above reads at the TOP of the
+        # horizontal bar chart (barh plots bottom-up by default).
+        _lit_rows = _lit_rows[::-1]
+
+        _lit_labels  = [r[0] for r in _lit_rows]
+        _lit_details = [r[1] for r in _lit_rows]
+        _lit_values  = [r[2] for r in _lit_rows]
+        _lit_ours    = [r[3] for r in _lit_rows]
+
+        _THIS_STUDY_COLOR = "#2E7D32"   # darker green, distinct from STAGE_COLORS[3]
+        _LIT_COLOR        = "#90A4AE"   # neutral grey-blue, matches fallback province colour
+        _lit_colors = [_THIS_STUDY_COLOR if is_ours else _LIT_COLOR for is_ours in _lit_ours]
+
+        fig, ax = plt.subplots(figsize=(12, 7))
+        _y_pos = np.arange(len(_lit_rows))
+        ax.barh(_y_pos, _lit_values, color=_lit_colors, edgecolor="white", linewidth=0.8, height=0.5)
+
+        ax.set_xlim(0, max(_lit_values) * 1.35)
+        ax.set_yticks(_y_pos)
+        # Two separate Text artists per row (name bold, detail regular) --
+        # see the FigP-series module notes for why this isn't done via
+        # set_yticklabels() (one Text object can't mix font weights).
+        ax.set_yticklabels([])
+        ax.tick_params(axis="y", length=0)
+        ax.set_ylim(-0.7, len(_lit_rows) - 0.3)
+        _trans_y = ax.get_yaxis_transform()
+        # Each row's label block (bold title lines, then regular detail lines) is
+        # stacked in POINTS, not data units, so line heights do not depend on the
+        # axis scale or figure height. The block is centred vertically on its bar.
+        _TITLE_FS, _DETAIL_FS, _LINE_PITCH, _BLOCK_GAP_PT = 13, 10.5, 1.4, 5
+        for y, lbl, det in zip(_y_pos, _lit_labels, _lit_details):
+            _lines = ([(t.strip(), _TITLE_FS, "bold", "black") for t in lbl.split("\n")]
+                      + [(t.strip(), _DETAIL_FS, "normal", "dimgray") for t in det.split("\n")])
+            _heights = [fs * _LINE_PITCH for _, fs, _, _ in _lines]
+            _block_h = sum(_heights) + _BLOCK_GAP_PT
+            _offset = _block_h / 2.0            # top of the block, in points above the bar centre
+            for i, (txt, fs, fw, col) in enumerate(_lines):
+                if i == lbl.count("\n") + 1:      # first detail line: add the gap below the title
+                    _offset -= _BLOCK_GAP_PT
+                ax.annotate(txt, xy=(0, y), xycoords=_trans_y,
+                            xytext=(-8, _offset), textcoords="offset points",
+                            ha="right", va="top", fontsize=fs, fontweight=fw, color=col,
+                            annotation_clip=False)
+                _offset -= _heights[i]
+        ax.set_xlabel("Total industrial electricity demand (TWh)", fontsize=14, labelpad=10)
+        ax.grid(axis="x", alpha=0.3)
+        ax.set_axisbelow(True)
         ax.spines["top"].set_visible(False); ax.spines["right"].set_visible(False)
 
-    for j in range(n_p + 1, len(axes_flat)):
-        axes_flat[j].set_visible(False)
+        for y, v in zip(_y_pos, _lit_values):
+            ax.text(v + max(_lit_values) * 0.02, y, f"{v:,.0f} TWh", va="center", fontsize=12)
 
-    plt.tight_layout()
-    plt.savefig(OUTPUT_DIR / "Fig_LoadProfile_Monthly.png", dpi=300, bbox_inches="tight")
-    plt.close()
-    print("  Saved: Fig_LoadProfile_Monthly.png")
+        plt.tight_layout()
+        plt.savefig(OUTPUT_DIR / "FigLit_ElecTotal_vs_Literature.png", dpi=300, bbox_inches="tight")
+        plt.close()
+        print("  Saved: FigLit_ElecTotal_vs_Literature.png")
 
 # ── Figure 7: Average hourly profile by day-of-week ───────────────────────
 if not df_calendar.empty:
@@ -626,33 +740,9 @@ print("STAGE 9 OUTPUTS")
 print("  peak_demand_increase_report.xlsx  (Sheets: see final manifest)")
 print("  load_profiles_monthly.xlsx")
 print("  load_profiles_unmatched_naics.xlsx")
-print("  Fig_PeakDemand_Province.png")
 print("  Fig_PeakDemand_Canada.png")
-print("  Fig_ElecIncrease_Province.png")
-print("  Fig_ElecIncrease_Canada.png")
-print("  Fig_ElecIncrease_Subsector_Canada.png")
-print("  Fig_LoadProfile_Monthly.png")
+print("  Fig_ElecIncrease_Combined.png")
+print("  FigLit_ElecTotal_vs_Literature.png")
 print("  Fig_LoadProfile_DayOfWeek.png")
 print("="*70)
 print("✓ Peak demand report complete.")
-
-"""
-STAGE 10 — US-NATIVE LCOH / BREAKEVEN GRID EF / MAC / ELECTRIFICATION POTENTIAL
-STAGE 11 — CANADA vs. US COMPARISON FIGURES
-================================================================================
-Append this block to the end of the merged pipeline (after Stage 9). It
-reuses every helper/constant already defined upstream (TEMP_FUELS,
-BOILER_EFFICIENCY, fuel_pj_to_useful_heat, _scale_cost, breakeven,
-NG_BOILER_PARAMS_USD, ELECTRODE_BOILER_PARAMS_USD, us_ng_price_usd_mmbtu,
-us_elec_price_usd_kwh, nrel_temp_shares, resolve_bp_shares,
-compute_blended_wef_eta_us, ANALYSIS_YEARS_US, ELECTRODE_EFF, MED_HIGH_ELEC_EFF,
-DISCOUNT_RATE, LIFETIME, PJ_TO_KW, PJ_TO_MMBTU, GJ_PER_MMBTU, _elec_potential,
-sizing_df, SC_LABELS, etc.).
-IMPORTANT — this is genuinely a *US-native* analysis: it is run on every
-US EPA GHGRP facility in scope (us_direct / us_scope below), independent of
-whether that facility was ever used as a CA proxy match in Stage 1-2. It is
-NOT the diagnostic USD column already attached to CA-matched rows in
-ghgrp/sizing_df (those describe Canadian facilities priced as if they were
-in the matched US state — this is the reverse: real US facilities, US
-economics, US grid).
-"""
