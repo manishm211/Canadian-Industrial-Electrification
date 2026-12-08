@@ -11,18 +11,21 @@ and CHP units alike, not boiler-only) and reclassifies any CA facility
 matched to a US facility with NO fuel data from MATCHED to MATCHED_NO_FUEL_DATA
 (is_us_matched = False), so it flows through the CANADA-ONLY model
 instead of being defaulted to 100% Natural Gas (see the facility-matching and
-scope notes in 01_setup_constants_and_price_lookups.py).
+scope notes in 01_setup_constants_and_price_lookups.py). Facilities in
+EMISSION_ALLOCATED_SECTORS (Pulp and Paper, Iron and Steel) are likewise moved
+to the Canada-only model (US_Match_Status = EMISSION_ALLOCATED) even when they
+have a US match.
 Produces: match_df, ghgrp, fuel_heat_only, dominant_fuel, fuel_by_fac_grp,
           us_fuel_emissions_by_fac.
 
 CORE LOGIC: the matching tolerance logic (_emission_tol), the CHP scope
 decisions that route facilities to be matched vs. excluded, and the
-MATCHED_NO_FUEL_DATA reclassification logic, which must run after
+MATCHED_NO_FUEL_DATA and EMISSION_ALLOCATED reclassification logic, which must run after
 US_Match_Status is assigned and before any downstream stage reads
 is_us_matched.
 
-This file is one stage in a 12-file pipeline (01-10, with 03/08 split into
-a/b parts). Normally it is executed by main.py. However, the AUTO-CHAIN mechanism
+This file is one of the 14 stage files (01-10, with 03 and 08 split into a/b
+parts, plus the 11_ and 12_ analysis stages). Normally it is executed by main.py. However, the AUTO-CHAIN mechanism
 below allows it to be run directly by automatically executing predecessor stages
 into the same namespace.
 """
@@ -35,13 +38,12 @@ into the same namespace.
 # separate globals dict per stage — that breaks any function defined in an
 # earlier stage that reads a name only assigned in a later one, e.g.
 # resolve_bp_shares_for_tier() [Stage 2] reading can_bp_lookup [Stage 3], a
-# forward reference that is perfectly valid in the original single-file
-# script since Python resolves function globals at call time). Using the
+# forward reference, valid because Python resolves function globals at
+# call time). Using the
 # same dict object throughout — and cascading via exec at every link — means
-# every function ends up bound to this one namespace, exactly like the
-# original monolithic script. Full accumulated namespace threads forward
+# every function ends up bound to this one namespace. Full accumulated namespace threads forward
 # automatically. Names this file specifically relies on:
-#   CA_EMISSION_FACTORS_T_PJ, CA_YEAR, CHP_INSTALL_FILE, GHGRP_CA_FILE, IN_SCOPE_SECTORS, OTHER_EMISSION_PARAMS, PROVINCE_TO_ABBR, PSEUDO_FUEL_CA_BUCKET, US_DIRECT_FILE, US_PSEUDO_FUEL_EF_T_PJ, US_UNIT_FILE, US_YEAR, _emission_tol, _find_col, _to_numeric, _unit_is_chp, _unit_is_process, apply_naics_crosswalk, estimate_chp_ghg, map_sector, map_sector_in_scope, np, pd, re
+#   CA_EMISSION_FACTORS_T_PJ, CA_YEAR, CHP_INSTALL_FILE, EMISSION_ALLOCATED_SECTORS, GHGRP_CA_FILE, IN_SCOPE_SECTORS, OTHER_EMISSION_PARAMS, PROVINCE_TO_ABBR, PSEUDO_FUEL_CA_BUCKET, US_DIRECT_FILE, US_PSEUDO_FUEL_EF_T_PJ, US_UNIT_FILE, US_YEAR, _emission_tol, _find_col, _to_numeric, _unit_is_chp, _unit_is_process, apply_naics_crosswalk, estimate_chp_ghg, map_sector, map_sector_in_scope, np, pd, re
 # ═════════════════════════════════════════════════════════════════════════
 import pathlib as _pathlib
 
@@ -51,6 +53,7 @@ _PREV_STAGE = _STAGE_DIR / '01_setup_constants_and_price_lookups.py'
 _REQUIRED_NAMES = [
     'CA_EMISSION_FACTORS_T_PJ',
     'CA_YEAR',
+    'EMISSION_ALLOCATED_SECTORS',
     'CHP_INSTALL_FILE',
     'GHGRP_CA_FILE',
     'IN_SCOPE_SECTORS',
@@ -78,7 +81,7 @@ _REQUIRED_NAMES = [
 # has ALREADY executed in order (main.py's __name__ sentinel is '__pipeline__'),
 # so auto-chaining is unnecessary and unsafe to attempt: several names in
 # _REQUIRED_NAMES are only ever bound as function-local variables in the
-# original monolithic script (e.g. loop/helper variables inside def bodies),
+# the pipeline (e.g. loop/helper variables inside def bodies),
 # never as module-level globals, so a literal 'name in globals()' check on
 # them can never be satisfied even after a correct run — it exists purely as
 # a best-effort convenience check for standalone (`python 0X_....py`) use.
@@ -410,7 +413,7 @@ ghgrp["US_Match_Status"] = ghgrp["match_status"].fillna("NO_NAICS_MATCH")
 ghgrp["US_Facility_ID"]  = ghgrp["us_facility_id"].fillna("")
 ghgrp["is_us_matched"]   = ghgrp["US_Match_Status"] == "MATCHED"
 
-# ── Build US fuel-unit lookup NOW (moved up from Stage 2) so we can
+# ── Build US fuel-unit lookup here, ahead of CA/US routing, so we can
 #    check fuel-data availability BEFORE deciding which CA facilities flow
 #    into the US-proxy model vs. the CA-only model. ─────────────────────────
 # Pulls fuel records from ALL of a US-matched facility's units (boiler,
@@ -488,7 +491,24 @@ if _n_no_fuel_data > 0:
     print(f"  [INFO] {_n_no_fuel_data} CA facilities matched to a US facility with NO fuel data "
           f"(no unit-level records in FUEL_DATA at all) were reclassified from US-PROXY to "
           f"CANADA-ONLY (US_Match_Status = 'MATCHED_NO_FUEL_DATA'). US_Facility_ID is retained "
-          f"for reference only and is no longer used to derive fuel mix for these facilities.")
+          f"for reference only; it is not used to derive fuel mix for these facilities.")
+
+# ── Emission-allocated subsectors: bypass US matching ─────────────────────
+# Facilities in EMISSION_ALLOCATED_SECTORS (see 01_setup_constants_and_price_
+# lookups.py) are not US-proxied even when a US match exists: Stage 3 gives
+# them fuel by provincial emissions share. The original match status is kept
+# in US_Match_Status_Original for reference.
+ghgrp["US_Match_Status_Original"] = ghgrp["US_Match_Status"]
+_em_alloc_mask = ghgrp["is_us_matched"] & ghgrp["Sector"].isin(EMISSION_ALLOCATED_SECTORS)
+_n_em_alloc = int(_em_alloc_mask.sum())
+if _n_em_alloc > 0:
+    ghgrp.loc[_em_alloc_mask, "US_Match_Status"] = "EMISSION_ALLOCATED"
+    ghgrp.loc[_em_alloc_mask, "is_us_matched"]   = False
+    _em_alloc_ids = set(ghgrp.loc[_em_alloc_mask, "facility_id"])
+    match_df.loc[match_df["ca_facility_id"].isin(_em_alloc_ids), "match_status"] = "EMISSION_ALLOCATED"
+    print(f"  [INFO] {_n_em_alloc} US-matched facilities in {sorted(EMISSION_ALLOCATED_SECTORS)} "
+          f"moved to the Canada-only model (US_Match_Status = 'EMISSION_ALLOCATED'); "
+          f"fuel is allocated by emissions share.")
 
 print(f"  Facilities flowing into US PROXY MODEL:    {ghgrp['is_us_matched'].sum()}")
 print(f"  Facilities flowing into CANADA-ONLY MODEL: {(~ghgrp['is_us_matched']).sum()}")
