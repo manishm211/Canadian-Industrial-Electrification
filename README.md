@@ -213,8 +213,8 @@ Place these files in the directory you run the pipeline from (already available 
 | `emissions_by_unit_and_fuel_type_c_d_aa.xlsb` | US EPA GHGRP unit-level data (same source as above) |
 | `chp_installations.xlsx` | [DOE/ICF CHP Installation Database](https://www.onsite-energy-installations.ornl.gov/content/dl/xlsx/chp_installations.xlsx) |
 | `End_-_Use_Prices_Current.xlsx` | Canada Energy Regulator, *Canada's Energy Future 2026*, Industrial "End-Use Prices" appendix (2025-real C$/GJ, by province) - used ONLY for its CA_YEAR (2023) row, a real observed price, NOT a forecast (https://apps.cer-rec.gc.ca/ftrppndc/dflt.aspx?GoCTemplateCulture=en-CA) |
-| `Table_1__Total_Energy_Supply_Disposition_and_Price_Summary.csv` | US EIA AEO 2026 (id=1-AEO2026, cases cb2026~highZTC~lowZTC) - kept for provenance only; not read at runtime |
-| `Table_3__Energy_Prices_by_Sector_and_Source.csv` | US EIA AEO 2026 (id=3-AEO2026, cases cb2026~highZTC~lowZTC), Industrial sector rows - source for the Natural Gas/Electricity/Oil/Heavy Fuel Oil/Coal/LPG entries in `_AEO_PRICES` (03a); kept for provenance, not read at runtime (see `03a_us_proxy_model_functions_stage2.py`) |
+| `Table_1__Total_Energy_Supply_Disposition_and_Price_Summary.csv` | US EIA Annual Energy Outlook 2026 (https://www.eia.gov/outlooks/aeo/data/browser/#/?id=1-AEO2026&region=0-0&cases=cb2026~lowZTC&start=2025&end=2050&f=A&sourcekey=0) |
+| `Table_3__Energy_Prices_by_Sector_and_Source.csv` | US EIA Annual Energy Outlook 2026 (https://www.eia.gov/outlooks/aeo/data/browser/#/?id=3-AEO2026&region=1-0&cases=cb2026~lowZTC&start=2025&end=2050&f=A&sourcekey=0) |
 | `energy-mapping-canada.xlsx` | NRCan sub-process fossil fuel mapping (https://open.canada.ca/data/en/dataset/a9409f3b-e00e-4b95-bc33-510ad8eb25d2) |
 | `agg_ab_e.xlsx`, `agg_bct_e.xlsx`, `agg_mb_e.xlsx`, `agg_on_e.xlsx`, `agg_qc_e.xlsx`, `agg_sk_e.xlsx` | Provincial energy-balance workbooks (Alberta, British Columbia, Manitoba, Ontario, Quebec, Saskatchewan): StatCan-derived, sector x fuel x year PJ tables. These are the reported-total source for the Canada-only facility-level fuel allocation (https://oee.nrcan.gc.ca/corporate/statistics/neud/dpa/menus/trends/comprehensive_tables/list.cfm) |
 | `NAICS_EndUse_TempSummary.xlsx` | NREL industrial process-heat temperature data (Generated from McMillan et al., NREL MTEU/IPHDC) (https://data.nlr.gov/submissions/118) |
@@ -328,32 +328,6 @@ each run (see `10_bubble_maps_and_output_manifest_stage12.py`). Main products:
 
 **Weighting conventions.** Bars and aggregate values are boiler-heat-weighted (LCOH: total present-value cost / total present-value heat; MAC: Σcost/Σabatement). Boxes and whiskers show unweighted facility-level percentiles. FigJ bars and the FigP4a/FigJ2 diamonds are heat-weighted means (FigJ's whiskers are unweighted p25/p75 of the same 1.5×IQR-trimmed facilities); the `_UnweightedMean` FigJ files keep the unweighted-mean version.
 
-## Building the `agg_industry_heat` database (optional)
-
-After `python main.py` has produced `outputs/final_ca_facility_results.xlsx`:
-
-```bash
-python extract_pipeline_for_sqlite.py
-python build_agg_industry_sqlite_2.py --schema schema.sql --overwrite
-```
-
-`extract_pipeline_for_sqlite.py` reads the facility results (including the
-boiler/process split, which for archetype NAICS comes from the archetypes) and
-combines them with `pipeline_price_emission_gdp.json` (price, emission-factor and GDP
-trajectories) and writes `pipeline_overrides.py`, `pipeline_agg_tidy.csv`,
-`pipeline_facility_tier_heat.csv`, `pipeline_heat_fuel_calibration.csv`,
-`pipeline_facility_heat_fuel_reconciliation.csv` and
-`pipeline_end_use_provenance.csv` (which source - archetype, NRCan, NREL or
-default - set each facility tier-slot's boiler/process split).
-`build_agg_industry_sqlite_2.py` combines these with `master_tidy_agg.csv`
-(NRCan 2023 energy use) to write
-`agg_industry_heat.sqlite`, `agg_industry_heat_validation.txt` and
-`agg_industry_heat_nph_reconciliation.csv`. Non-process heat (NPH) is reported
-energy use minus the modelled heat-only input, so CHP and other non-process
-fuel stays outside the modelled heat service. Optional `--national-db`,
-`--national-cost-variable` and `--national-cost-fixed` arguments take CANOE
-national exports; run `--help` for all options.
-
 ## Repository structure
 
 ```
@@ -372,9 +346,6 @@ main.py                                          entry point - runs all 14 stage
 08b_load_profile_peak_demand_output_stage9.py    peak electricity demand, load-profile output, baseline-vs-increase electricity demand figure
 09_us_native_and_comparison_stage10_11.py        US-native analysis, Canada-vs-US comparison
 10_bubble_maps_and_output_manifest_stage12.py    bubble maps, output manifest
-extract_pipeline_for_sqlite.py                   export facility results to the files the database builder reads
-build_agg_industry_sqlite_2.py                   build the agg_industry_heat SQLite database
-schema.sql                                       CANOE schema 4.x used by the builder
 archetype_derivation/                            ISAL archetype run + end-use/temperature shares (see its README)
 ```
 
