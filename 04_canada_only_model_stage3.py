@@ -9,8 +9,8 @@ CORE LOGIC: the allocation method and the redistribution logic for zero cells �
 this determines fuel-use estimates for every Canadian facility that lacks a US
 comparator.
 
-This file is one stage in a 12-file pipeline (01-10, with 03/08 split into
-a/b parts). Normally it is executed by main.py. However, the AUTO-CHAIN mechanism
+This file is one of the 14 stage files (01-10, with 03 and 08 split into a/b
+parts, plus the 11_ and 12_ analysis stages). Normally it is executed by main.py. However, the AUTO-CHAIN mechanism
 below allows it to be run directly by automatically executing predecessor stages
 into the same namespace.
 """
@@ -23,13 +23,12 @@ into the same namespace.
 # separate globals dict per stage — that breaks any function defined in an
 # earlier stage that reads a name only assigned in a later one, e.g.
 # resolve_bp_shares_for_tier() [Stage 2] reading can_bp_lookup [Stage 3], a
-# forward reference that is perfectly valid in the original single-file
-# script since Python resolves function globals at call time). Using the
+# forward reference, valid because Python resolves function globals at
+# call time). Using the
 # same dict object throughout — and cascading via exec at every link — means
-# every function ends up bound to this one namespace, exactly like the
-# original monolithic script. Full accumulated namespace threads forward
+# every function ends up bound to this one namespace. Full accumulated namespace threads forward
 # automatically. Names this file specifically relies on:
-#   ANALYSIS_YEARS_CA, BOILER_EFFICIENCY, CA_EMISSION_FACTORS_T_PJ, CA_YEAR, CHEMICALS_ENERGY_FRACTION, Counter, ELECTRODE_EFF, FUELS, FUEL_PRICE, GJ_PER_MMBTU, IN_SCOPE_TABLE_MAP, NREL_TEMP_MATCH_LOG, PJ_TO_KW, PJ_TO_MMBTU, PROVINCE_FILES, PROVINCE_TO_ABBR, Path, TEMP_FUELS, US_FUEL_TO_CA, _CA_GWP_CH4, _CA_GWP_N2O, _CA_NG_CH4_g_m3, _CA_NG_MJ_m3, _CA_NG_N2O_g_m3, _nrel_prefix_match, _print_nonprocess_summary, _print_nrel_fallback_summary, breakeven, ca_naics, ca_naics_col, calculate_electrode_boiler_lcoh_cad_components, calculate_electrode_boiler_lcoh_usd, calculate_ng_boiler_lcoh_cad_components, calculate_ng_boiler_lcoh_usd, compute_total_boiler_heat_ca, compute_total_boiler_heat_us, em_col, fuel_pj_to_useful_heat, fuel_pj_to_useful_heat_with_bp, ghgrp, match_type, np, nrel_lookup, pd, resolve_bp_shares, resolve_bp_shares_for_tier, us_direct, us_elec_price_usd_kwh, us_fuel_emissions_by_fac, us_info_lookup, us_naics_lookup, us_ng_price_usd_mmbtu
+#   ANALYSIS_YEARS_CA, BOILER_EFFICIENCY, CA_EMISSION_FACTORS_T_PJ, CA_YEAR, CHEMICALS_ENERGY_FRACTION, Counter, ELECTRODE_EFF, EMISSION_ALLOCATED_SECTORS, FUELS, FUEL_PRICE, GJ_PER_MMBTU, IN_SCOPE_TABLE_MAP, NREL_TEMP_MATCH_LOG, PJ_TO_KW, PJ_TO_MMBTU, PROVINCE_FILES, PROVINCE_TO_ABBR, Path, STEAM_DIST_EFF, TEMP_FUELS, US_FUEL_TO_CA, _CA_GWP_CH4, _CA_GWP_N2O, _CA_NG_CH4_g_m3, _CA_NG_MJ_m3, _CA_NG_N2O_g_m3, _nrel_prefix_match, _print_nonprocess_summary, _print_nrel_fallback_summary, breakeven, ca_naics, ca_naics_col, calculate_electrode_boiler_lcoh_cad_components, calculate_electrode_boiler_lcoh_usd, calculate_ng_boiler_lcoh_cad_components, calculate_ng_boiler_lcoh_usd, compute_boiler_heat_by_fuel_ca, compute_boiler_heat_by_fuel_us, compute_total_boiler_heat_ca, compute_total_boiler_heat_us, get_us_ca_bucket_fuel_price, em_col, fuel_pj_to_useful_heat, fuel_pj_to_useful_heat_with_bp, ghgrp, match_type, np, nrel_lookup, pd, resolve_bp_shares, resolve_bp_shares_for_tier, us_direct, us_elec_price_usd_kwh, us_fuel_emissions_by_fac, us_info_lookup, us_naics_lookup, us_ng_price_usd_mmbtu
 # ═════════════════════════════════════════════════════════════════════════
 import pathlib as _pathlib
 
@@ -38,9 +37,11 @@ _PREV_STAGE = _STAGE_DIR / '03b_us_proxy_model_pricing_execution_stage2.py'
 
 _REQUIRED_NAMES = [
     'ANALYSIS_YEARS_CA',
+    'ARCHETYPE_TEMP_SHARES',
     'BOILER_EFFICIENCY',
     'CA_EMISSION_FACTORS_T_PJ',
     'CHEMICALS_ENERGY_FRACTION',
+    'EMISSION_ALLOCATED_SECTORS',
     'CA_YEAR',
     'Counter',
     'ELECTRODE_EFF',
@@ -54,6 +55,7 @@ _REQUIRED_NAMES = [
     'PROVINCE_FILES',
     'PROVINCE_TO_ABBR',
     'Path',
+    'STEAM_DIST_EFF',
     'TEMP_FUELS',
     'US_FUEL_TO_CA',
     '_CA_GWP_CH4',
@@ -73,6 +75,9 @@ _REQUIRED_NAMES = [
     'calculate_ng_boiler_lcoh_usd',
     'compute_total_boiler_heat_ca',
     'compute_total_boiler_heat_us',
+    'compute_boiler_heat_by_fuel_ca',
+    'compute_boiler_heat_by_fuel_us',
+    'get_us_ca_bucket_fuel_price',
     'em_col',
     'fuel_pj_to_useful_heat',
     'fuel_pj_to_useful_heat_with_bp',
@@ -94,7 +99,7 @@ _REQUIRED_NAMES = [
 # has ALREADY executed in order (main.py's __name__ sentinel is '__pipeline__'),
 # so auto-chaining is unnecessary and unsafe to attempt: several names in
 # _REQUIRED_NAMES are only ever bound as function-local variables in the
-# original monolithic script (e.g. loop/helper variables inside def bodies),
+# the pipeline (e.g. loop/helper variables inside def bodies),
 # never as module-level globals, so a literal 'name in globals()' check on
 # them can never be satisfied even after a correct run — it exists purely as
 # a best-effort convenience check for standalone (`python 0X_....py`) use.
@@ -166,6 +171,12 @@ unmatched_mask = ~ghgrp["is_us_matched"]
 # ─────────────────────────────────────────────────────────────────────────────
 # STAGE 3  ―  Provincial-reconciled fuel allocation for UNMATCHED facilities
 # ─────────────────────────────────────────────────────────────────────────────
+# Subsectors in EMISSION_ALLOCATED_SECTORS (Pulp and Paper, Iron and Steel) are
+# handled first and separately: every facility in the cell, whether or not it
+# has a US match, receives each fuel's provincial reported PJ in proportion to
+# its share of the cell's emissions (method "EmShare_AllFacilities"). The
+# cases below apply to all other subsectors.
+#
 # For each (province × sector × fuel) cell we:
 #
 #   CASE A – No workbook available:
@@ -240,18 +251,10 @@ def _get_ng_ef_for_province_s3(province_upper):
     return ((co2_g_m3 + _CA_NG_CH4_g_m3 * _CA_GWP_CH4 + _CA_NG_N2O_g_m3 * _CA_GWP_N2O)
             * ng_m3_pj / 1e6)
 
-# This function is defined here, immediately after its dependency
-# _get_ng_ef_for_province_s3(), rather than in the shared-constants block in
-# 05_merge_reconciliation_shared_constants.py, because compute_blended_wef_eta_ca()
-# below (used by BOTH the
-# unmatched CA breakeven loop right after it and the matched-facility
-# breakeven loop in Stage 4) already calls it here — i.e. it's used before
-# it's defined in the original file's own top-to-bottom order, which raises
-# NameError as soon as a real (qty > 0) row is processed. Moving the
-# definition earlier (a pure reordering — the function body, and everything
-# it depends on: _get_ng_ef_for_province_s3 above and CA_EMISSION_FACTORS_T_PJ
-# from Stage 1/setup, are both already available here) avoids that ordering
-# problem without changing any computed value.
+# Defined here, immediately after its dependency _get_ng_ef_for_province_s3(),
+# because compute_blended_wef_eta_ca() below (used by both the unmatched CA
+# breakeven loop right after it and the matched-facility breakeven loop in
+# Stage 4) calls it.
 def _get_fuel_ef(fuel, province):
     """Return CA emission factor (t CO2e / PJ) for given fuel and province.
     Natural Gas uses province-specific CO2 EF (same source as Stage 3) so that
@@ -263,6 +266,11 @@ def _get_fuel_ef(fuel, province):
     return CA_EMISSION_FACTORS_T_PJ.get(fuel, CA_EMISSION_FACTORS_T_PJ["Natural Gas"])
 
 _s3_year_col_warned = set()
+_s3_workbook_cache = {}  # (workbook, sheet) -> raw DataFrame, avoids re-reading
+                          # the same agg_*.xlsx sheet from disk on every call
+                          # (this function is called once per province/sector
+                          # across Stage 3 allocation, Stage 3c, and Stage 4b
+                          # reconciliation -- tens of calls per workbook).
 
 def _read_sector_fuels_s3(workbook, sheet, sector_title=None):
     """Read provincial fuel-use table (PJ) for CA_YEAR ― same read logic as
@@ -291,7 +299,11 @@ def _read_sector_fuels_s3(workbook, sheet, sector_title=None):
     call sites, so the discount is automatically consistent across Stage 3
     allocation, Stage 3c, and the Stage 4b reconciliation summary.
     """
-    df_wb = pd.read_excel(workbook, sheet_name=sheet, header=None)
+    _cache_key = (workbook, sheet)
+    df_wb = _s3_workbook_cache.get(_cache_key)
+    if df_wb is None:
+        df_wb = pd.read_excel(workbook, sheet_name=sheet, header=None)
+        _s3_workbook_cache[_cache_key] = df_wb
     year_row = df_wb.iloc[10]
     year_cols = {int(v): i for i, v in year_row.items() if pd.notna(v)
                  and float(v).is_integer() and 1990 <= float(v) <= 2100}
@@ -368,9 +380,8 @@ _s3_zero_budget_cells = []
 # scale_factor}. After ALL scaling is done (both the main loop and Stage 3c),
 # a Stage 3d pass uses this to also rescale each facility's {fuel}_Low/
 # _Medium/_High tier columns and recompute the downstream boiler sizing/LCOH
-# columns that Stage 2 (03a/03b) already computed from the PRE-scaling fuel
-# PJ — otherwise those columns would silently disagree with the corrected
-# fuel totals. See "Stage 3d" below.
+# columns that Stage 2 (03a/03b) computed from the PRE-scaling fuel PJ, so
+# they stay consistent with the scaled fuel totals. See "Stage 3d" below.
 _s3_rescale_log = {}
 _s3_subcase_c2_cells  = []          # cells where Applicable EF total exceeded budget
 _s3_applicable_counts = {}          # (prov, sector) → n_applicable facilities
@@ -436,6 +447,18 @@ for prov_name, workbook in PROVINCE_FILES.items():
         all_unmatched_idx   = applicable_idx + non_applicable_idx
         n_applicable        = len(applicable_idx)
         _s3_applicable_counts[(prov_name, sector_title)] = n_applicable
+
+        # ── Emission-allocated subsectors ────────────────────────────────────
+        # Every facility in the cell receives each fuel's provincial reported
+        # PJ in proportion to its share of the cell's reported emissions (no
+        # US proxy, no Applicable-EF step).
+        if sector_title in EMISSION_ALLOCATED_SECTORS and sector_fuels is not None:
+            for fuel in TEMP_FUELS:
+                _rep_em = float(sector_fuels.get(fuel, 0.0) or 0.0)
+                if _rep_em > 0:
+                    _distrib_by_em_share_s3(ghgrp, all_unmatched_idx, em_col, fuel, _rep_em)
+                stage3_method_log[(prov_name, sector_title, fuel)] = "EmShare_AllFacilities"
+            continue
 
         for fuel in TEMP_FUELS:
 
@@ -555,8 +578,8 @@ for prov_name, workbook in PROVINCE_FILES.items():
                 #                        facilities themselves (fallback above)
                 # By construction: applicable_ef_total + leftover = remaining_budget
                 #   => us_matched_pj + applicable_ef_total + leftover = reported_total
-                # This now also holds at the facility-row level, not just in
-                # the logged sub-totals.
+                # This holds at the facility-row level as well as in the
+                # logged sub-totals.
                 stage3_budget_log[(prov_name, sector_title, fuel)] = (
                     applicable_ef_total, leftover)
             else:
@@ -578,27 +601,6 @@ print(f"  CA fuel PJ (provincial-reconciled) populated for "
 if _s3_workbook_missing:
     print(f"  [WARNING] Missing workbooks (pure EF fallback used): "
           f"{sorted(_s3_workbook_missing)}")
-if _s3_zero_budget_cells:
-    print(f"  [INFO] {len(_s3_zero_budget_cells)} (prov, sector, fuel) cells had "
-          f"zero/negative budget (US-matched >= reported); matched facilities "
-          f"scaled down to the reported total, unmatched left at 0.")
-    for _cell in _s3_zero_budget_cells[:10]:
-        print(f"    {_cell[0]} | {_cell[1]} | {_cell[2]} | "
-              f"reported={_cell[3]:.4f} PJ  US-matched={_cell[4]:.4f} PJ  "
-              f"scale_factor={_cell[5]:.4f}")
-    if len(_s3_zero_budget_cells) > 10:
-        print(f"    … and {len(_s3_zero_budget_cells) - 10} more.")
-if _s3_subcase_c2_cells:
-    print(f"  [INFO] {len(_s3_subcase_c2_cells)} cells fell into Subcase C2 "
-          f"(Applicable EF total exceeded remaining budget; "
-          f"all unmatched distributed by emissions share instead).")
-    for _cell in _s3_subcase_c2_cells[:10]:
-        print(f"    {_cell[0]} | {_cell[1]} | {_cell[2]} | "
-              f"reported={_cell[3]:.4f} PJ  US-matched={_cell[4]:.4f} PJ  "
-              f"applicable_ef={_cell[5]:.4f} PJ")
-    if len(_s3_subcase_c2_cells) > 10:
-        print(f"    … and {len(_s3_subcase_c2_cells) - 10} more.")
-
 # ── Method frequency summary ─────────────────────────────────────────────────
 _method_counts = Counter(stage3_method_log.values())
 print("  Stage 3 allocation method summary:")
@@ -607,6 +609,9 @@ print("      Subcase C1: Applicable facilities → fuel use from CA EFs (emissio
 print("                  ratio = fuel's share of provincial/sector reported fuel use);")
 print("                  leftover (remaining_budget − applicable_ef_total) distributed")
 print("                  to non-Applicable facilities by GHGRP emissions share.")
+print("    EmShare_AllFacilities")
+print("      Emission-allocated subsectors: every facility gets the provincial reported")
+print("                  fuel in proportion to its GHGRP emissions share (no US proxy).")
 print("    Applicable_EF_then_SelfEmShare")
 print("      Subcase C1: same as above, but no non-Applicable unmatched facilities")
 print("                  existed in the cell; leftover distributed back across the")
@@ -739,11 +744,10 @@ print(f"  Skipped   {_s3c_skipped} cells with no facilities in ghgrp (cannot cor
 
 # ── Stage 3d: propagate the scaling back into Stage 2's already-computed ────
 # tier columns / boiler sizing / LCOH for every matched facility touched by
-# Case B or the Stage 3c AllMatched branch above. Without this, those
+# Case B or the Stage 3c AllMatched branch above. This keeps those
 # facilities' {fuel}_Low/_Medium/_High columns, Boiler_Useful_Heat_PJ,
 # Boiler_Capacity_kW, and every LCOH/fuel-consumption column derived from
-# them would still reflect the PRE-scaling (larger) fuel PJ, silently
-# disagreeing with the now-corrected aggregate fuel total.
+# them consistent with the scaled aggregate fuel total.
 print("\n" + "=" * 70)
 print("STAGE 3d - Propagating fuel-scaling into Stage 2 sizing/LCOH columns")
 print("=" * 70)
@@ -782,7 +786,7 @@ for _idx3d, _fuel_factors in _s3_rescale_log.items():
     if _boiler_cap3d <= 0:
         # Scaling zeroed this facility's boiler heat out entirely (e.g. a
         # Reported_PJ == 0 cell) -- clear the now-meaningless LCOH columns
-        # rather than leaving stale pre-scaling values behind.
+        # so no pre-scaling values remain.
         for _c3d in ("NG_Boiler_LCOH_USD_per_GJ", "Electrode_Boiler_LCOH_USD_per_GJ",
                      "NG_Boiler_LCOH_CAD_Capital_per_GJ", "NG_Boiler_LCOH_CAD_FixedOM_per_GJ",
                      "NG_Boiler_LCOH_CAD_Variable_per_GJ", "NG_Boiler_LCOH_CAD_per_GJ",
@@ -794,9 +798,12 @@ for _idx3d, _fuel_factors in _s3_rescale_log.items():
         continue
 
     # Diagnostic USD LCOH (not used downstream, kept consistent anyway)
-    _ng_price_usd3d   = us_ng_price_usd_mmbtu(_state3d)
+    # 2025 = AEO's own base year (all _AEO_PRICES/AEO_PRICE_RATIO series are
+    # normalized to 2025=1.0), so this is an unescalated base-year price.
     _elec_price_usd3d = us_elec_price_usd_kwh(_state3d)
-    _ng_lcoh_usd3d = calculate_ng_boiler_lcoh_usd(_boiler_heat3d, _boiler_cap3d, _ng_price_usd3d)
+    _ng_lcoh_usd3d = calculate_ng_boiler_lcoh_usd(
+        compute_boiler_heat_by_fuel_us(ghgrp.loc[_idx3d]), _boiler_cap3d,
+        lambda f: get_us_ca_bucket_fuel_price(f, _state3d, "Current", 2025))
     _eb_lcoh_usd3d = calculate_electrode_boiler_lcoh_usd(_boiler_heat3d, _boiler_cap3d, _elec_price_usd3d)
     ghgrp.loc[_idx3d, "NG_Boiler_LCOH_USD_per_GJ"]        = (_ng_lcoh_usd3d / GJ_PER_MMBTU if not np.isnan(_ng_lcoh_usd3d) else np.nan)
     ghgrp.loc[_idx3d, "Electrode_Boiler_LCOH_USD_per_GJ"] = (_eb_lcoh_usd3d / GJ_PER_MMBTU if not np.isnan(_eb_lcoh_usd3d) else np.nan)
@@ -804,7 +811,8 @@ for _idx3d, _fuel_factors in _s3_rescale_log.items():
     # CAD LCOH -- these flow into all downstream analyses (Stages 5-10)
     _province3d = _row3d["province"]
     if _province3d in FUEL_PRICE:
-        _ng_cap3d, _ng_fom3d, _ng_var3d = calculate_ng_boiler_lcoh_cad_components(_boiler_heat3d, _boiler_cap3d, _province3d)
+        _ng_cap3d, _ng_fom3d, _ng_var3d = calculate_ng_boiler_lcoh_cad_components(
+            compute_boiler_heat_by_fuel_us(ghgrp.loc[_idx3d]), _boiler_cap3d, _province3d)
         _eb_cap3d, _eb_fom3d, _eb_var3d = calculate_electrode_boiler_lcoh_cad_components(_boiler_heat3d, _boiler_cap3d, _province3d)
         ghgrp.loc[_idx3d, "NG_Boiler_LCOH_CAD_Capital_per_GJ"]  = _ng_cap3d / GJ_PER_MMBTU
         ghgrp.loc[_idx3d, "NG_Boiler_LCOH_CAD_FixedOM_per_GJ"]  = _ng_fom3d / GJ_PER_MMBTU
@@ -826,9 +834,6 @@ print("  NOTE: the US-side diagnostic-only outputs (us_proxy_breakeven_results.x
       f"{_s3d_recomputed} facilities. Not used by any downstream stage (5-10).")
 
 # 3b. Temperature split: NRCan -> NREL -> sector fallback
-CANADA_SECTOR_MAP = {"Pulp & paper": "Pulp and Paper", "Aluminium": "Smelting and Refining",
-                      "Alumina": "Smelting and Refining", "Iron & Steel": "Iron and Steel",
-                      "Cement": "Cement", "Lime": "Other Manufacturing"}
 FUEL_MAP = {"Coal": "Coal", "Coke": "Coke and Coke Oven Gas", "Coke oven gas": "Coke and Coke Oven Gas",
             "Diesel": "Diesel Fuel Oil, Light Fuel Oil and Kerosene", "Natural gas": "Natural Gas",
             "Oil": "Diesel Fuel Oil, Light Fuel Oil and Kerosene", "Other": "Other2",
@@ -836,7 +841,6 @@ FUEL_MAP = {"Coal": "Coal", "Coke": "Coke and Coke Oven Gas", "Coke oven gas": "
 TEMP_MAP = {"< 200°C": "Low", "200°C - 700°C": "Medium", "> 700°C": "High", "Captive combustion": "Medium"}
 
 can_temp = pd.read_excel("energy-mapping-canada.xlsx")
-#can_temp["Industrial sector"] = can_temp["Industrial sector"].map(CANADA_SECTOR_MAP)
 can_temp = can_temp[can_temp["End user"].astype(str).str.contains("process|boiler", case=False, na=False)].copy()
 can_temp = can_temp[can_temp["Temperature level"].isin(["< 200°C", "200°C - 700°C", "> 700°C", "Captive combustion"])].copy()
 can_temp["MappedFuel"] = can_temp["Type of fossil fuel"].map(FUEL_MAP)
@@ -884,8 +888,20 @@ CHEMICAL_TEMP_SHARES = {
 # (325110) row specifically. Computed directly from CHEMICAL_TEMP_SHARES
 # (not hardcoded) so it can never drift out of sync if that table is edited.
 # By construction this still sums to 1.0, since every individual row does.
+#
+# 325110, 325180, and 325212 are excluded from this average (though kept in
+# CHEMICAL_TEMP_SHARES itself above, as a fallback for the rare case where
+# a facility's naics_ca and naics_us diverge -- see the two separate
+# variables below): each is also present in ARCHETYPE_TEMP_SHARES (checked
+# ahead of this table, keyed on naics_us), so including their generic
+# estimates in this average would pull the sector-wide fallback used for
+# genuinely uncovered Chemicals NAICS toward numbers a NAICS-specific
+# archetype-derived figure already covers elsewhere.
+_CHEMICAL_TEMP_SHARES_FOR_AVG = {
+    k: v for k, v in CHEMICAL_TEMP_SHARES.items() if k not in ARCHETYPE_TEMP_SHARES
+}
 CHEMICAL_TEMP_SHARES_AVG = {
-    _tier: sum(v[_tier] for v in CHEMICAL_TEMP_SHARES.values()) / len(CHEMICAL_TEMP_SHARES)
+    _tier: sum(v[_tier] for v in _CHEMICAL_TEMP_SHARES_FOR_AVG.values()) / len(_CHEMICAL_TEMP_SHARES_FOR_AVG)
     for _tier in ["Low", "Medium", "High"]
 }
 unmatched_naics_set = set()
@@ -897,13 +913,26 @@ for idx, row in ghgrp[unmatched_mask].iterrows():
     naics_ca = str(row[ca_naics_col]).split(".")[0].strip()   # Canadian code — for NRCan lookup only
     naics_us = str(row["naics_str"]).split(".")[0].strip()    # crosswalked US-equivalent — for NREL lookups
     sector = row["Sector"]
-    can_key = ("322" if naics_ca.startswith("322") and "322" in can_naics else (naics_ca if naics_ca in can_naics else None))
     shares_map = {f: None for f in TEMP_FUELS}
+    # Archetype-covered NAICS (ARCHETYPE_TEMP_SHARES, built from ISAL's archetype_*.py
+    # CSV outputs -- see 03a_us_proxy_model_functions_stage2.py): the archetype split is
+    # used for every fuel for the Low/Medium/High (boiler+process) split, and NRCan / NREL
+    # tier splits / sector fallbacks are NOT consulted. The archetypes have no CHP, so NREL's
+    # CHP share is carved out first (archetype_shares_with_chp). Keyed on naics_us like the
+    # matched path.
+    _arch = archetype_shares_with_chp(naics_us)
+    if _arch is not None:
+        for fuel in TEMP_FUELS:
+            shares_map[fuel] = _arch
+            _log_nrel_match(naics_us, "Stage3b", "archetype_exact")
+    can_key = (None if _arch is not None else
+               ("322" if naics_ca.startswith("322") and "322" in can_naics else (naics_ca if naics_ca in can_naics else None)))
     if can_key is not None:
         for fuel in TEMP_FUELS:
             cs = can_lookup.get((can_key, fuel))
             if cs is not None:
                 shares_map[fuel] = cs
+                _log_nrel_match(naics_us, "Stage3b", "can_lookup_exact")
     # NREL — exact NAICS, then the full 5/4/3/2-digit prefix chain. Checked
     # in full here (rather than stopping at prefix_5) so a genuine NREL
     # match at 4 or 3 digits gets priority over the hand-picked sector
@@ -978,8 +1007,10 @@ for idx, row in ghgrp[unmatched_mask].iterrows():
     if province not in FUEL_PRICE: continue
     # Resolve boiler/process split per fuel and tier using NRCan-first cascade.
     # Temperature split (_Low/_Medium/_High) is already set by Stage 3b above
-    # and is unchanged.  Only the boiler/process split within each tier
-    # now uses NRCan data where available, falling back to NREL then 50/50.
+    # and is unchanged. The boiler/process split within each tier uses
+    # NRCan data where available, falling back to NREL then to the
+    # physically-motivated TIER_BP_DEFAULT (Low -> 100% boiler, Medium/High
+    # -> 100% process heat).
     def _useful_heat_unmatched(fuel, tier):
         pj = float(row.get(f"{fuel}_{tier}", 0) or 0)
         if pj <= 0:
@@ -1004,7 +1035,8 @@ for idx, row in ghgrp[unmatched_mask].iterrows():
     ghgrp.loc[idx, "Boiler_Useful_Heat_PJ"] = boiler_heat_pj
     ghgrp.loc[idx, "Boiler_Capacity_kW"]    = boiler_capacity_kw
     if boiler_capacity_kw <= 0: continue
-    ng_cap, ng_fom, ng_var = calculate_ng_boiler_lcoh_cad_components(boiler_heat_pj, boiler_capacity_kw, province)
+    ng_cap, ng_fom, ng_var = calculate_ng_boiler_lcoh_cad_components(
+        compute_boiler_heat_by_fuel_ca(row), boiler_capacity_kw, province)
     eb_cap, eb_fom, eb_var = calculate_electrode_boiler_lcoh_cad_components(boiler_heat_pj, boiler_capacity_kw, province)
     ghgrp.loc[idx, "NG_Boiler_LCOH_CAD_Capital_per_GJ"]  = ng_cap / GJ_PER_MMBTU
     ghgrp.loc[idx, "NG_Boiler_LCOH_CAD_FixedOM_per_GJ"]  = ng_fom / GJ_PER_MMBTU
@@ -1021,7 +1053,7 @@ print(f"  CAD LCOH computed for {ghgrp.loc[unmatched_mask, 'NG_Boiler_LCOH_CAD_p
 
 # 3c. CA electrification & breakeven
 EF_CURRENT_CSV = "intensity_multiregion_2023_Current_AR6_kgco2e_per_kwh.csv"
-EF_NZ_CSV      = "intensity_multiregion_2023_Canada_Net_Zero_AR6_kgco2e_per_kwh.csv"
+EF_NZ_CSV      = "intensity_multiregion_2023_Global_Net_Zero_AR6_kgco2e_per_kwh.csv"
 ef_cur = pd.read_csv(EF_CURRENT_CSV)
 ef_nz  = pd.read_csv(EF_NZ_CSV)
 
@@ -1086,10 +1118,10 @@ def compute_blended_wef_eta_ca(row, province_upper):
 
 ca_breakeven_rows = []
 for idx, row in ghgrp[unmatched_mask].iterrows():
-    # Broadened gate: total boiler heat across all tiers (see helper docstring),
-    # not Low_Process_Heat_PJ only — a Medium/High-temp-only boiler facility
-    # should still get a breakeven row now that compute_blended_wef_eta_ca()
-    # correctly blends boiler fuel/eta across all three tiers.
+    # Gate: total boiler heat across all tiers (see helper docstring), not
+    # Low_Process_Heat_PJ only — a Medium/High-temp-only boiler facility
+    # still gets a breakeven row here, since compute_blended_wef_eta_ca()
+    # blends boiler fuel/eta across all three tiers.
     total_boiler_heat_pj = compute_total_boiler_heat_ca(row)
     if total_boiler_heat_pj <= 0:
         continue
@@ -1098,7 +1130,7 @@ for idx, row in ghgrp[unmatched_mask].iterrows():
     if province_full is None:
         continue
     wef_kg_mmbtu, eta_boiler = compute_blended_wef_eta_ca(row, row["province"])
-    for scenario, ef_df in [("Current", ef_cur), ("Canada_Net_Zero", ef_nz)]:
+    for scenario, ef_df in [("Current", ef_cur), ("Global_Net_Zero", ef_nz)]:
         for year in ANALYSIS_YEARS_CA:
             ef_grid = get_ca_grid_ef(ef_df, year, province_full)
             # Breakeven: fossil boiler (all tiers, boiler share only) vs. electrode boiler -> ELECTRODE_EFF.
