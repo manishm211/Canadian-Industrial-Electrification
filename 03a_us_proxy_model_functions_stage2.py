@@ -9,8 +9,8 @@ functions (USD basis).
 CORE LOGIC: fuel_pj_to_useful_heat / compute_total_boiler_heat_us|ca — the core
 unit-conversion and heat-allocation math that everything downstream depends on.
 
-This file is one stage in a 12-file pipeline (01-10, with 03/08 split into
-a/b parts). Normally it is executed by main.py. However, the AUTO-CHAIN mechanism
+This file is one of the 14 stage files (01-10, with 03 and 08 split into a/b
+parts, plus the 11_ and 12_ analysis stages). Normally it is executed by main.py. However, the AUTO-CHAIN mechanism
 below allows it to be run directly by automatically executing predecessor stages
 into the same namespace.
 """
@@ -23,11 +23,10 @@ into the same namespace.
 # separate globals dict per stage — that breaks any function defined in an
 # earlier stage that reads a name only assigned in a later one, e.g.
 # resolve_bp_shares_for_tier() [Stage 2] reading can_bp_lookup [Stage 3], a
-# forward reference that is perfectly valid in the original single-file
-# script since Python resolves function globals at call time). Using the
+# forward reference, valid because Python resolves function globals at
+# call time). Using the
 # same dict object throughout — and cascading via exec at every link — means
-# every function ends up bound to this one namespace, exactly like the
-# original monolithic script. Full accumulated namespace threads forward
+# every function ends up bound to this one namespace. Full accumulated namespace threads forward
 # automatically. Names this file specifically relies on:
 #   BOILER_EFFICIENCY, TEMP_FUELS, US_EPA_EF_T_PJ, US_FUEL_TO_CA, _other_heat_idx, ca_naics, ca_naics_col, fac_id, ghgrp, np, params, pd, us_direct, us_fuel_emissions_by_fac
 # ═════════════════════════════════════════════════════════════════════════
@@ -56,7 +55,7 @@ _REQUIRED_NAMES = [
 # has ALREADY executed in order (main.py's __name__ sentinel is '__pipeline__'),
 # so auto-chaining is unnecessary and unsafe to attempt: several names in
 # _REQUIRED_NAMES are only ever bound as function-local variables in the
-# original monolithic script (e.g. loop/helper variables inside def bodies),
+# the pipeline (e.g. loop/helper variables inside def bodies),
 # never as module-level globals, so a literal 'name in globals()' check on
 # them can never be satisfied even after a correct run — it exists purely as
 # a best-effort convenience check for standalone (`python 0X_....py`) use.
@@ -208,9 +207,9 @@ TIER_BP_DEFAULT = {
     "High":   {"Boiler_Share": 0.0, "Process_Share": 1.0},
 }
 
-bp_lookup = {}          # (naics, tier) -> {"Boiler_Share","Process_Share"}  [NEW: tier-aware]
-bp_lookup_alltier = {}  # naics -> {"Boiler_Share","Process_Share"}  [legacy NAICS-level, kept only
-                        # as a last-resort match step before the tier-default fallback]
+bp_lookup = {}          # (naics, tier) -> {"Boiler_Share","Process_Share"}  -- primary, tier-aware lookup
+bp_lookup_alltier = {}  # naics -> {"Boiler_Share","Process_Share"}  -- NAICS-only lookup, used only
+                        # as a last-resort match step before the tier-default fallback
 for naics, grp in nrel.groupby("naics"):
     boiler  = grp.loc[grp["End_use"] == "Conventional Boiler Use", "MMBtu"].sum()
     process = grp.loc[grp["End_use"] == "Process Heating", "MMBtu"].sum()
@@ -225,6 +224,18 @@ for naics, grp in nrel.groupby("naics"):
         if tot_t > 0:
             bp_lookup[(naics, tier)] = {"Boiler_Share": b_t / tot_t, "Process_Share": p_t / tot_t}
 
+def _archetype_bp(naics_us, tier):
+    """Archetype boiler/process split for (US NAICS, tier), or None if the NAICS has no archetype.
+    A covered NAICS whose archetype has no energy in this tier returns the physical tier default
+    (the tier's fuel share is 0 anyway), so no NRCan/NREL number leaks into an archetype NAICS."""
+    n = str(naics_us).split(".")[0].strip()
+    if n not in ARCHETYPE_TEMP_SHARES:
+        return None
+    hit = ARCHETYPE_BP_SHARES.get((n, tier))
+    if hit is not None:
+        return {**hit, "match": "archetype_exact"}
+    return {**TIER_BP_DEFAULT[tier], "match": "archetype_tier_empty"}
+
 def resolve_bp_shares(naics_str, tier):
     """Return {Boiler_Share, Process_Share} for (naics, tier) using the
     tier-aware NREL lookup. tier must be one of 'Low'/'Medium'/'High'.
@@ -237,6 +248,9 @@ def resolve_bp_shares(naics_str, tier):
          (Low -> 100% boiler, Medium/High -> 100% process heat)
     """
     n = str(naics_str).split(".")[0].strip()
+    _arch = _archetype_bp(n, tier)
+    if _arch is not None:
+        return {"Boiler_Share": _arch["Boiler_Share"], "Process_Share": _arch["Process_Share"]}
     for length in (6, 5, 4, 3):
         key = (n[:length], tier)
         if key in bp_lookup:
@@ -262,6 +276,11 @@ def resolve_bp_shares_for_tier(ca_naics, us_naics, fuel, tier):
     For MATCHED facilities the caller should use resolve_bp_shares(us_naics, tier)
     directly (NREL only, using the US NAICS), which is unchanged.
     """
+    # 0: archetype-covered NAICS (keyed on the US NAICS, like the temperature split) -- no NRCan/NREL
+    _arch = _archetype_bp(us_naics, tier)
+    if _arch is not None:
+        return {"Boiler_Share": _arch["Boiler_Share"], "Process_Share": _arch["Process_Share"],
+                "bp_source": _arch["match"]}
     # 1-2: NRCan — try exact then prefix on CA NAICS
     ca_n = str(ca_naics).split(".")[0].strip()
     for length in (len(ca_n), 5, 4, 3):
@@ -288,12 +307,20 @@ def resolve_bp_shares_meta(naics_str, tier):
     Returns dict with keys: Boiler_Share, Process_Share, match_type, matched_key.
     """
     n = str(naics_str).split(".")[0].strip()
-    for length in (6, 5, 4, 3):
+    _arch = _archetype_bp(n, tier)
+    if _arch is not None:
+        return {"Boiler_Share": _arch["Boiler_Share"], "Process_Share": _arch["Process_Share"],
+                "match_type": _arch["match"], "matched_key": (n, tier)}
+    for length in (len(n), 6, 5, 4, 3):
+        if length > len(n):
+            continue
         key = (n[:length], tier)
         if key in bp_lookup:
             match_type = "exact" if length == len(n) else f"prefix_{length}"
             return {**bp_lookup[key], "match_type": match_type, "matched_key": key}
-    for length in (6, 5, 4, 3):
+    for length in (len(n), 6, 5, 4, 3):
+        if length > len(n):
+            continue
         key = n[:length]
         if key in bp_lookup_alltier:
             match_type = "alltier_exact" if length == len(n) else f"alltier_prefix_{length}"
@@ -310,8 +337,9 @@ def _nrel_shares_from_rows(rows_df):
     {fuel}_Low/_Medium/_High raw-fuel columns). The boiler-vs-process split
     *within* each tier is a separate question, answered by resolve_bp_shares()
     / resolve_bp_shares_for_tier() via the tier-aware bp_lookup built above,
-    which is tier-specific with a 50/50 fallback only when no tier-specific
-    or NAICS-level share is available.
+    which falls back to TIER_BP_DEFAULT (Low -> 100% boiler, Medium/High ->
+    100% process heat -- a physically-motivated split, not an arbitrary
+    50/50 blend) only when no tier-specific or NAICS-level share is available.
 
     CHP handling: the source NREL/MECS "End_use" field also carries a
     "CHP and/or Cogeneration Process" category. CHP fuel is deliberately
@@ -349,6 +377,56 @@ def _nrel_shares_from_rows(rows_df):
     shares["NonProcess"] = chp_mmbtu / total
     return shares
 
+# ─────────────────────────────────────────────────────────────────────────
+# ARCHETYPE-DERIVED END-USE + TEMPERATURE SPLIT (replaces NREL/MECS and NRCan)
+#
+# For every NAICS covered by an ISAL archetype_*.py model (28 NAICS: Chemicals
+# and the food/beverage + sanitary-paper part of Other Manufacturing), the
+# Low/Medium/High temperature split AND the Boiler-vs-Process-heat split inside
+# each tier come from the archetypes' own run output rather than NREL/MECS or
+# NRCan. Source CSVs: ISAL's baseline_results_utilites.csv (fuel and steam heat
+# demand per unit) and temperatures read from the unit/flow objects (see
+# archetype_derivation/run_archetypes.py for why the units CSV alone is not
+# enough), aggregated by archetype_derivation/build_archetype_enduse_shares.py
+# into archetype_derivation/archetype_naics_shares.csv, which is read here.
+#
+#   * fuel basis: Low+Medium+High+NonProcess == 1.0. Boiler fuel = steam heat
+#     demand / (boiler combustion eff 0.80 x steam distribution eff 0.80 -- the
+#     20% distribution loss); direct-fired unit fuel is taken as-is.
+#   * The archetypes are DEMAND-side process models with no CHP: none of the 29
+#     archetype_ files has a cogeneration unit or any on-site electricity/steam
+#     production, and the 2035 Initiative report does its CHP exclusion on the
+#     SUPPLY side (GHGRP unit types + ORNL/DOE CHP database), not inside the
+#     archetype code. So the archetype split describes only the non-CHP fuel, and
+#     the NREL/MECS CHP share of the NAICS is still carved out first
+#     (ARCHETYPE_APPLY_NREL_CHP) -- see archetype_shares_with_chp() below:
+#         Low/Medium/High = archetype split x (1 - NREL CHP share);  NonProcess = NREL CHP share.
+#     Within each tier the Boiler-vs-Process split is the archetype's own.
+#   * Pulp & Paper (322110/322121/322130) is NOT archetype-covered: kraft/sulfite
+#     pulp/paper/paperboard files are not used, so those NAICS keep the
+#     NRCan/NREL path. NAICS with no archetype also keep NRCan/NREL/fallbacks.
+# ─────────────────────────────────────────────────────────────────────────
+_ARCHETYPE_SHARES_CSV = _pathlib.Path(__file__).resolve().parent / "archetype_derivation" / "archetype_naics_shares.csv"
+ARCHETYPE_APPLY_NREL_CHP = True   # carve NREL's CHP share out of archetype NAICS (False = archetype-only, no CHP exclusion)
+ARCHETYPE_TEMP_SHARES = {}   # naics -> {"Low","Medium","High","NonProcess"}  archetype (non-CHP) fuel split; NonProcess is 0 here
+ARCHETYPE_BP_SHARES = {}     # (naics, tier) -> {"Boiler_Share","Process_Share"} (only tiers with archetype energy)
+if _ARCHETYPE_SHARES_CSV.exists():
+    _arch_df = pd.read_csv(_ARCHETYPE_SHARES_CSV, dtype={"naics": str})
+    for _, _r in _arch_df.iterrows():
+        _n = str(_r["naics"]).strip()
+        ARCHETYPE_TEMP_SHARES[_n] = {"Low": float(_r["Low"]), "Medium": float(_r["Medium"]),
+                                     "High": float(_r["High"]), "NonProcess": float(_r["NonProcess"])}
+        for _t in ("Low", "Medium", "High"):
+            _b, _p = _r[f"Boiler_Share_{_t}"], _r[f"Process_Share_{_t}"]
+            if pd.notna(_b) and pd.notna(_p):
+                ARCHETYPE_BP_SHARES[(_n, _t)] = {"Boiler_Share": float(_b), "Process_Share": float(_p)}
+    print(f"  Archetype end-use/temperature table loaded: {len(ARCHETYPE_TEMP_SHARES)} NAICS "
+          f"({_ARCHETYPE_SHARES_CSV.name}); archetypes contain no CHP -> NREL CHP share applied on top: "
+          f"{ARCHETYPE_APPLY_NREL_CHP}.")
+else:
+    print(f"  [WARNING] {_ARCHETYPE_SHARES_CSV} not found -- archetype override disabled; "
+          f"all NAICS use NRCan/NREL. Run archetype_derivation/run_archetypes.py + build_archetype_enduse_shares.py.")
+
 nrel_lookup = {}
 for naics, grp in nrel_summary.groupby("naics"):
     s = _nrel_shares_from_rows(grp)
@@ -368,9 +446,35 @@ for plen in (5, 4, 3, 2):
 def _nrel_prefix_match(naics, plen):
     if len(naics) < plen: return None
     return nrel_prefix_lookups.get(plen, {}).get(naics[:plen])
-NREL_TEMP_MATCH_LOG = []  # NEW: tracks match status for every NREL temp-split lookup
+def archetype_nrel_chp_share(naics):
+    """NREL/MECS CHP ('NonProcess') share for this NAICS: exact, then 5/4/3/2-digit prefix; 0 if none."""
+    if not ARCHETYPE_APPLY_NREL_CHP:
+        return 0.0
+    n = str(naics)
+    if n in nrel_lookup:
+        return nrel_lookup[n].get("NonProcess", 0.0)
+    for plen in (5, 4, 3, 2):
+        s_ = _nrel_prefix_match(n, plen)
+        if s_ is not None:
+            return s_.get("NonProcess", 0.0)
+    return 0.0
+
+def archetype_shares_with_chp(naics):
+    """Archetype tier split for an archetype-covered NAICS (else None), with NREL's CHP share carved out:
+    Low/Medium/High scaled by (1 - chp); NonProcess = chp. Sums to 1.0."""
+    a = ARCHETYPE_TEMP_SHARES.get(str(naics))
+    if a is None:
+        return None
+    chp = archetype_nrel_chp_share(naics)
+    return {"Low": a["Low"] * (1 - chp), "Medium": a["Medium"] * (1 - chp),
+            "High": a["High"] * (1 - chp), "NonProcess": chp}
+
+NREL_TEMP_MATCH_LOG = []  # tracks match status for every NREL temp-split lookup
 def nrel_temp_shares(naics, source_stage="Stage2/11"):
     naics = str(naics)
+    if naics in ARCHETYPE_TEMP_SHARES:
+        NREL_TEMP_MATCH_LOG.append({"naics": naics, "source_stage": source_stage, "match_type": "archetype_exact"})
+        return archetype_shares_with_chp(naics)
     if naics in nrel_lookup:
         NREL_TEMP_MATCH_LOG.append({"naics": naics, "source_stage": source_stage, "match_type": "exact"})
         return nrel_lookup[naics]
@@ -398,14 +502,19 @@ def _print_nrel_fallback_summary(stage_label):
     if stage_log.empty:
         return
     total = len(stage_log)
-    n_exact   = (stage_log["match_type"] == "exact").sum()
-    n_prefix  = stage_log["match_type"].str.startswith("prefix_").sum()
-    n_generic = (stage_log["match_type"] == "generic_default").sum()
+    n_can       = (stage_log["match_type"] == "can_lookup_exact").sum()
+    n_archetype = (stage_log["match_type"] == "archetype_exact").sum()
+    n_exact     = (stage_log["match_type"] == "exact").sum()
+    n_prefix    = stage_log["match_type"].str.startswith("prefix_").sum()
+    n_sector    = (stage_log["match_type"] == "sector_fallback").sum()
+    n_generic   = (stage_log["match_type"] == "generic_default").sum()
     generic_naics = sorted(stage_log.loc[
         stage_log["match_type"] == "generic_default", "naics"].unique().tolist())
     print(f"  NREL temp split [{stage_label}]: {total} lookups — "
-          f"exact: {n_exact}, prefix: {n_prefix}, "
-          f"generic fallback: {n_generic}"
+          + (f"real CA (NRCan): {n_can}, " if n_can > 0 else "")
+          + f"archetype-derived: {n_archetype}, exact (NREL/MECS): {n_exact}, prefix: {n_prefix}, "
+          + (f"sector fallback: {n_sector}, " if n_sector > 0 else "")
+          + f"generic fallback: {n_generic}"
           + (f" (NAICS: {generic_naics[:8]}{'...' if len(generic_naics) > 8 else ''})"
              if n_generic > 0 else ""))
 
@@ -495,6 +604,17 @@ MED_HIGH_ELEC_EFF = 0.70
 # a vendor survey or DOE/NREL industrial cost study) when available.
 MED_TEMP_CAPEX_MULTIPLIER  = 1.5   # 200-700C
 HIGH_TEMP_CAPEX_MULTIPLIER = 2.0   # >700C
+# ELEC_CAPEX_SCALE: a multiplier on MEDIUM/HIGH-TIER electrified capex only
+# (stacks multiplicatively on top of MED_TEMP_CAPEX_MULTIPLIER /
+# HIGH_TEMP_CAPEX_MULTIPLIER above, inside compute_facility_mac()). Low-tier
+# electrified capex (electrode-boiler Low-tier share, LOW_PROCESS_OVEN_PARAMS)
+# is NOT scaled by this constant -- that tech (e-boilers, resistance ovens)
+# is considered established. Left at 1.0 (no-op) for every baseline run;
+# 11_scenario_sensitivity_analysis.py overrides it to represent
+# Optimistic/Pessimistic cost conditions specifically for Medium/High-tier
+# electrification equipment (e.g. electric arc furnaces, induction/plasma
+# heating), which is the less-mature, more cost-uncertain tier.
+ELEC_CAPEX_SCALE = 1.0
 PROCESS_HEAT_EFFICIENCY = 0.75
 STEAM_DIST_EFF  = 0.80
 USD_2025_TO_CAD = 1.41
@@ -514,11 +634,9 @@ ELECTRODE_BOILER_PARAMS_USD = {
     "cost_max": {"C0": 435000, "S0": 1700, "n": 0.8431, "maint_frac": 0.0056},
 }
 # LOW_PROCESS_OVEN_PARAMS: dedicated capex/O&M cost curve for Low-tier
-# (<200C) PROCESS-share heat's electrified side (direct-fired ovens/dryers),
-# replacing the earlier placeholder that reused ELECTRODE_BOILER_PARAMS (an
-# electrode-BOILER cost curve) for this bucket. Source: "electric resistance
-# oven" row, Table A9 ("Capital Cost Scaling Parameters for Equipment in
-# this Report") of the UCSB Clean Heat Climate Opportunity report — the same
+# (<200C) PROCESS-share heat's electrified side (direct-fired ovens/dryers).
+# Source: "electric resistance oven" row, Table A9 ("Capital Cost Scaling
+# Parameters for Equipment in this Report") of the UCSB Clean Heat Climate Opportunity report — the same
 # source LOW_PROCESS_ELEC_EFF's efficiency figure is drawn from. Note S0
 # here (57.6 kW) is a small standalone-equipment reference scale, far below
 # a typical facility's aggregate Low-tier process-heat capacity (median
@@ -649,8 +767,62 @@ def compute_total_boiler_heat_ca(row):
             total_boiler_heat_pj += boiler_qty * BOILER_EFFICIENCY.get(fuel, 0.70) * STEAM_DIST_EFF
     return total_boiler_heat_pj
 
+def compute_boiler_heat_by_fuel_us(row):
+    """Per-fuel version of compute_total_boiler_heat_us(): useful BOILER
+    heat (PJ), by TEMP_FUELS fuel, summed across Low/Medium/High tiers,
+    using the boiler-share of each tier (NREL/US-NAICS split via
+    resolve_bp_shares). Returns {fuel: useful_heat_pj}.
+
+    Used so the NG-boiler LCOH/MAC "keep burning fossil fuel" baseline can
+    be costed and efficiency-converted using the facility's REAL per-fuel
+    mix (see calculate_ng_boiler_lcoh_cad() in
+    03b_us_proxy_model_pricing_execution_stage2.py and compute_facility_mac()
+    in 07_electrification_and_mac_stage7_8.py), instead of assuming every
+    facility's baseline fuel is 100% Natural Gas. CAPEX/fixed O&M are
+    unaffected by this — they still use the NG boiler cost curve for every
+    facility regardless of actual fuel mix (see README "Known limitations"),
+    since no per-fuel boiler CAPEX curve exists for this pipeline's other
+    8 TEMP_FUELS buckets.
+    """
+    naics_us = str(row.get("naics_str", "")).split(".")[0].strip()
+    out = {fuel: 0.0 for fuel in TEMP_FUELS}
+    for tier in ("Low", "Medium", "High"):
+        bp = resolve_bp_shares(naics_us, tier)
+        boiler_share = bp["Boiler_Share"]
+        for fuel in TEMP_FUELS:
+            qty = float(row.get(f"{fuel}_{tier}", 0.0) or 0.0)
+            if qty <= 0: continue
+            boiler_qty = qty * boiler_share
+            if boiler_qty <= 0: continue
+            out[fuel] += boiler_qty * BOILER_EFFICIENCY.get(fuel, 0.70) * STEAM_DIST_EFF
+    return out
+
+def compute_boiler_heat_by_fuel_ca(row):
+    """Per-fuel version of compute_total_boiler_heat_ca() — see
+    compute_boiler_heat_by_fuel_us() docstring for why this exists.
+    Returns {fuel: useful_heat_pj}."""
+    naics_ca = str(row.get(ca_naics_col, "")).split(".")[0].strip()
+    naics_us = str(row.get("naics_str",   "")).split(".")[0].strip()
+    is_matched = bool(row.get("is_us_matched", False))
+    out = {fuel: 0.0 for fuel in TEMP_FUELS}
+    for tier in ("Low", "Medium", "High"):
+        for fuel in TEMP_FUELS:
+            qty = float(row.get(f"{fuel}_{tier}", 0.0) or 0.0)
+            if qty <= 0: continue
+            # Resolve bp per-fuel: NRCan lookup is keyed (naics, fuel, tier) so
+            # each fuel gets its own boiler/process split; NREL (matched) has no
+            # fuel dimension so resolve_bp_shares() is called once per (naics, tier).
+            if is_matched:
+                bp = resolve_bp_shares(naics_us, tier)
+            else:
+                bp = resolve_bp_shares_for_tier(naics_ca, naics_us, fuel, tier)
+            boiler_qty = qty * bp["Boiler_Share"]
+            if boiler_qty <= 0: continue
+            out[fuel] += boiler_qty * BOILER_EFFICIENCY.get(fuel, 0.70) * STEAM_DIST_EFF
+    return out
+
 def _lcoh_pv_components(capital_cost, fixed_om, variable_cost_yr, annual_heat_mmbtu,
-                         tax_rate, lifetime=LIFETIME, discount_rate=DISCOUNT_RATE):
+                         tax_rate, lifetime=None, discount_rate=None):
     """Shared present-value engine behind every LCOH variant (NG/Electrode x
     USD/CAD). Decomposes total LCOH into three levelized ($/MMBtu) parts that
     sum EXACTLY to the original scalar LCOH:
@@ -667,7 +839,21 @@ def _lcoh_pv_components(capital_cost, fixed_om, variable_cost_yr, annual_heat_mm
                     fuel/electricity cost IS the variable component here)
     capital + fixed_om + variable == the total returned by the original
     calculate_*_lcoh_* functions.
+
+    lifetime/discount_rate default to the CURRENT value of LIFETIME/
+    DISCOUNT_RATE, resolved inside the function body rather than as literal
+    default-argument values -- Python evaluates a `def f(x=SOME_GLOBAL):`
+    default exactly once, at definition time, so a literal default would
+    freeze in whatever LIFETIME/DISCOUNT_RATE were at import and silently
+    ignore any later change to those globals (e.g. a sensitivity sweep that
+    mutates DISCOUNT_RATE before calling one of the calculate_*_lcoh_*
+    wrappers below without passing discount_rate explicitly, as all of
+    them currently do).
     """
+    if lifetime is None:
+        lifetime = LIFETIME
+    if discount_rate is None:
+        discount_rate = DISCOUNT_RATE
     if annual_heat_mmbtu <= 0:
         return np.nan, np.nan, np.nan
     pv_heat = pv_fixed_om = pv_variable = pv_tax_shield = 0.0
@@ -682,25 +868,60 @@ def _lcoh_pv_components(capital_cost, fixed_om, variable_cost_yr, annual_heat_mm
     capital_component = (capital_cost - pv_tax_shield) / pv_heat
     return capital_component, pv_fixed_om / pv_heat, pv_variable / pv_heat
 
-def calculate_ng_boiler_lcoh_usd(useful_heat_pj, capacity_kw, ng_price_usd_mmbtu):
-    if useful_heat_pj <= 0 or capacity_kw <= 0: return np.nan
+def calculate_ng_boiler_lcoh_usd(boiler_heat_by_fuel, capacity_kw, price_fn):
+    """Return NG-boiler-CAPEX-curve LCOH in 2025 USD/MMBtu.
+
+    *boiler_heat_by_fuel*: {fuel: useful_heat_pj}, CA-bucket TEMP_FUELS
+    names (e.g. from compute_boiler_heat_by_fuel_us()) — the facility's
+    ACTUAL boiler-share fuel mix, not a 100%-Natural-Gas assumption. A
+    plain float is also accepted as a shortcut, treated as 100% Natural
+    Gas. Each fuel's own useful-heat share is converted back
+    to fuel-input PJ using that SAME fuel's own BOILER_EFFICIENCY (+
+    STEAM_DIST_EFF), then priced via *price_fn(fuel) -> USD/MMBtu* (e.g.
+    functools.partial(get_us_ca_bucket_fuel_price, state_raw=..., scenario=...,
+    year=...), 03b_us_proxy_model_pricing_execution_stage2.py).
+
+    CAPEX/fixed O&M are UNCHANGED regardless of fuel mix — still the NG
+    boiler cost curve (NG_BOILER_PARAMS_USD) for every facility, since no
+    per-fuel boiler CAPEX curve exists in this pipeline for the other 8
+    TEMP_FUELS buckets (see README "Known limitations").
+    """
+    if isinstance(boiler_heat_by_fuel, dict):
+        boiler_heat_by_fuel = {f: v for f, v in boiler_heat_by_fuel.items() if v}
+    else:
+        boiler_heat_by_fuel = {"Natural Gas": float(boiler_heat_by_fuel or 0.0)}
+    total_heat_pj = sum(boiler_heat_by_fuel.values())
+    if total_heat_pj <= 0 or capacity_kw <= 0: return np.nan
     capital_cost, fixed_om = _scale_cost(NG_BOILER_PARAMS_USD, capacity_kw)
-    fuel_burned_pj = useful_heat_pj / (BOILER_EFFICIENCY["Natural Gas"] * STEAM_DIST_EFF)
-    fuel_cost_yr = fuel_burned_pj * PJ_TO_MMBTU * ng_price_usd_mmbtu
-    annual_heat_mmbtu = useful_heat_pj * PJ_TO_MMBTU
+    fuel_cost_yr = 0.0
+    for fuel, heat_pj in boiler_heat_by_fuel.items():
+        if heat_pj <= 0: continue
+        eff = BOILER_EFFICIENCY.get(fuel, 0.70)
+        fuel_burned_pj = heat_pj / (eff * STEAM_DIST_EFF)
+        fuel_cost_yr += fuel_burned_pj * PJ_TO_MMBTU * price_fn(fuel)
+    annual_heat_mmbtu = total_heat_pj * PJ_TO_MMBTU
     cap, fom, var = _lcoh_pv_components(capital_cost, fixed_om, fuel_cost_yr,
                                          annual_heat_mmbtu, US_FEDERAL_TAX)
     return np.nan if np.isnan(cap) else cap + fom + var
 
-def calculate_ng_boiler_lcoh_usd_components(useful_heat_pj, capacity_kw, ng_price_usd_mmbtu):
+def calculate_ng_boiler_lcoh_usd_components(boiler_heat_by_fuel, capacity_kw, price_fn):
     """Same inputs as calculate_ng_boiler_lcoh_usd(), but returns the
     (capital, fixed_om, variable) levelized $/MMBtu breakdown instead of the
     single total."""
-    if useful_heat_pj <= 0 or capacity_kw <= 0: return np.nan, np.nan, np.nan
+    if isinstance(boiler_heat_by_fuel, dict):
+        boiler_heat_by_fuel = {f: v for f, v in boiler_heat_by_fuel.items() if v}
+    else:
+        boiler_heat_by_fuel = {"Natural Gas": float(boiler_heat_by_fuel or 0.0)}
+    total_heat_pj = sum(boiler_heat_by_fuel.values())
+    if total_heat_pj <= 0 or capacity_kw <= 0: return np.nan, np.nan, np.nan
     capital_cost, fixed_om = _scale_cost(NG_BOILER_PARAMS_USD, capacity_kw)
-    fuel_burned_pj = useful_heat_pj / (BOILER_EFFICIENCY["Natural Gas"] * STEAM_DIST_EFF)
-    fuel_cost_yr = fuel_burned_pj * PJ_TO_MMBTU * ng_price_usd_mmbtu
-    annual_heat_mmbtu = useful_heat_pj * PJ_TO_MMBTU
+    fuel_cost_yr = 0.0
+    for fuel, heat_pj in boiler_heat_by_fuel.items():
+        if heat_pj <= 0: continue
+        eff = BOILER_EFFICIENCY.get(fuel, 0.70)
+        fuel_burned_pj = heat_pj / (eff * STEAM_DIST_EFF)
+        fuel_cost_yr += fuel_burned_pj * PJ_TO_MMBTU * price_fn(fuel)
+    annual_heat_mmbtu = total_heat_pj * PJ_TO_MMBTU
     return _lcoh_pv_components(capital_cost, fixed_om, fuel_cost_yr,
                                 annual_heat_mmbtu, US_FEDERAL_TAX)
 
@@ -735,32 +956,69 @@ def calculate_electrode_boiler_lcoh_usd_components(useful_heat_pj, capacity_kw, 
 # Raw AEO 2026 values (2025 $/MMBtu) — indexed by (scenario, fuel)
 # CA-bucket fuels (used for Canada and as fallback)
 _AEO_PRICES = {
-    # Natural Gas
-    ("Current",  "Natural Gas"): {2025: 4.511715, 2030: 5.431238, 2040: 6.033617, 2050: 5.460365},
-    ("Net_Zero", "Natural Gas"): {2025: 4.505329, 2030: 5.370197, 2040: 5.785124, 2050: 5.092872},
-    # Distillate Fuel Oil -> "Diesel Fuel Oil, Light Fuel Oil and Kerosene"
-    ("Current",  "Diesel Fuel Oil, Light Fuel Oil and Kerosene"): {2025: 26.29607,  2030: 21.709492, 2040: 22.850128, 2050: 25.101967},
-    ("Net_Zero", "Diesel Fuel Oil, Light Fuel Oil and Kerosene"): {2025: 26.296091, 2030: 21.74091,  2040: 22.804089, 2050: 25.072849},
-    # Residual Fuel Oil -> "Heavy Fuel Oil"
-    ("Current",  "Heavy Fuel Oil"): {2025: 8.660579, 2030: 12.070453, 2040: 14.656432, 2050: 16.626959},
-    ("Net_Zero", "Heavy Fuel Oil"): {2025: 8.6605,   2030: 12.093631, 2040: 14.691369, 2050: 16.662466},
-    # Metallurgical Coal -> "Coal"
-    ("Current",  "Coal"): {2025: 6.417372, 2030: 6.448687, 2040: 6.399161, 2050: 6.296271},
-    ("Net_Zero", "Coal"): {2025: 6.417426, 2030: 6.441366, 2040: 6.375209, 2050: 6.276648},
-    # Electricity
-    ("Current",  "Electricity"): {2025: 26.596338, 2030: 25.50617,  2040: 27.417515, 2050: 26.978006},
-    ("Net_Zero", "Electricity"): {2025: 26.638134, 2030: 25.187054, 2040: 26.231035, 2050: 25.364281},
+    # Natural Gas — US EIA AEO 2026, Table 3 "Energy Prices by Sector and
+    # Source", Industrial sector (2025 $/MMBtu), rows Counterfactual
+    # Baseline case / High Zero-Carbon Technology Cost / Low Zero-Carbon
+    # Technology Cost — extracted directly from
+    # Table_3__Energy_Prices_by_Sector_and_Source.csv (id=3-AEO2026, cases
+    # cb2026~highZTC~lowZTC). This is the INDUSTRIAL-sector delivered price
+    # (not the Table 1 Henry Hub wholesale spot price) —
+    # get_ca_fuel_price() (03b) only ever uses the RATIO between two years
+    # of this series, never its absolute level (the level comes from
+    # CER's own CA_YEAR-observed price instead), but Industrial-sector
+    # data is still the more representative growth-path proxy of the two.
+    ("Current",  "Natural Gas"): {2025: 4.508592, 2030: 5.414052, 2035: 5.829028, 2040: 6.009308, 2045: 5.685559, 2050: 5.404281},
+    ("High_ZTC", "Natural Gas"): {2025: 4.507213, 2030: 5.308342, 2035: 6.036749, 2040: 6.080179, 2045: 5.787241, 2050: 5.440534},
+    ("Net_Zero", "Natural Gas"): {2025: 4.501409, 2030: 5.35183,  2035: 5.758893, 2040: 5.760058, 2045: 5.226717, 2050: 5.054233},
+    # Distillate Fuel Oil (Industrial) -> "Diesel Fuel Oil, Light Fuel Oil
+    # and Kerosene". Same source/table as Natural Gas above.
+    ("Current",  "Diesel Fuel Oil, Light Fuel Oil and Kerosene"): {2025: 26.29607,  2030: 21.709492, 2035: 21.241459, 2040: 22.850128, 2045: 23.93384,  2050: 25.101967},
+    ("High_ZTC", "Diesel Fuel Oil, Light Fuel Oil and Kerosene"): {2025: 26.296068, 2030: 21.729866, 2035: 21.320538, 2040: 22.871113, 2045: 23.777708, 2050: 25.149437},
+    ("Net_Zero", "Diesel Fuel Oil, Light Fuel Oil and Kerosene"): {2025: 26.296091, 2030: 21.74091,  2035: 21.27146,  2040: 22.804089, 2045: 23.795856, 2050: 25.072849},
+    # Residual Fuel Oil (Industrial) -> "Heavy Fuel Oil". Same source/table
+    # as Natural Gas above.
+    ("Current",  "Heavy Fuel Oil"): {2025: 8.660579, 2030: 12.070453, 2035: 13.737623, 2040: 14.656432, 2045: 15.629511, 2050: 16.626959},
+    ("High_ZTC", "Heavy Fuel Oil"): {2025: 8.660596, 2030: 12.08116,  2035: 13.770349, 2040: 14.675029, 2045: 15.539912, 2050: 16.601591},
+    ("Net_Zero", "Heavy Fuel Oil"): {2025: 8.6605,   2030: 12.093631, 2035: 13.759676, 2040: 14.691369, 2045: 15.611828, 2050: 16.662466},
+    # "Other Industrial Coal" (Industrial) -> "Coal". Same source/table as
+    # Natural Gas above. Table 3 also has a separate "Metallurgical Coal"
+    # (Industrial) row — chose "Other Industrial Coal" instead as the
+    # TEMP_FUELS "Coal" bucket's proxy since it's the more general
+    # industrial-process-heat coal price, not narrowly tied to steelmaking
+    # coking coal the way Metallurgical Coal is (this pipeline's "Coal"
+    # bucket spans multiple subsectors, not just Iron & Steel).
+    ("Current",  "Coal"): {2025: 3.98497,  2030: 3.726561, 2035: 3.66431,  2040: 3.674198, 2045: 3.649496, 2050: 3.64312},
+    ("High_ZTC", "Coal"): {2025: 3.993855, 2030: 3.738297, 2035: 3.669431, 2040: 3.672218, 2045: 3.646752, 2050: 3.639892},
+    ("Net_Zero", "Coal"): {2025: 3.985502, 2030: 3.737411, 2035: 3.663044, 2040: 3.665066, 2045: 3.642888, 2050: 3.635128},
+    # Electricity (Industrial). Same source/table as Natural Gas above —
+    # the industrial-specific rate, distinct from an economy-wide
+    # (residential+commercial+industrial+transportation blended) price,
+    # is the more representative growth path for this pipeline's purposes.
+    ("Current",  "Electricity"): {2025: 26.596338, 2030: 25.50617,  2035: 26.701748, 2040: 27.417515, 2045: 27.129839, 2050: 26.978006},
+    ("High_ZTC", "Electricity"): {2025: 26.636656, 2030: 25.172838, 2035: 27.05744,  2040: 27.578947, 2045: 27.484316, 2050: 27.085876},
+    ("Net_Zero", "Electricity"): {2025: 26.638134, 2030: 25.187054, 2035: 26.099073, 2040: 26.231035, 2045: 25.732645, 2050: 25.364281},
+    # Propane (Industrial) -> "LPG and Gas Plant NGL". Same source/table as
+    # Natural Gas above; Table 3 covers this fuel directly (see
+    # _AEO_FALLBACK_FUELS below for fuels that instead ride the Natural
+    # Gas ratio as a fallback proxy).
+    ("Current",  "LPG and Gas Plant NGL"): {2025: 12.80323,  2030: 14.007839, 2035: 16.127661, 2040: 17.480053, 2045: 17.877142, 2050: 18.242176},
+    ("High_ZTC", "LPG and Gas Plant NGL"): {2025: 12.803273, 2030: 13.869077, 2035: 16.53285,  2040: 17.535299, 2045: 17.860205, 2050: 18.216896},
+    ("Net_Zero", "LPG and Gas Plant NGL"): {2025: 12.804653, 2030: 13.945072, 2035: 16.164946, 2040: 17.14584,  2045: 17.31987,  2050: 17.891138},
 }
 
-# Fuels not explicitly listed inherit Natural Gas escalation
+# Fuels with no Table 3 Industrial-sector row of their own inherit Natural
+# Gas escalation. Table 3 has no Industrial entry for Still Gas, Petroleum
+# Coke, Coke Oven Gas, Wood Waste/Pulping Liquor, or any other-fuel
+# catch-all — these are unusual industrial byproduct/waste fuels AEO
+# doesn't track as their own commodity, so Natural Gas remains their best
+# available AEO proxy.
 _AEO_FALLBACK_FUELS = [
-    "LPG and Gas Plant NGL",
     "Still Gas and Petroleum Coke",
     "Coke and Coke Oven Gas",
     "Wood Waste and Pulping Liquor",
     "Other2",
 ]
-for _sc in ["Current", "Net_Zero"]:
+for _sc in ["Current", "Net_Zero", "High_ZTC"]:
     for _fuel in _AEO_FALLBACK_FUELS:
         _AEO_PRICES[(_sc, _fuel)] = dict(_AEO_PRICES[(_sc, "Natural Gas")])
 
