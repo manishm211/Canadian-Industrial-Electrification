@@ -9,8 +9,8 @@ CORE LOGIC: the NAICS matching/fallback logic, which assigns a default load
 shape to facilities with no exact NAICS match; the unmatched cases are listed
 in the load_profiles_unmatched_naics.xlsx output.
 
-This file is one stage in a 12-file pipeline (01-10, with 03/08 split into
-a/b parts). Normally it is executed by main.py. However, the AUTO-CHAIN mechanism
+This file is one of the 14 stage files (01-10, with 03 and 08 split into a/b
+parts, plus the 11_ and 12_ analysis stages). Normally it is executed by main.py. However, the AUTO-CHAIN mechanism
 below allows it to be run directly by automatically executing predecessor stages
 into the same namespace.
 """
@@ -23,13 +23,12 @@ into the same namespace.
 # separate globals dict per stage — that breaks any function defined in an
 # earlier stage that reads a name only assigned in a later one, e.g.
 # resolve_bp_shares_for_tier() [Stage 2] reading can_bp_lookup [Stage 3], a
-# forward reference that is perfectly valid in the original single-file
-# script since Python resolves function globals at call time). Using the
+# forward reference, valid because Python resolves function globals at
+# call time). Using the
 # same dict object throughout — and cascading via exec at every link — means
-# every function ends up bound to this one namespace, exactly like the
-# original monolithic script. Full accumulated namespace threads forward
+# every function ends up bound to this one namespace. Full accumulated namespace threads forward
 # automatically. Names this file specifically relies on:
-#   ANALYSIS_SECTORS, BOILER_EFFICIENCY, Counter, MED_HIGH_ELEC_EFF, ELECTRODE_EFF, PROCESS_HEAT_EFFICIENCY, STEAM_DIST_EFF, TEMP_FUELS, ax, ca_naics, ca_naics_col, calendar, ff_all, ghgrp, gzip, np, pd, resolve_bp_shares, resolve_bp_shares_for_tier, sizing_df, x, y
+#   ANALYSIS_SECTORS, BOILER_EFFICIENCY, Counter, MED_HIGH_ELEC_EFF, ELECTRODE_EFF, OUTPUT_DIR, PROCESS_HEAT_EFFICIENCY, STAGE_TERMINAL_YEAR, STEAM_DIST_EFF, TEMP_FUELS, ax, ca_naics, ca_naics_col, calendar, ff_all, ghgrp, gzip, np, pd, resolve_bp_shares, resolve_bp_shares_for_tier, sizing_df, x, y
 # ═════════════════════════════════════════════════════════════════════════
 import pathlib as _pathlib
 
@@ -42,7 +41,9 @@ _REQUIRED_NAMES = [
     'Counter',
     'MED_HIGH_ELEC_EFF',
     'ELECTRODE_EFF',
+    'OUTPUT_DIR',
     'PROCESS_HEAT_EFFICIENCY',
+    'STAGE_TERMINAL_YEAR',
     'STEAM_DIST_EFF',
     'TEMP_FUELS',
     'ax',
@@ -64,7 +65,7 @@ _REQUIRED_NAMES = [
 # has ALREADY executed in order (main.py's __name__ sentinel is '__pipeline__'),
 # so auto-chaining is unnecessary and unsafe to attempt: several names in
 # _REQUIRED_NAMES are only ever bound as function-local variables in the
-# original monolithic script (e.g. loop/helper variables inside def bodies),
+# the pipeline (e.g. loop/helper variables inside def bodies),
 # never as module-level globals, so a literal 'name in globals()' check on
 # them can never be satisfied even after a correct run — it exists purely as
 # a best-effort convenience check for standalone (`python 0X_....py`) use.
@@ -176,7 +177,7 @@ def blend_facility_profile(naics_original_str, naics_crosswalk_str, total_heat_p
     """
     # Resolve boiler/process split consistent with Stage 3b, 6, and 8 MAC.
     # Use heat-weighted averaging when per-tier PJ is available; fall back to
-    # unweighted mean otherwise (identical to the previous behaviour).
+    # unweighted mean otherwise.
     _tier_weights = tier_heat_pj or {}
     _total_weight = sum(_tier_weights.get(t, 0.0) for t in ("Low", "Medium", "High"))
     _use_weights  = _total_weight > 0
@@ -460,58 +461,54 @@ print(f"  Profile heat = {profile_heat:.3f} PJ | Analysis heat = {analysis_heat:
 
 print("✓ Stage 9 complete.")
 
-"""
-peak_demand_report.py  (v3 — direct coincident peak from load profiles)
-========================================================================
-Standalone reporting script — append to or run after US_Proxy_Model.py.
-
-Requires these objects already in memory (produced by the main pipeline):
-  sizing_df        : facility-level DataFrame with heat PJ columns
-  df_calendar      : hourly load profile records (from Stage 9)
-                     columns: facility_id, province, sector, month,
-                              dayofweek, hour, fraction, heat_MW, heat_PJ
-  df_monthly       : monthly load profile records (from Stage 9)
-  df_summary       : per-facility load profile summary (from Stage 9)
-  TEMP_FUELS       : list of fuel names
-  BOILER_EFFICIENCY: dict fuel -> efficiency
-  ELECTRODE_EFF    : float (low-heat electrode boiler efficiency)
-  MED_HIGH_ELEC_EFF : float (medium/high-temp direct electrification efficiency)
-  PJ_TO_MWH        : float conversion constant (= 1e12 / 3.6e6)
-  PROVINCE_TO_ABBR : dict {"Alberta": "AB", ...}
-
-How peak demand increase is computed (v3)
------------------------------------------
-For each facility that has a load profile in df_calendar:
-
-  1. Compute annual electricity needed to replace its fossil heat (PJ)
-     per stage — same formula as Stage 6.
-  2. The facility's CURRENT heat_MW profile in df_calendar already
-     represents its total useful heat demand at each representative hour.
-     The scale factor for electrification is simply:
-         scale = Elec_Increase_PJ / total_heat_PJ_in_profile
-     Because electricity demand follows the same operating schedule as
-     the heat being replaced, the scaled profile gives the NEW electric
-     load shape for that facility.
-  3. Sum scaled profiles across all facilities at each
-     (month, dayofweek, hour) slot → stacked electric load shape.
-  4. The MAXIMUM of that stacked shape is the true coincident peak
-     demand increase (GW). No assumptions about peak fractions needed.
-
-Facilities without a load profile in df_calendar get an annual-average
-fallback (Elec_Increase_PJ / 8760h converted to MW) which is conservative
-and flagged separately.
-
-Outputs
--------
-  peak_demand_increase_report.xlsx
-  Fig_PeakDemand_Province.png
-  Fig_PeakDemand_Canada.png
-  Fig_ElecIncrease_Province.png
-  Fig_ElecIncrease_Canada.png
-  Fig_ElecIncrease_Subsector_Canada.png
-  Fig_LoadProfile_Monthly.png
-  Fig_LoadProfile_DayOfWeek.png
-"""
+# ── Peak-demand methodology notes (Stage 9 part 2, continued in
+#    08b_load_profile_peak_demand_output_stage9.py) ─────────────────────────
+# Requires these objects, produced above / by earlier auto-chained stages:
+#   sizing_df        : facility-level DataFrame with heat PJ columns
+#   df_calendar      : hourly load profile records (from Stage 9a above)
+#                      columns: facility_id, province, sector, month,
+#                               dayofweek, hour, fraction, heat_MW, heat_PJ
+#   df_monthly       : monthly load profile records (from Stage 9a above)
+#   df_summary       : per-facility load profile summary (from Stage 9a above)
+#   TEMP_FUELS       : list of fuel names
+#   BOILER_EFFICIENCY: dict fuel -> efficiency
+#   ELECTRODE_EFF    : float (low-heat electrode boiler efficiency)
+#   MED_HIGH_ELEC_EFF : float (medium/high-temp direct electrification efficiency)
+#   PJ_TO_MWH        : float conversion constant (= 1e12 / 3.6e6)
+#   PROVINCE_TO_ABBR_SAFE : dict {"Alberta": "AB", ...}
+#
+# How peak demand increase is computed
+# -------------------------------------
+# For each facility that has a load profile in df_calendar:
+#
+#   1. Compute annual electricity needed to replace its fossil heat (PJ)
+#      per stage — same GDP-scaled, scenario-specific figure already
+#      computed for FigL in Stage 6 (ff_all), read via elec_df below.
+#   2. The facility's CURRENT heat_MW profile in df_calendar already
+#      represents its total useful heat demand at each representative hour.
+#      The scale factor for electrification is simply:
+#          scale = Elec_Increase_PJ / total_heat_PJ_in_profile
+#      Because electricity demand follows the same operating schedule as
+#      the heat being replaced, the scaled profile gives the NEW electric
+#      load shape for that facility. (Implemented in build_peak_profile(),
+#      08b_load_profile_peak_demand_output_stage9.py.)
+#   3. Sum scaled profiles across all facilities at each
+#      (month, dayofweek, hour) slot -> stacked electric load shape.
+#   4. The MAXIMUM of that stacked shape is the coincident peak demand
+#      increase (GW). No assumptions about peak fractions needed.
+#
+# Facilities without a load profile in df_calendar get an annual-average
+# fallback (Elec_Increase_PJ / 8760h converted to MW) which is conservative
+# and flagged separately.
+#
+# Outputs (written in 08b_load_profile_peak_demand_output_stage9.py)
+# --------------------------------------------------------------------
+#   peak_demand_increase_report.xlsx
+#   Fig_PeakDemand_Province.png
+#   Fig_PeakDemand_Canada.png
+#   Fig_ElecIncrease_Combined.png
+#   FigLit_ElecIncrease_vs_Literature.png
+#   Fig_LoadProfile_DayOfWeek.png
 # ── colour palette ─────────────────────────────────────────────────────────
 STAGE_COLORS = {1: "#2196F3", 2: "#FF9800", 3: "#4CAF50"}
 PROV_COLORS  = {
@@ -597,14 +594,18 @@ else:
 # is the same GDP-scaled, scenario-specific calculation used by FigL, so
 # every electricity-increase figure in the pipeline (province, national,
 # subsector) is consistent with FigL rather than each maintaining its own
-# copy of the electrification/efficiency logic. Each stage uses the year
-# ff_all associates it with elsewhere in the pipeline (Stage 1->2030,
-# Stage 2->2040, Stage 3->2050), so "Stage 3 (2050)" actually reflects 2050
-# GDP-scaled conditions for that scenario, not a base-year value relabeled.
-_STAGE_YEAR_S9 = {1: 2030, 2: 2040, 3: 2050}
+# copy of the electrification/efficiency logic. Each stage's Stage{n}_*
+# columns in ff_all are VINTAGE-YEAR values (Low tier always at its own
+# 2030 vintage, Medium at 2040, High at 2050 — see STAGE_LEVELS/LEVEL_YEAR
+# in 05_merge_reconciliation_shared_constants.py and compute_stage6_results'
+# _LEVEL_SCALE_S6), and are identical across every year-row for a given
+# facility/scenario, so which ff_all `year` row is read from doesn't affect
+# correctness — STAGE_TERMINAL_YEAR (each stage's own terminal/latest-
+# active-tier year) is used here only to pick a row that's guaranteed to
+# exist, not because it changes the values read.
 elec_rows = []
-for _scenario_s9 in ["Current", "Canada_Net_Zero"]:
-    for _stage_s9, _year_s9 in _STAGE_YEAR_S9.items():
+for _scenario_s9 in ["Current", "Global_Net_Zero"]:
+    for _stage_s9, _year_s9 in STAGE_TERMINAL_YEAR.items():
         _sub_s9 = ff_all[(ff_all["scenario"] == _scenario_s9) & (ff_all["year"] == _year_s9)]
         _col_s9 = f"Stage{_stage_s9}_Elec_Increase_PJ"
         for _, _r_s9 in _sub_s9.iterrows():
