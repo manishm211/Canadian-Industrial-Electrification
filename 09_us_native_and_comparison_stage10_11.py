@@ -435,7 +435,7 @@ def compute_us_facility_mac(us_scope_df):
                 # uses NREL (US NAICS) for all US-native facilities. Also
                 # track PER-FUEL boiler/process useful heat, BOTH summed
                 # across levels (fuel_boiler_useful_us/fuel_process_useful_us,
-                # diagnostic-only now) and per-level (fuel_boiler_useful_us_
+                # diagnostic only) and per-level (fuel_boiler_useful_us_
                 # by_level/fuel_process_useful_us_by_level) so the baseline
                 # ("keep burning fossil") cost below can be priced at EACH
                 # level's own vintage year using the facility's ACTUAL fuel

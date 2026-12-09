@@ -351,18 +351,16 @@ def _ca_price_scenario_key(scenario: str) -> str:
     """Normalize any scenario label used across the pipeline ('Current',
     'Net_Zero', 'Global_Net_Zero', 'High_ZTC') to the keys _AEO_PRICES uses
     ('Current', 'Net_Zero', 'High_ZTC'). Raises on anything else instead of
-    silently defaulting to 'Current' — a typo'd or stale scenario label
-    (e.g. the retired 'Lower' scenario) should be caught immediately, not
-    silently priced as business-as-usual.
+    silently defaulting to 'Current' — an unrecognized scenario label
+    should be caught immediately, not silently priced as business-as-usual.
 
-    'High_ZTC' (AEO's High Zero-Carbon Technology Cost side case) is used
-    ONLY for 11_scenario_sensitivity_analysis.py's Pessimistic scenario —
-    it is NOT a Canadian scenario CANOE reports on its own the way Current
-    Measures/Global Net-Zero are; it exists purely to give the Pessimistic
-    scenario its own price growth path (still anchored at the same CER
-    CA_YEAR-observed level as every other scenario), distinct from both
-    Current Measures (AEO's Counterfactual Baseline/CB2026) and Canada
-    Net-Zero (AEO's Low Zero-Carbon Technology Cost/LOWZTC)."""
+    'High_ZTC' (AEO's High Zero-Carbon Technology Cost side case) is an
+    optional third price growth path, anchored at the same CER
+    CA_YEAR-observed level as every other scenario and distinct from both
+    Current Measures (AEO's Counterfactual Baseline/CB2026) and Global
+    Net-Zero (AEO's Low Zero-Carbon Technology Cost/LOWZTC). No stage's
+    scenario bundle currently uses it; the Stage 8b Optimistic/Pessimistic
+    bundles recombine the Current Measures and Global Net-Zero paths."""
     if scenario not in _CA_VALID_SCENARIOS:
         raise ValueError(
             f"Unrecognized CA price scenario {scenario!r}; expected one of {_CA_VALID_SCENARIOS}"

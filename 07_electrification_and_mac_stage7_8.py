@@ -1971,7 +1971,7 @@ def plot_mac_curves(sector_summary, province_summary, stages,
                 # figure (_draw_mac_curve_ax): sorted cheapest to most
                 # expensive, width = |lifetime abatement| (Mt CO2e), so
                 # Alberta's own x-axis reads the same way as the other
-                # provinces' instead of a fixed-width categorical bar chart.
+                # provinces'.
                 ab_rows.sort(key=lambda r: r["mac"])
                 # This panel is much narrower than the other two (it only
                 # ever holds 2 bars), so its axis text is scaled down from

@@ -935,7 +935,7 @@ STAGE_COLORS_FF = {1: "#2196F3", 2: "#FF9800", 3: "#4CAF50"}
 #   1. Naming: "Added" (which sounds like new on-site fossil combustion) is
 #      labeled "Indirect (via new grid demand)" everywhere it's user-facing
 #      (legend, axis note) — the underlying data/column names and Excel
-#      export use the original "Added" naming for continuity with reports.
+#      export keep the "Added" naming.
 #   2. Layout: the indirect-grid quantity is plotted as a NEGATIVE bar
 #      (below the zero line) rather than a second positive bar, so it reads
 #      as "a bite taken out of the benefit" rather than a second stack of

@@ -61,13 +61,14 @@ Required input files
                                                           in the data folder only
                                                           for provenance/reference)
   Table_1__Total_Energy_Supply_Disposition_and_Price_Summary.csv
-                                                          (US EIA AEO 2026, id=1-AEO2026,
-                                                          cases cb2026~highZTC~lowZTC --
+                                                          (US EIA AEO 2026:
+                                                          https://www.eia.gov/outlooks/aeo/data/browser/#/?id=1-AEO2026&region=0-0&cases=cb2026~lowZTC&start=2025&end=2050&f=A&sourcekey=0
+                                                          --
                                                           PROVENANCE ONLY, not read at
                                                           runtime.)
   Table_3__Energy_Prices_by_Sector_and_Source.csv
-                                                          (US EIA AEO 2026, id=3-AEO2026,
-                                                          cases cb2026~highZTC~lowZTC,
+                                                          (US EIA AEO 2026:
+                                                          https://www.eia.gov/outlooks/aeo/data/browser/#/?id=3-AEO2026&region=1-0&cases=cb2026~lowZTC&start=2025&end=2050&f=A&sourcekey=0
                                                           Industrial sector rows --
                                                           PROVENANCE ONLY, not read at
                                                           runtime: its Natural Gas/

@@ -837,7 +837,7 @@ def _lcoh_pv_components(capital_cost, fixed_om, variable_cost_yr, annual_heat_mm
                     O&M/fuel component; the model has no separate
                     per-MMBtu variable-O&M rate distinct from fuel cost, so
                     fuel/electricity cost IS the variable component here)
-    capital + fixed_om + variable == the total returned by the original
+    capital + fixed_om + variable == the total returned by the corresponding
     calculate_*_lcoh_* functions.
 
     lifetime/discount_rate default to the CURRENT value of LIFETIME/
