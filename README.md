@@ -81,8 +81,8 @@ the pipeline:
    moves the pipeline's MAC and LCOH outputs, alongside the electricity-to-
    natural-gas price ratio each model implies.
 9. Reports Canadian useful heat demand by temperature tier and, separately,
-   by province and subsector (figure plus the
-   `provincial_industrial_heat_by_subsector.xlsx` workbook).
+   by province and subsector (figures plus the
+   `industrial_heat_demand_results.xlsx` workbook).
 
 ## Getting started
 
@@ -317,18 +317,21 @@ each run (see `10_bubble_maps_and_output_manifest_stage12.py`). Main products:
 
 | Stage | Outputs |
 |---|---|
-| 4b | `fuel_reconciliation_provincial.xlsx`, `Fig_Provincial_Reconciliation.png` |
-| 5 | `FigJ_LCOH_NGvsElectrode_Canada_Grid.png` (heat-weighted bars; `..._UnweightedMean.png` is the unweighted variant), `FigJ2_LCOH_Boxplot_by_Sector.png`, `fig2_breakeven_margin_heatmap.png` (+ data workbooks) |
-| 6 | `fossil_fuel_change_results.xlsx`, `FigA_FF_Displaced_vs_Added.png` |
-| 7 | `electrification_potential.xlsx`, `FigF_CA_Heat_Demand_by_Temperature.png`, `Fig_CA_Heat_Demand_by_Subsector_and_Province.png`, `provincial_industrial_heat_by_subsector.xlsx` |
-| 8 | `mac_results.xlsx`, `FigM1`-`FigM6` (MAC by subsector/province, boxplots and MAC curves) |
-| 8b / 8c | `scenario_sensitivity_results.xlsx`, `oat_sensitivity_results.xlsx`, `FigS1`, `FigS2`, `FigS4` |
-| 8d | `FigP1`-`FigP7` (including `FigP3b_MAC_by_PriceModel_Bars.png`, `FigP6_ElecFossil_PriceGap_by_Province.png` and `FigP7_MAC_vs_ElecFossil_PriceGap.png`), `FigP_PriceModel_data.xlsx` |
-| 9 | `peak_demand_increase_report.xlsx`, `load_profiles_monthly.xlsx`, `Fig_PeakDemand_Canada.png`, `Fig_ElecIncrease_Combined.png`, `FigL_Electricity_Demand_vs_Increase_Province.png`, `FigLit_ElecTotal_vs_Literature.png` |
-| 10 / 11 | `us_native_*.xlsx`, `FigI`, `FigG`, `FigH` (Canada-vs-US comparison) |
+| 1-4b | `facility_matching_and_fuel_allocation.xlsx` (facility matching, CHP scope decisions, other emissions disentangled, fuel allocation, provincial reconciliation, NREL temperature-match log), `facility_fuel_and_heat_values.xlsx` (fuel and useful heat for every facility x fuel), `facility_breakeven_results.xlsx`, `Fig_Provincial_Reconciliation.png` |
+| 5 | `lcoh_results.xlsx` (facility-level LCOH plus the FigJ / FigJ2 values), `FigJ_LCOH_NGvsElectrode_Canada_Grid.png` (heat-weighted bars), `FigJ2_LCOH_Boxplot_by_Sector.png`, `fig2_breakeven_margin_heatmap.png` |
+| 6-7 | `electrification_and_fossil_fuel_results.xlsx` (electrification potential and fossil-fuel displaced/added), `industrial_heat_demand_results.xlsx`, `FigA_FF_Displaced_vs_Added.png`, `FigF_CA_Heat_Demand_by_Temperature.png`, `Fig_CA_Heat_Demand_by_Subsector_and_Province.png` |
+| 8 | `mac_results.xlsx`, `FigM1`, `FigM2` (aggregated MAC bars by subsector/province), `FigM3`, `FigM4` (MAC curves) |
+| 8b / 8c | `sensitivity_results.xlsx` (`Scen_*` scenario-bundle sheets, `OAT_*` one-at-a-time sheets), `FigS1`, `FigS2`, `FigS3` |
+| 8d | `price_model_and_trajectory_results.xlsx` (FigP data plus FigT trajectories), `FigP1`-`FigP6`, `FigT_Price_and_EF_Trajectories.png` |
+| 9 | `load_profile_results.xlsx`, `electricity_demand_and_peak_results.xlsx` (peak demand, FigL and FigA data), `Fig_PeakDemand_Canada.png`, `Fig_ElecIncrease_Combined.png`, `FigL_Electricity_Demand_vs_Increase_Province.png`, `FigLit_ElecTotal_vs_Literature.png` |
+| 10 / 11 | `us_native_results.xlsx` (all US-only results), `FigI`, `FigG`, `FigH` (Canada-vs-US comparison) |
 | 12 | `Elec_Increase_Maps/` (static PNG and interactive HTML maps), `FigMap_ElecIncrease_AllStages_AllSectors.gif` |
 
-**Weighting conventions.** Bars and aggregate values are boiler-heat-weighted (LCOH: total present-value cost / total present-value heat; MAC: Σcost/Σabatement). Boxes and whiskers show unweighted facility-level percentiles. FigJ bars and the FigP4a/FigJ2 diamonds are heat-weighted means (FigJ's whiskers are unweighted p25/p75 of the same 1.5×IQR-trimmed facilities); the `_UnweightedMean` FigJ files keep the unweighted-mean version.
+Related tables are grouped into one workbook per topic, and provinces are spelled the same way (full Title Case name, e.g. "British Columbia") in every workbook. Each workbook with several sheets opens on a `Contents` sheet that lists every sheet, what it holds and its size.
+
+**FigM1 / FigM2 whiskers.** Each whisker spans the facility-level 25th-75th percentile MAC of its group. The bar is the aggregate MAC (total cost / total abatement), which can lie outside that range when many facilities in the group have net emission increases (for example Alberta), because those facilities shrink the total abatement. Hatched bars mark groups with net emission increases.
+
+**Weighting conventions.** Bars and aggregate values are boiler-heat-weighted (LCOH: total present-value cost / total present-value heat; MAC: Σcost/Σabatement). Boxes and whiskers show unweighted facility-level percentiles. FigJ bars and the FigP4a/FigJ2 diamonds are heat-weighted means (FigJ's whiskers are unweighted p25/p75 of the same 1.5×IQR-trimmed facilities); the unweighted mean is in the FigJ sheet of `lcoh_results.xlsx`.
 
 ## Repository structure
 
