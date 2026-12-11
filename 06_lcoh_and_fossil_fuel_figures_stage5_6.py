@@ -3,8 +3,10 @@
 
 STAGE 5 / 6 — LCOH grid figure (FigJ: 2 scenarios x 3 years, stacked NG-vs-
 electrode-boiler cost components) for the combined CA dataset, then the
-fossil-fuel displaced-vs-added calculation due to electrification; writes
-fossil_fuel_change_results.xlsx.
+fossil-fuel displaced-vs-added calculation due to electrification. Writes
+lcoh_results.xlsx; the fossil-fuel and FigA tables it builds are written by
+Stages 7 and 9 into electrification_and_fossil_fuel_results.xlsx and
+electricity_demand_and_peak_results.xlsx.
 
 CORE LOGIC: the fossil-fuel displacement formula in Stage 6, which nets the
 fuel displaced by electrification against the electricity added to serve it.
@@ -54,6 +56,8 @@ _REQUIRED_NAMES = [
     'STEAM_DIST_EFF',
     'TEMP_FUELS',
     'all_ca_breakeven_df',
+    'lcoh_facility_df',
+    'write_multisheet_workbook',
     'ca_naics_col',
     'col',
     'df',
@@ -269,15 +273,11 @@ def _draw_lcoh_ax(ax, df, ng_col, eb_col, ng_comp_cols, eb_comp_cols,
 # subset that doesn't apply to this figure.
 _FIGJ_GRID_YEARS = [2030, 2040, 2050]
 _figj_letters = "abcdef"
-# FigJ (heat-weighted bars) is the main figure. The *_UnweightedMean variant
-# keeps the unweighted trimmed mean, with whiskers from the untrimmed
-# facilities.
-for _fj_heat, _fj_png, _fj_xlsx, _fj_ylabel, _fj_mean_key in [
-        (True,  "FigJ_LCOH_NGvsElectrode_Canada_Grid.png", "FigJ_LCOH_mean_values.xlsx",
-         "Heat-weighted mean LCOH (2025 CAD/GJ)", "Heat_Weighted_Mean_LCOH_CAD_per_GJ"),
-        (False, "FigJ_LCOH_NGvsElectrode_Canada_Grid_UnweightedMean.png",
-         "FigJ_LCOH_mean_values_UnweightedMean.xlsx",
-         "Mean LCOH (2025 CAD/GJ)", "Mean_LCOH_CAD_per_GJ")]:
+# FigJ plots heat-weighted bars (the unweighted trimmed mean is carried in the
+# data table alongside, as Unweighted_Mean_LCOH_CAD_per_GJ).
+for _fj_heat, _fj_png, _fj_ylabel, _fj_mean_key in [
+        (True, "FigJ_LCOH_NGvsElectrode_Canada_Grid.png",
+         "Heat-weighted mean LCOH (2025 CAD/GJ)", "Heat_Weighted_Mean_LCOH_CAD_per_GJ")]:
     _figj_mean_export_rows = []
     fig, axes = plt.subplots(2, 3, figsize=(20, 11.5), sharey=False)
     for row_idx, (sc, sc_label) in enumerate(
@@ -342,11 +342,9 @@ for _fj_heat, _fj_png, _fj_xlsx, _fj_ylabel, _fj_mean_key in [
     # facility-level p25/p75 (matching the error bars) and the 95% CI on the
     # unweighted fenced mean (not plotted), one row per
     # subsector/scenario/year/technology.
-    pd.DataFrame(_figj_mean_export_rows).sort_values(
+    figj_mean_df = pd.DataFrame(_figj_mean_export_rows).sort_values(
         ["Subsector", "Scenario", "Year", "Technology"]
-    ).to_excel(OUTPUT_DIR / _fj_xlsx,
-               sheet_name="Mean_LCOH_by_Subsector", index=False)
-    print(f"  Saved: {_fj_xlsx}")
+    )
 
 # ── FigJ2: same grid, but boxplots of the raw facility-level LCOH instead of
 # mean + facility-percentile-whisker stacked bars. FigJ above deliberately
@@ -490,11 +488,11 @@ print("  Saved: FigJ2_LCOH_Boxplot_by_Sector.png")
 # subsector/scenario/year/technology -- the exact (unfiltered, untrimmed)
 # numbers each box/whisker/outlier-point in FigJ2 is drawn from, scoped to
 # the same in_analysis_scope facilities and SECTOR_DISPLAY subsector labels
-# the figure itself uses. (final_ca_facility_results.xlsx's
-# Facility_LCOH_Combined sheet already carries these same LCOH columns, but
-# for every GHGRP facility regardless of analysis scope and without the
-# figure's own subsector grouping -- this sheet is scoped and shaped to
-# match FigJ2 one-for-one.)
+# the figure itself uses. (The Facility_LCOH_Combined sheet of
+# lcoh_results.xlsx carries these same LCOH columns, but for every GHGRP
+# facility regardless of analysis scope and without the figure's own
+# subsector grouping -- the FigJ2 sheets are scoped and shaped to match
+# FigJ2 one-for-one.)
 _figj2_scope_df = sizing_df[sizing_df["naics_original"].apply(in_analysis_scope)].copy()
 _figj2_export_rows = []
 for _sc, _sc_label in [("Current", "Current Measures"), ("Global_Net_Zero", "Global Net-Zero")]:
@@ -522,10 +520,20 @@ _figj2_summary_export_df = pd.DataFrame(_figj2_summary_export_rows)[
     ["Subsector", "Scenario", "Year", "Technology",
      "Median_LCOH_CAD_per_GJ", "Heat_Weighted_Mean_LCOH_CAD_per_GJ", "N_facilities"]
 ].sort_values(["Subsector", "Scenario", "Year", "Technology"])
-with pd.ExcelWriter(OUTPUT_DIR / "FigJ2_LCOH_facility_values.xlsx", engine="openpyxl") as xw:
-    _figj2_export_df.to_excel(xw, sheet_name="Facility_LCOH_by_Subsector", index=False)
-    _figj2_summary_export_df.to_excel(xw, sheet_name="Median_WtdMean_by_Subsector", index=False)
-print("  Saved: FigJ2_LCOH_facility_values.xlsx")
+# ── One workbook for every LCOH calculation ──────────────────────────────────
+write_multisheet_workbook(OUTPUT_DIR / "lcoh_results.xlsx", [
+    ("Facility_LCOH_Combined", lcoh_facility_df,
+     "Facility-level LCOH (NG boiler vs electrode boiler): 2023 base-year LCOH plus the scenario/year LCOH columns "
+     "(real 2025 CAD/GJ), with heat and boiler capacity, for every Canadian GHGRP facility"),
+    ("FigJ_Mean_LCOH_by_Subsector", figj_mean_df,
+     "Values behind FigJ: heat-weighted and unweighted mean LCOH per subsector, scenario, year and technology, with "
+     "facility P25/P75 whiskers (1.5xIQR-trimmed)"),
+    ("FigJ2_Facility_LCOH", _figj2_export_df,
+     "Values behind FigJ2: untrimmed facility-level LCOH per subsector, scenario, year and technology"),
+    ("FigJ2_Median_WtdMean", _figj2_summary_export_df,
+     "FigJ2 summary statistics: median and heat-weighted mean LCOH per subsector, scenario, year and technology"),
+])
+print("  Saved: lcoh_results.xlsx")
 
 # ── Fig 2: breakeven grid-EF margin heatmap (Canada) ─────────────────────────
 # Uses only Canadian data (all_ca_breakeven_df + the provincial grid-EF tables),
@@ -901,24 +909,30 @@ def province_ff_summary(ff_df):
 nat_ff  = national_ff_summary(ff_all)
 prov_ff = province_ff_summary(ff_all)
 
-with pd.ExcelWriter(OUTPUT_DIR / "fossil_fuel_change_results.xlsx", engine="openpyxl") as xw:
-    nat_ff.to_excel(xw,  sheet_name="National_FF_Summary",  index=False)
-    prov_ff.to_excel(xw, sheet_name="Province_FF_Summary",  index=False)
-    ff_all.to_excel(xw,  sheet_name="Facility_FF_Changes",  index=False)
-    fi_rows = []
-    for sc_key, sc_label in STAGE6_SCENARIOS.items():
-        for yr in ANALYSIS_YEARS_CA:
-            fi_rows.append({
-                "Scenario":  sc_key,
-                "Year":      yr,
-                "Fossil_Input_PJ":              round(fossil_input_pj[sc_key].get(yr, np.nan), 3),
-                "Fossil_Intensity_GWh_per_GWh": round(fossil_intensity[sc_key].get(yr, np.nan), 6),
-            })
-    pd.DataFrame(fi_rows).to_excel(xw, sheet_name="Fossil_Intensity_Reference", index=False)
-print("  Saved: fossil_fuel_change_results.xlsx")
+fi_rows = []
+for sc_key, sc_label in STAGE6_SCENARIOS.items():
+    for yr in ANALYSIS_YEARS_CA:
+        fi_rows.append({
+            "Scenario":  sc_key,
+            "Year":      yr,
+            "Fossil_Input_PJ":              round(fossil_input_pj[sc_key].get(yr, np.nan), 3),
+            "Fossil_Intensity_GWh_per_GWh": round(fossil_intensity[sc_key].get(yr, np.nan), 6),
+        })
+# These fossil-fuel tables are written in Stage 7 to
+# electrification_and_fossil_fuel_results.xlsx, next to the electrification
+# potential tables they pair with.
+fossil_fuel_sheets = [
+    ("FossilFuel_National", nat_ff,
+     "Fossil fuel displaced on-site, added indirectly via grid demand, and net reduction (PJ), national, by scenario and stage"),
+    ("FossilFuel_Province", prov_ff,
+     "Same fossil-fuel displaced / added / net metrics by province, scenario and year"),
+    ("FossilFuel_Facility_Changes", ff_all,
+     "Facility-level fossil-fuel displaced / added / net reduction (PJ) by scenario, year and stage"),
+    ("FossilFuel_Intensity_Reference", pd.DataFrame(fi_rows),
+     "Grid fossil-fuel input (PJ) and intensity (GWh fossil input per GWh delivered) used to convert new electricity demand to indirect fossil fuel"),
+]
 
 # ── Stage 6 figures ───────────────────────────────────────────────────────────
-STAGE_COLORS_FF = {1: "#2196F3", 2: "#FF9800", 3: "#4CAF50"}
 
 # Electrification begins in 2030 (2023 is only the historical/base year, not
 # a stage), so FigA shows exactly one stage per year — the stage that "turns
@@ -1042,7 +1056,6 @@ plt.savefig(OUTPUT_DIR / "FigA_FF_Displaced_vs_Added.png", dpi=300, bbox_inches=
 plt.close()
 print("  Saved: FigA_FF_Displaced_vs_Added.png")
 
-pd.DataFrame(_figa_export_rows).to_excel(
-    OUTPUT_DIR / "FigA_FF_Displaced_vs_Added_data.xlsx", index=False)
-print("  Saved: FigA_FF_Displaced_vs_Added_data.xlsx")
+# Written in Stage 9 to electricity_demand_and_peak_results.xlsx (FigA sheet).
+figa_export_df = pd.DataFrame(_figa_export_rows)
 print("✓ Stage 6 complete.")
