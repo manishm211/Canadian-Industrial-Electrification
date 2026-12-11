@@ -87,16 +87,16 @@ each scenario, Med/High CAPEX and Med/High efficiency are swept one at a
 time between the same two bounds used in the bundles above (0.75x/1.5x,
 60%/90%); discount rate is swept between 4%/9% (illustrative, no existing
 bound pair to reuse -- see the Stage 8c section comment for the
-rationale), against that scenario's own unmodified Stage 3 MAC. Reported as facility-level MAC distribution (boxplot, FigS4). Every error
-bar/box in FigS4 is the individual-facility 25th-75th percentile spread
+rationale), against that scenario's own unmodified Stage 3 MAC. Reported as facility-level MAC distribution (boxplot, FigS3). Every error
+bar/box in FigS3 is the individual-facility 25th-75th percentile spread
 (unweighted, unresampled) -- there is no separate bootstrap-distribution
 figure. Price, grid EF, and GDP are not swept here -- they are what
 defines each scenario, not an input to vary within one. See the Stage 8c
 section comment below for the full design.
 Production order in the file below: FigS1/FigS2 (bundle barplot/boxplot),
-then Stage 8c/FigS4 (this section). The scenario-bundle electrification
-potential feeds the Electrification_Potential sheet of
-scenario_sensitivity_results.xlsx.
+then Stage 8c/FigS3 (this section). The scenario-bundle electrification
+potential feeds the Scen_Electrification_Potential sheet of
+sensitivity_results.xlsx (together with the one-at-a-time OAT_* sheets).
 
 This file is one stage in the pipeline (01-10 core stages, plus this
 sensitivity add-on). Normally it is executed by main.py. However, the
@@ -350,10 +350,10 @@ bundle_quadrant_by_sector    = _quadrant_breakdown_by_bundle(bundle_mac_df, ["bu
 # statistic itself (how precisely the aggregate is "pinned down" under
 # resampling), every error bar here shows the 25th-75th percentile SPREAD
 # of the individual facilities that make up the bar -- the same
-# facility-to-facility variation FigS2/FigS4's boxplots already draw, just
+# facility-to-facility variation FigS2/FigS3's boxplots already draw, just
 # collapsed to a whisker so it can sit on a bar chart. This is unweighted
-# (every facility counts once toward the percentile, matching FigS2/FigS4
-# and, per the same convention FigM1/M2/FigM5-M8 use in
+# (every facility counts once toward the percentile, matching FigS2/FigS3
+# and, per the same convention FigM1/M2/M3/M4 use in
 # 07_electrification_and_mac_stage7_8.py, NOT abatement-weighted) and
 # involves no resampling: it is read directly off the facility rows behind
 # the bar. A group's own facility-level MAC values are IQR-fenced first
@@ -558,16 +558,29 @@ scenario_assumptions["bundle"] = pd.Categorical(scenario_assumptions["bundle"],
 scenario_assumptions = scenario_assumptions.sort_values("bundle").reset_index(drop=True)
 
 # ── Excel export ─────────────────────────────────────────────────────────
-with pd.ExcelWriter(OUTPUT_DIR / "scenario_sensitivity_results.xlsx", engine="openpyxl") as _xw:
-    scenario_assumptions.to_excel(_xw, sheet_name="Assumptions", index=False)
-    scenario_national.to_excel(_xw, sheet_name="National_by_Stage", index=False)
-    scenario_tier.to_excel(_xw, sheet_name="MedHigh_Tier_Isolated", index=False)
-    scenario_potential.to_excel(_xw, sheet_name="Electrification_Potential", index=False)
-    scenario_sector_s3.to_excel(_xw, sheet_name="Stage3_by_Sector", index=False)
-    scenario_province_s3.to_excel(_xw, sheet_name="Stage3_by_Province", index=False)
-    scenario_tier_all.to_excel(_xw, sheet_name="Stage3_by_Tier", index=False)
-    bundle_quadrant_by_province.to_excel(_xw, sheet_name="Quadrant_by_Province", index=False)
-    bundle_quadrant_by_sector.to_excel(_xw, sheet_name="Quadrant_by_Sector", index=False)
+# Written together with the one-at-a-time (OAT) tables further below, to a
+# single sensitivity_results.xlsx ("Scen_" = scenario bundles, "OAT_" =
+# one-at-a-time parameter sensitivity).
+_sensitivity_sheets = [
+    ("Scen_Assumptions", scenario_assumptions,
+     "Scenario bundles (Optimistic / Pessimistic and the two baselines): price/EF scenario, Med/High CAPEX scale and efficiency"),
+    ("Scen_National_by_Stage", scenario_national,
+     "National MAC per bundle and stage (cumulative, all tiers up to that stage)"),
+    ("Scen_MedHigh_Tier_Isolated", scenario_tier,
+     "National MAC of the Medium/High-temperature tier alone, per bundle and stage"),
+    ("Scen_Electrification_Potential", scenario_potential,
+     "Electrification potential per bundle and stage"),
+    ("Scen_Stage3_by_Sector", scenario_sector_s3,
+     "Stage 3 (all heat) MAC by subsector per bundle"),
+    ("Scen_Stage3_by_Province", scenario_province_s3,
+     "Stage 3 (all heat) MAC by province per bundle"),
+    ("Scen_Stage3_by_Tier", scenario_tier_all,
+     "Stage 3 (all heat) MAC by temperature tier per bundle"),
+    ("Scen_Quadrant_by_Province", bundle_quadrant_by_province,
+     "Cost/emissions quadrant classification of facility MACs by province per bundle"),
+    ("Scen_Quadrant_by_Sector", bundle_quadrant_by_sector,
+     "Cost/emissions quadrant classification of facility MACs by subsector per bundle"),
+]
 
 # ── Figures ──────────────────────────────────────────────────────────────
 _stage_labels = [f"Stage {s}\n({STAGE_YEARS_SENS[s]}, {STAGE_TIER_SCOPE[s]})" for s in (1, 2, 3)]
@@ -889,16 +902,19 @@ for _scenario_key, _scenario_label in OAT_SCENARIOS:
             })
 oat_assumptions = pd.DataFrame(_oat_assumptions_rows)
 
-with pd.ExcelWriter(OUTPUT_DIR / "oat_sensitivity_results.xlsx", engine="openpyxl") as _xw:
-    oat_assumptions.to_excel(_xw, sheet_name="Assumptions", index=False)
-    oat_national.to_excel(_xw, sheet_name="National_by_Stage", index=False)
-    oat_mac_df.to_excel(_xw, sheet_name="Facility_MAC", index=False)
-print("  Saved: oat_sensitivity_results.xlsx "
-      "(Assumptions = bound definitions; National_by_Stage = cumulative "
-      "all-tier MAC per scenario/parameter/bound/stage; Facility_MAC = "
-      "full facility-level rows behind FigS4)")
+write_multisheet_workbook(OUTPUT_DIR / "sensitivity_results.xlsx", _sensitivity_sheets + [
+    ("OAT_Assumptions", oat_assumptions,
+     "One-at-a-time sensitivity: bound definitions for each parameter (CAPEX scale, efficiency, discount rate)"),
+    ("OAT_National_by_Stage", oat_national,
+     "Cumulative all-tier national MAC per scenario, parameter, bound and stage"),
+    ("OAT_Facility_MAC", oat_mac_df,
+     "Full facility-level MAC rows behind FigS3"),
+])
+print("  Saved: sensitivity_results.xlsx "
+      "(Scen_* = scenario-bundle tables; OAT_* = one-at-a-time tables, "
+      "OAT_Facility_MAC = full facility-level rows behind FigS3)")
 
-# ── Shared tornado-row helpers for FigS4 (one row per swept parameter,
+# ── Shared tornado-row helpers for FigS3 (one row per swept parameter,
 # sorted by sensitivity range, bars/boxes drawn from that scenario's OWN
 # baseline -- so a parameter's two bounds landing on the same side of the
 # reference line genuinely means something (e.g. CAPEX direction not
@@ -927,7 +943,7 @@ def _tornado_rows_for(scenario_key):
     return rows
 
 
-# FigS4: a tornado diagram, one panel per baseline scenario, one row per
+# FigS3: a tornado diagram, one panel per baseline scenario, one row per
 # swept parameter (Med/High CAPEX, Med/High efficiency), each bound drawn
 # as a horizontal box (25th-75th percentile of facility-level MAC) rather
 # than a single mean bar. Same IQR-fencing rationale as FigS2 -- fenced on
@@ -938,7 +954,7 @@ def _tornado_rows_for(scenario_key):
 # see the note on this pattern elsewhere in this file.
 # Y-tick labels wrapped onto two lines (mirroring FigJ's/FigM's two-line
 # treatment for labels that don't fit at this figure's larger font size).
-_FIGS4_TWO_LINE_LABELS = {"Med/High CAPEX": "Med/High\nCAPEX",
+_FIGS3_TWO_LINE_LABELS = {"Med/High CAPEX": "Med/High\nCAPEX",
                           "Med/High Efficiency": "Med/High\nEfficiency",
                           "Discount Rate": "Discount\nRate"}
 fig, axes = plt.subplots(1, 2, figsize=(18, 7), layout="constrained")
@@ -978,18 +994,18 @@ for ax, (scenario_key, scenario_label) in zip(axes, OAT_SCENARIOS):
     ax.text(baseline_val, len(tornado_rows) - 1 + 0.62, f"Baseline: {baseline_val:.0f}",
             ha="center", va="bottom", fontsize=11, fontweight="bold")
     ax.set_yticks(range(len(tornado_rows)))
-    ax.set_yticklabels([_FIGS4_TWO_LINE_LABELS.get(r[0], r[0]) for r in tornado_rows], fontsize=14)
+    ax.set_yticklabels([_FIGS3_TWO_LINE_LABELS.get(r[0], r[0]) for r in tornado_rows], fontsize=14)
     ax.set_xlabel(_bold_caption_xlabel(r"Facility MAC (CAD/t CO$_2$e), Stage 3", f"{chr(97 + [_k for _k, _ in OAT_SCENARIOS].index(scenario_key))}. {scenario_label}"),
                   fontsize=13)
     ax.tick_params(axis="x", labelsize=12)
     ax.grid(axis="x", alpha=0.3)
-print(f"  FigS4 boxplot MAC IQR filter: removed {_n_s4_outliers} facility rows total across "
+print(f"  FigS3 boxplot MAC IQR filter: removed {_n_s4_outliers} facility rows total across "
       f"both panels ({100*_n_s4_outliers/max(_n_s4_total,1):.1f}%) before plotting "
       "(Baseline rows are counted once per row, since each row fences its own "
       "Baseline+parameter slice together).")
-plt.savefig(OUTPUT_DIR / "FigS4_OAT_Sensitivity_MAC_Boxplot.png", dpi=300, bbox_inches="tight")
+plt.savefig(OUTPUT_DIR / "FigS3_OAT_Sensitivity_MAC_Boxplot.png", dpi=300, bbox_inches="tight")
 plt.close()
-print("  Saved: FigS4_OAT_Sensitivity_MAC_Boxplot.png "
+print("  Saved: FigS3_OAT_Sensitivity_MAC_Boxplot.png "
       "(tornado diagram, one panel per baseline scenario: Med/High CAPEX "
       "and efficiency swept one at a time against that scenario's own "
       "Stage 3 MAC, sorted by sensitivity range; each bound shown as its "
