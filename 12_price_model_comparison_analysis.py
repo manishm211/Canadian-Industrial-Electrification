@@ -31,12 +31,6 @@ Produces:
   FigP3_MAC_by_PriceModel.png        (facility-level Stage 3 (2050) MAC
                                        boxplots by province, GCAM vs AEO
                                        vs CER, faceted by scenario)
-  FigP3b_MAC_by_PriceModel_Bars.png  (aggregate Stage 3 (2050) MAC bars by
-                                       province, GCAM vs AEO vs CER,
-                                       faceted by scenario, with error bars
-                                       = facility-level 25th-75th pctile
-                                       MAC, same convention as FigM2; the
-                                       bar-chart counterpart of FigP3)
   FigP4a_LCOH_NGBoiler_by_PriceModel.png  (facility-level Stage 3 (2050)
                                        NG boiler LCOH boxplots by province,
                                        Current Measures/Global Net-Zero;
@@ -57,16 +51,13 @@ Produces:
                                        facilities' fossil-fuel mix, by
                                        province, GCAM vs AEO vs CER,
                                        Current Measures vs Global Net-Zero)
-  FigP7_MAC_vs_ElecFossil_PriceGap.png (provincial aggregate Stage 3 MAC
-                                       against that price difference, one
-                                       point per province x model x
-                                       scenario)
-  FigP_PriceModel_data.xlsx          (every number behind the 9 figures,
-                                       including facility-level LCOH,
-                                       facility-level MAC underlying
-                                       FigP5's boxes, and a min/max
-                                       elec:NG ratio-by-model/scenario/
-                                       year summary)
+  price_model_and_trajectory_results.xlsx (every number behind the 7 FigP
+                                       figures, including facility-level
+                                       LCOH, facility-level MAC underlying
+                                       FigP5's boxes, a min/max elec:NG
+                                       ratio-by-model/scenario/year
+                                       summary, and the FigT price and
+                                       grid-EF trajectories)
 
 IMPORTANT: GCAM remains this pipeline's base case everywhere else (Stages
 1-12, 11_scenario_sensitivity_analysis.py) -- nothing in this file changes
@@ -107,6 +98,7 @@ _STAGE_DIR = _pathlib.Path(__file__).resolve().parent
 _PREV_STAGE = _STAGE_DIR / '11_scenario_sensitivity_analysis.py'
 
 _REQUIRED_NAMES = [
+    'figt_export_df',
     'ABBR_TO_PROV', 'CA_END_USE_PRICES_GJ', 'CA_YEAR', 'FUEL_PRICE', 'GJ_PER_MMBTU',
     'PROVINCE_TO_ABBR_BY_UPPER', 'PROVINCE_ORDER_MAC', '_CA_FUEL_TO_AEO_KEY',
     '_CA_OTHER_FUEL_BASE_PRICE_MMBTU_BY_PROVINCE', '_CA_PRICE_FUEL_KEY',
@@ -153,9 +145,7 @@ _PM_YEARS = list(range(CA_YEAR, 2051))
 # Same 6 provinces every other MAC/LCOH figure in this pipeline covers,
 # colored to visually echo the reference comparison figure this analysis
 # was modeled on (Alberta gold, BC pale blue, Manitoba teal, Ontario navy,
-# Quebec rust, Saskatchewan magenta) rather than reusing PROV_COLORS
-# (08a_load_profile_setup_naics_matching_stage9.py), which this file does
-# not chain from.
+# Quebec rust, Saskatchewan magenta).
 _PM_PROV_COLORS = {
     "ALBERTA": "#E8A33D", "BRITISH COLUMBIA": "#8FCBEA", "MANITOBA": "#1B9E77",
     "ONTARIO": "#1F5FA8", "QUEBEC": "#C0521C", "SASKATCHEWAN": "#D783B0",
@@ -357,7 +347,7 @@ print(pm_ratio_df[pm_ratio_df["year"] == 2050]
 
 # ── Section 3: Stage 3 (2050) facility-level MAC by province, price model ──
 # Boxplots (individual facility-level distribution), not bars -- same
-# reasoning as FigS1->FigS2/FigM1->FigM3 elsewhere in this pipeline: a
+# reasoning as FigS1->FigS2 elsewhere in this pipeline: a
 # single number per (model, scenario, province) hides how much facilities
 # within that group actually differ, and a facility-level box is the more
 # informative -- and more honest -- way to show spread than a single
@@ -538,18 +528,13 @@ plt.savefig(OUTPUT_DIR / "FigP3_MAC_by_PriceModel.png", dpi=300, bbox_inches="ti
 plt.close()
 print("  Saved: FigP3_MAC_by_PriceModel.png")
 
-# ── FigP3b: aggregate Stage 3 (2050) MAC by province and price model, as
-# BARS with facility-level error bars -- the bar-chart counterpart of FigP3.
-# Same layout as FigP3 (panels a/b = non-Alberta provinces per scenario, panel c = Alberta
-# on its own y-scale, since Alberta's facility-level MAC runs into the
-# thousands CAD/t).
-# Bar height = the province's AGGREGATE MAC (sum(delta_cost)/sum(delta_em)
-# over its IQR-fenced facilities -- the same number FigP3 marks with its
-# gold diamond). Error bars = the facility-level 25th-75th percentile of
-# those same fenced facilities' own MACs around the bar, the same
-# convention FigM1/FigM2 (07_electrification_and_mac_stage7_8.py) and
-# FigP4b use; bars where net emissions rise (sum(delta_em) < 0, so the
-# "MAC" is not real abatement cost) are hatched, as in FigM2.
+# ── Aggregate Stage 3 (2050) MAC by province and price model ──────────────────
+# Aggregate MAC = sum(delta_cost)/sum(delta_em) over a province's IQR-fenced
+# facilities (the same number FigP3 marks with its gold diamond), with the
+# facility-level 25th/75th percentile MAC of those same fenced facilities.
+# `net emissions increase` flags provinces where sum(delta_em) < 0, so the
+# "MAC" is not a real abatement cost. These statistics feed the aggregate-MAC
+# columns of the price_gap_by_province sheet.
 _pm_bar_stats = {}  # (model, scenario, province_abbr) -> (aggregate, p25, p75, net_emissions_increase)
 for _model in _PM_MODELS:
     for _sc_key, _sc_label in _PM_SCENARIOS:
@@ -568,57 +553,6 @@ for _model in _PM_MODELS:
                 _vals.quantile(0.25), _vals.quantile(0.75), _den < 0)
 
 
-def _pm_draw_mac_bars(ax, x_for, keys_fn):
-    """Draw one price model's bars + facility-level error bars on *ax*.
-    x_for: list of (x_center, key_suffix); keys_fn(model, suffix) -> stats key."""
-    for _model in _PM_MODELS:
-        _xs, _vals, _lo, _hi, _neg = [], [], [], [], []
-        for _x_center, _suffix in x_for:
-            _st = _pm_bar_stats.get(keys_fn(_model, _suffix))
-            if _st is None:
-                continue
-            _agg, _p25, _p75, _is_neg = _st
-            _xs.append(_x_center + _pm_model_offsets[_model]); _vals.append(_agg)
-            _lo.append(max(_agg - _p25, 0.0)); _hi.append(max(_p75 - _agg, 0.0)); _neg.append(_is_neg)
-        if not _xs:
-            continue
-        _bars = ax.bar(_xs, _vals, _pm_box_w * 0.9, color=_PM_MODEL_COLORS[_model],
-                        edgecolor="black", linewidth=0.8)
-        ax.errorbar(_xs, _vals, yerr=[_lo, _hi], fmt="none", ecolor="black", elinewidth=0.9,
-                    capsize=2, alpha=0.6, zorder=5)
-        for _b, _n in zip(_bars, _neg):
-            if _n:
-                _b.set_hatch("///")
-
-
-fig, axes = plt.subplots(1, len(_PM_SCENARIOS) + 1, figsize=(19, 7))
-for _ax, (_sc_key, _sc_label) in zip(axes[:2], _PM_SCENARIOS):
-    _pm_draw_mac_bars(_ax, [(i, p) for i, p in enumerate(_PM_NON_AB_ABBR)],
-                      lambda m, p, _sk=_sc_key: (m, _sk, p))
-    _ax.set_xticks(range(len(_PM_NON_AB_ABBR)))
-    _ax.set_xticklabels(_PM_NON_AB_ABBR, fontsize=13)
-    _ax.axhline(0, color="black", linewidth=0.8, linestyle="--", alpha=0.5)
-    _ax.set_xlabel(f"{chr(97 + [_k for _k, _ in _PM_SCENARIOS].index(_sc_key))}. {_sc_label}", fontsize=14, fontweight="bold", labelpad=10)
-    _ax.grid(axis="y", alpha=0.3)
-axes[0].set_ylabel("Aggregate MAC (CAD/t CO$_2$e), Stage 3 (2050)", fontsize=13)
-_pm_draw_mac_bars(axes[2], [(i, k) for i, (k, _) in enumerate(_PM_SCENARIOS)],
-                  lambda m, k: (m, k, "AB"))
-axes[2].set_xticks(range(len(_PM_SCENARIOS)))
-axes[2].set_xticklabels([lbl for _, lbl in _PM_SCENARIOS], fontsize=13)
-axes[2].axhline(0, color="black", linewidth=0.8, linestyle="--", alpha=0.5)
-axes[2].set_xlabel("c. (Alberta)", fontsize=14, fontweight="bold", labelpad=10)
-axes[2].tick_params(axis="y", labelleft=True)  # own y-scale (off-scale vs. the other provinces)
-axes[2].grid(axis="y", alpha=0.3)
-_pm_bar_handles = (_pm_model_bar_handles + [
-    mpatches.Patch(facecolor="white", edgecolor="black", hatch="///", label="Hatched = net emissions increase"),
-    plt.Line2D([0], [0], color="black", alpha=0.6, linewidth=0.9, marker="_", markersize=8,
-               label="Error bars = facility-level 25th-75th pctile MAC")])
-fig.subplots_adjust(top=0.90, bottom=0.10, wspace=0.18)
-fig.legend(handles=_pm_bar_handles, loc="upper center", ncol=len(_pm_bar_handles),
-           bbox_to_anchor=(0.5, 0.965), frameon=True, fontsize=12)
-plt.savefig(OUTPUT_DIR / "FigP3b_MAC_by_PriceModel_Bars.png", dpi=300, bbox_inches="tight")
-plt.close()
-print("  Saved: FigP3b_MAC_by_PriceModel_Bars.png")
 print(pm_mac_summary_df.pivot(index="scenario_label", columns="model", values="MAC_CAD_per_tCO2e").round(1).to_string())
 
 pm_mac_boxplot_by_province_df = pd.DataFrame(_pm_mac_boxplot_rows)
@@ -845,21 +779,22 @@ plt.close()
 print("  Saved: FigP5_MAC_vs_ElecNGRatio.png")
 
 # ── Section 6: electricity-minus-fossil-fuel price difference by province and
-# price model (FigP6), and the provincial MAC it produces (FigP7) ───────────
+# price model (FigP6), alongside the provincial aggregate MAC ─────────────
 # The spark-gap RATIO (Sections 1-2, FigP5) ranks the three price models
 # well at the national level, but the cost of electrifying a unit of heat
 # follows the absolute DIFFERENCE between the electricity price and the
 # price of the fossil fuel it replaces: provinces with different price
 # levels can share a ratio and still differ in cost. FigP6 shows that
 # difference by province, price model and scenario (2050), against natural
-# gas and against the facilities' actual baseline fuel mix; FigP7 plots each
-# province's aggregate MAC (FigP3b's bars) against it.
+# gas and against the facilities' actual baseline fuel mix; the price_gap_by_province
+# sheet lists each province's aggregate MAC next to it.
 # Fuel-mix price = sum over fuels of (province's baseline fuel PJ x that
 # fuel's 2050 price under the model and scenario shown) / province's total
 # baseline fuel PJ. Baseline fuel PJ = the Low + Medium + High tier columns
 # of every facility in sizing_df, summed over all non-electricity fuels
 # (TEMP_FUELS); the weights are fixed per province and identical across
-# models and scenarios (sheet fossil_mix_weights in FigP_PriceModel_data.xlsx).
+# models and scenarios (sheet fossil_mix_weights in
+# price_model_and_trajectory_results.xlsx).
 print("\nSection 6 — electricity vs. fossil-fuel price difference by province and model (2050)...")
 _PM_GAP_YEAR = 2050
 _pm_mix_w = {}  # province (upper) -> {fuel: baseline fuel PJ}
@@ -925,49 +860,6 @@ plt.savefig(OUTPUT_DIR / "FigP6_ElecFossil_PriceGap_by_Province.png", dpi=300, b
 plt.close()
 print("  Saved: FigP6_ElecFossil_PriceGap_by_Province.png")
 
-# ── FigP7: provincial aggregate MAC vs. that price difference ────────────
-# Panel a = non-Alberta provinces; panel b = Alberta alone (its MAC is off
-# the other provinces' scale and reflects net emission increases).
-_PM_MODEL_MARKERS = {"GCAM": "o", "AEO": "s", "CER": "^"}
-fig, axes = plt.subplots(1, 2, figsize=(16, 7), gridspec_kw={"width_ratios": [3, 2]})
-for _r in pm_gap_df.itertuples():
-    if pd.isna(_r.aggregate_MAC_CAD_per_tCO2e) or pd.isna(_r.gap_vs_fossil_mix_CAD_per_GJ):
-        continue
-    _ax = axes[1] if _r.province == "AB" else axes[0]
-    _prov_full = next(p for p in _PM_PROVINCES if PROVINCE_TO_ABBR_BY_UPPER[p] == _r.province)
-    _c = _PM_PROV_COLORS[_prov_full]
-    _ax.errorbar(_r.gap_vs_fossil_mix_CAD_per_GJ, _r.aggregate_MAC_CAD_per_tCO2e,
-                 yerr=[[max(_r.aggregate_MAC_CAD_per_tCO2e - _r.MAC_p25_CAD_per_tCO2e, 0.0)],
-                       [max(_r.MAC_p75_CAD_per_tCO2e - _r.aggregate_MAC_CAD_per_tCO2e, 0.0)]],
-                 fmt="none", ecolor=_c, elinewidth=0.9, alpha=0.4, zorder=2)
-    _ax.scatter(_r.gap_vs_fossil_mix_CAD_per_GJ, _r.aggregate_MAC_CAD_per_tCO2e,
-                marker=_PM_MODEL_MARKERS[_r.model], s=110, edgecolor=_c, linewidth=1.8,
-                facecolor=_c if _r.scenario == "Current" else "white", zorder=4)
-for _ax, _lbl in zip(axes, ("a. Excluding Alberta", "b. Alberta")):
-    _ax.axhline(0, color="black", linewidth=0.8, linestyle="--", alpha=0.5)
-    _ax.grid(alpha=0.3)
-    _ax.set_xlabel(f"Electricity $-$ fossil-fuel mix price (CAD/GJ), {_PM_GAP_YEAR}", fontsize=13)
-    _ax.set_title(_lbl, fontsize=14, fontweight="bold", pad=10)
-axes[0].set_ylabel("Aggregate MAC (CAD/t CO$_2$e), Stage 3 (2050)", fontsize=13)
-_pm_p7_handles = (
-    [plt.Line2D([0], [0], marker="o", color="none", markerfacecolor=_PM_PROV_COLORS[p],
-                markeredgecolor=_PM_PROV_COLORS[p], markersize=9, label=_pm_prov_display(p))
-     for p in _PM_PROVINCES]
-    + [plt.Line2D([0], [0], marker=_PM_MODEL_MARKERS[m], color="none", markerfacecolor="grey",
-                  markeredgecolor="grey", markersize=9, label=m) for m in _PM_MODELS]
-    + [plt.Line2D([0], [0], marker="o", color="none", markerfacecolor="grey", markeredgecolor="grey",
-                  markersize=9, label="Current Measures (filled)"),
-       plt.Line2D([0], [0], marker="o", color="none", markerfacecolor="white", markeredgecolor="grey",
-                  markeredgewidth=1.8, markersize=9, label="Global Net-Zero (open)"),
-       plt.Line2D([0], [0], color="grey", alpha=0.5, linewidth=0.9,
-                  label="Error bars = facility-level 25th-75th pctile MAC")])
-fig.subplots_adjust(top=0.84, bottom=0.10, wspace=0.18)
-fig.legend(handles=_pm_p7_handles, loc="upper center", ncol=6, bbox_to_anchor=(0.5, 0.985),
-           frameon=True, fontsize=11)
-plt.savefig(OUTPUT_DIR / "FigP7_MAC_vs_ElecFossil_PriceGap.png", dpi=300, bbox_inches="tight")
-plt.close()
-print("  Saved: FigP7_MAC_vs_ElecFossil_PriceGap.png")
-
 # ── Min/max elec:NG ratio (the "spark gap" ratio) across the 6 provinces,
 # for each model x scenario x stage year -- len(_PM_MODELS) x
 # len(_PM_SCENARIOS) x len(_PM_REPORT_YEARS) combinations x 2 (min, max).
@@ -994,33 +886,44 @@ for _model in _PM_MODELS:
             })
 pm_ratio_minmax_df = pd.DataFrame(_pm_ratio_minmax_rows)
 
-# ── Export every number behind the 9 figures ───────────────────────────────
+# ── Export every number behind the FigP figures, plus FigT ─────────────────
 _pm_lcoh_facility_export = pd.concat(
     [df.assign(model=m, scenario=sc, year=yr) for (m, sc, yr), df in _pm_lcoh_facility.items()], ignore_index=True)
-with pd.ExcelWriter(OUTPUT_DIR / "FigP_PriceModel_data.xlsx") as _xlw:
-    pm_price_df.to_excel(_xlw, sheet_name="price_trajectories", index=False)
-    pm_ratio_df.to_excel(_xlw, sheet_name="elec_to_ng_ratio", index=False)
-    pm_ratio_minmax_df.to_excel(_xlw, sheet_name="elec_to_ng_ratio_min_max", index=False)
-    pm_mac_summary_df.to_excel(_xlw, sheet_name="MAC_national_by_model", index=False)
-    pm_mac_boxplot_by_province_df.to_excel(_xlw, sheet_name="MAC_boxplot_by_province", index=False)
-    pm_lcoh_summary_df.to_excel(_xlw, sheet_name="LCOH_national_by_model", index=False)
-    _pm_lcoh_facility_export.to_excel(_xlw, sheet_name="LCOH_facility_level", index=False)
-    pm_fig5_facility_df.to_excel(_xlw, sheet_name="MAC_vs_ElecNG_facility_level", index=False)
-    pm_gap_df.to_excel(_xlw, sheet_name="price_gap_by_province", index=False)
-    pm_mix_weights_df.to_excel(_xlw, sheet_name="fossil_mix_weights", index=False)
-print("\n  Saved: FigP_PriceModel_data.xlsx")
+write_multisheet_workbook(OUTPUT_DIR / "price_model_and_trajectory_results.xlsx", [
+    ("price_trajectories", pm_price_df,
+     "FigP1: fuel and electricity price trajectories by province, price model (GCAM / AEO / CER) and scenario"),
+    ("elec_to_ng_ratio", pm_ratio_df,
+     "FigP2: electricity-to-natural-gas price ratio by province, model, scenario and year"),
+    ("elec_to_ng_ratio_min_max", pm_ratio_minmax_df,
+     "Min and max provincial elec:NG ratio per model, scenario and stage year"),
+    ("MAC_national_by_model", pm_mac_summary_df,
+     "FigP3: national aggregate Stage 3 MAC per price model and scenario"),
+    ("MAC_boxplot_by_province", pm_mac_boxplot_by_province_df,
+     "FigP3: boxplot statistics of facility-level Stage 3 MAC by province, model and scenario"),
+    ("LCOH_national_by_model", pm_lcoh_summary_df,
+     "FigP4: national heat-weighted LCOH per price model, scenario and technology"),
+    ("LCOH_facility_level", _pm_lcoh_facility_export,
+     "FigP4: facility-level LCOH per price model, scenario and year"),
+    ("MAC_vs_ElecNG_facility_level", pm_fig5_facility_df,
+     "FigP5: facility-level Stage 3 MAC against each model/scenario's elec:NG ratio"),
+    ("price_gap_by_province", pm_gap_df,
+     "FigP6: 2050 electricity minus natural-gas and minus fossil-fuel-mix price by province, with the province's aggregate MAC"),
+    ("fossil_mix_weights", pm_mix_weights_df,
+     "Baseline fossil-fuel mix (PJ by fuel) per province used to build the fossil-fuel-mix price"),
+    ("FigT_Price_EF_Trajectories", figt_export_df,
+     "FigT: fuel/electricity price and grid emission-factor trajectories, Current Measures vs Global Net-Zero"),
+])
+print("\n  Saved: price_model_and_trajectory_results.xlsx")
 
 print("\n" + "=" * 70)
 print("STAGE 8d — PRICE MODEL COMPARISON OUTPUTS")
 print("  FigP1_Price_Model_Comparison.png")
 print("  FigP2_ElecNG_Ratio_by_Model.png")
 print("  FigP3_MAC_by_PriceModel.png")
-print("  FigP3b_MAC_by_PriceModel_Bars.png")
 print("  FigP4a_LCOH_NGBoiler_by_PriceModel.png")
 print("  FigP4b_LCOH_Electrode_by_PriceModel.png")
 print("  FigP5_MAC_vs_ElecNGRatio.png")
 print("  FigP6_ElecFossil_PriceGap_by_Province.png")
-print("  FigP7_MAC_vs_ElecFossil_PriceGap.png")
-print("  FigP_PriceModel_data.xlsx")
+print("  price_model_and_trajectory_results.xlsx")
 print("=" * 70)
 print("✓ Price model comparison analysis complete.")
