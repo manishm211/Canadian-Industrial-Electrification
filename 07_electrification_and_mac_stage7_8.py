@@ -2,12 +2,12 @@
 07_electrification_and_mac_stage7_8.py
 
 STAGE 7 / 8 — Electrification potential by sector/province (writes
-electrification_potential.xlsx; FigF Canadian heat demand by temperature
+electrification_and_fossil_fuel_results.xlsx; FigF Canadian heat demand by temperature
 tier), then marginal abatement cost
-(MAC) calculation and figures (FigM1-M6) by facility/scenario/stage; writes
+(MAC) calculation and figures (FigM1-M4) by facility/scenario/stage; writes
 mac_results.xlsx. Also produces the Canadian heat-demand figures (FigF by
 temperature tier, FigF2 by subsector and province) and the province x subsector
-useful-heat workbook.
+useful-heat workbook (industrial_heat_demand_results.xlsx).
 
 CORE LOGIC: compute_facility_mac(), which combines grid emission factors,
 GDP-scaled heat growth, and boiler capital/O&M costs into a single MAC value
@@ -41,6 +41,8 @@ _PREV_STAGE = _STAGE_DIR / '06_lcoh_and_fossil_fuel_figures_stage5_6.py'
 
 _REQUIRED_NAMES = [
     'BASE_YEAR',
+    'fossil_fuel_sheets',
+    'write_multisheet_workbook',
     'CA_PROVINCE_ELECTRICITY_PJ_BASE',
     'CA_YEAR',
     'BOILER_EFFICIENCY',
@@ -271,11 +273,17 @@ for sec, grp in sizing_df.groupby("sector"):
                              "Electrification_Potential_Pct": ep[f"stage{sn}_elec_pct"]})
 ep_sec_df = pd.DataFrame(ep_sec_rows)
 
-with pd.ExcelWriter(OUTPUT_DIR / "electrification_potential.xlsx", engine="openpyxl") as xw:
-    ep_summary_df.to_excel(xw, sheet_name="National_Summary",   index=False)
-    ep_prov_df.to_excel(xw,    sheet_name="Province_Breakdown", index=False)
-    ep_sec_df.to_excel(xw,     sheet_name="Sector_Breakdown",   index=False)
-print("  Saved: electrification_potential.xlsx")
+# One workbook for the electrification-potential tables (this stage) and the
+# fossil-fuel displaced / added tables built in Stage 6.
+write_multisheet_workbook(OUTPUT_DIR / "electrification_and_fossil_fuel_results.xlsx", [
+    ("Electrification_National", ep_summary_df,
+     "Electrification potential by stage (national): electricity and total energy at each stage (PJ) and % electrified"),
+    ("Electrification_Province", ep_prov_df,
+     "Electrification potential by stage and province"),
+    ("Electrification_Sector", ep_sec_df,
+     "Electrification potential by stage and subsector"),
+] + fossil_fuel_sheets)
+print("  Saved: electrification_and_fossil_fuel_results.xlsx")
 
 
 # ── FigF: Canadian sector heat demand by temperature tier ───────────────────
@@ -335,8 +343,7 @@ _figf_df = _figf_df.sort_values("Total", ascending=False)
 _figf_export = _figf_df.reset_index().rename(columns={
     "Low": "Low_LT200C_PJ", "Medium": "Medium_200to700C_PJ",
     "High": "High_GT700C_PJ", "Total": "Total_PJ"})
-_figf_export.to_excel(OUTPUT_DIR / "FigF_Heat_Demand_by_Temperature_data.xlsx", index=False)
-print("  Saved: FigF_Heat_Demand_by_Temperature_data.xlsx")
+# (_figf_export is written to industrial_heat_demand_results.xlsx further below.)
 
 fig, ax = plt.subplots(figsize=(11, 7))
 _figf_x = np.arange(len(_figf_df))
@@ -383,8 +390,7 @@ _figf2_df = _figf2_df.sort_values("Total", ascending=False)
 _figf2_names = {"AB": "Alberta", "BC": "British Columbia", "MB": "Manitoba", "ON": "Ontario",
                 "QC": "Quebec", "SK": "Saskatchewan"}
 _figf2_export = _figf2_df.reset_index().rename(columns={"_sector_disp": "Subsector", "Total": "Total_PJ"})
-_figf2_export.to_excel(OUTPUT_DIR / "Fig_CA_Heat_Demand_by_Subsector_and_Province_data.xlsx", index=False)
-print("  Saved: Fig_CA_Heat_Demand_by_Subsector_and_Province_data.xlsx")
+# (_figf2_export is written to industrial_heat_demand_results.xlsx further below.)
 
 # Paul Tol "muted" qualitative palette (colour-blind safe, print-friendly).
 _figf2_colors = {"ON": "#332288", "QC": "#88CCEE", "BC": "#117733", "AB": "#DDCC77", "SK": "#CC6677", "MB": "#882255"}
@@ -409,8 +415,10 @@ plt.savefig(OUTPUT_DIR / "Fig_CA_Heat_Demand_by_Subsector_and_Province.png", dpi
 plt.close()
 print("  Saved: Fig_CA_Heat_Demand_by_Subsector_and_Province.png")
 
-# ── Province x subsector useful-heat workbook ─────────────────────────────────
-# Same heat-demand analysis as FigF / FigF2 above, so it lives with them: total
+# ── Industrial heat-demand workbook ───────────────────────────────────────────
+# One workbook for the heat-demand tables: the FigF / FigF2 data tables plus the
+# province x subsector useful-heat summary built here. Same heat-demand analysis
+# as FigF / FigF2 above, so it lives with them: total
 # useful heat (boiler + process, Low/Medium/High tiers, PJ/yr) per province and
 # industrial subsector, from the SAME per-facility calculation (_figf2_tiers), so
 # the workbook, FigF and FigF2 always agree. Boiler_Useful_Heat_PJ is a subset of
@@ -489,7 +497,7 @@ for _p in _provs:
         if (_p, _s) not in _g.index:
             continue
         _x = _g.loc[(_p, _s)]
-        _vals = [_p, _s, float(_x["low"]), float(_x["med"]), float(_x["high"]), f"=SUM(C{_r}:E{_r})",
+        _vals = [province_label(_p), _s, float(_x["low"]), float(_x["med"]), float(_x["high"]), f"=SUM(C{_r}:E{_r})",
                  float(_x["boiler"]), f"=F{_r}-G{_r}", int(_x["n"])]
         for _j, _v in enumerate(_vals):
             _c = _w2.cell(_r, 1 + _j, _v)
@@ -508,8 +516,27 @@ for _j in range(3, 10):
 _w2.row_dimensions[1].height = 32
 _w2.freeze_panes = "C2"
 
+# FigF / FigF2 data tables, as plain data sheets (the same numbers the two
+# figures plot).
+for _title, _df_sheet in [("FigF Heat by Tier", _figf_export),
+                          ("FigF2 Heat by Subsector-Prov", _figf2_export)]:
+    _wd = _wbh.create_sheet(_title)
+    for _j, _h in enumerate(_df_sheet.columns):
+        _c = _wd.cell(1, 1 + _j, str(_h))
+        _c.font, _c.fill = _hdr_font, _hdr_fill
+        _c.alignment = _Align(horizontal="center", wrap_text=True)
+        _wd.column_dimensions[_cl(1 + _j)].width = 26 if _j == 0 else 16
+    for _i, _vals in enumerate(_df_sheet.itertuples(index=False), start=2):
+        for _j, _v in enumerate(_vals):
+            _c = _wd.cell(_i, 1 + _j, _v)
+            _c.font = _body
+            if _j > 0:
+                _c.number_format = _nf
+    _wd.freeze_panes = "B2"
+
 _wn = _wbh.create_sheet("Notes")
 for _i, _t in enumerate([
+    "Sheets: 'Heat by Province' (province x subsector totals), 'Tier Detail' (temperature tier, boiler and process heat per province x subsector), 'FigF Heat by Tier' (data behind FigF_CA_Heat_Demand_by_Temperature.png), 'FigF2 Heat by Subsector-Prov' (data behind Fig_CA_Heat_Demand_by_Subsector_and_Province.png).",
     "Source: same per-facility useful-heat calculation as FigF / FigF2 (Stage 7): fuel PJ x boiler/process share x efficiency, by tier; Boiler PJ = Boiler_Useful_Heat_PJ (a subset of the total).",
     "Heat is USEFUL heat delivered to the process, not fuel input (fuel input divides by boiler eff., 0.80 steam-distribution eff., 0.75 direct-process eff.).",
     "CHP / non-process fuel is excluded (carried as NPH downstream), so values are well below total reported industrial energy use.",
@@ -518,8 +545,8 @@ for _i, _t in enumerate([
     _wn.cell(1 + _i, 1, _t).font = _body
 _wn.column_dimensions["A"].width = 140
 
-_wbh.save(OUTPUT_DIR / "provincial_industrial_heat_by_subsector.xlsx")
-print(f"  Saved: provincial_industrial_heat_by_subsector.xlsx "
+_wbh.save(OUTPUT_DIR / "industrial_heat_demand_results.xlsx")
+print(f"  Saved: industrial_heat_demand_results.xlsx "
       f"(total useful heat {_hc['total_pj'].sum():.2f} PJ/yr across {len(_hc)} facilities)")
 print("✓ Stage 7 complete.")
 
@@ -996,8 +1023,7 @@ def flag_large_negative_macs(mac_df, mac_col, label, threshold=-100,
     sign, so a bare row count/range is not self-explanatory. This splits
     the flagged rows into those two quadrants so the console output makes
     the same distinction the MAC figures already make visually (see the
-    hatching in FigM1/M2/M5/M6 and the hatch/marker logic in
-    plot_mac_boxplots for FigM3/M4)."""
+    hatching in FigM1/M2/M3/M4)."""
     big_neg = mac_df[mac_df[mac_col] < threshold]
     if big_neg.empty:
         return
@@ -1027,7 +1053,7 @@ def _quadrant_breakdown(mac_df, group_cols):
     combinations within each group. Only the 'cost up, em up (abated)'
     quadrant is a normal, comparable abatement-cost figure; the other three
     mix into a MAC ratio whose sign does not mean what it normally means
-    (see FigM2/M3/M4 hatching, and FigM5/M6's existing hatch convention)."""
+    (see FigM1/M2 hatching, and FigM3/M4's existing hatch convention)."""
     df = mac_df.dropna(subset=["delta_cost_CAD", "delta_em_t_CO2e"]).copy()
     df["quadrant"] = np.select(
         [(df["delta_cost_CAD"] >= 0) & (df["delta_em_t_CO2e"] > 0),
@@ -1059,7 +1085,7 @@ quadrant_by_sector    = _quadrant_breakdown(mac_df, ["scenario", "stage", "secto
 # Straight Σdelta_cost/Σdelta_em across every facility, no outlier handling.
 # Kept for transparency/audit (written to the *_Raw sheets below) but this is
 # NOT what any MAC figure plots — see the IQR-filtered aggregates immediately
-# after, which are what FigM1-M6 actually draw and also what the primary
+# after, which are what FigM1-M4 actually draw and also what the primary
 # Sector_MAC / Province_MAC sheets are built from, so the spreadsheet numbers
 # match what's on the charts.
 sector_summary_raw   = aggregate_mac(mac_df, ["scenario", "stage", "sector"])
@@ -1138,7 +1164,7 @@ def _iqr_filter_mac(df, mac_col="MAC_CAD_per_tCO2e", group_cols=("scenario","sta
     return filtered, n_removed, n_small_groups
 
 # IQR-filtered facility data is used for ALL MAC figures (bar charts
-# FigM1/M2, boxplots FigM3/M4, and MAC curves FigM5/M6) so every figure is
+# FigM1/M2 and MAC curves FigM3/M4) so every figure is
 # built from the same filtered facility set — consistent across the whole
 # MAC section rather than mixing filtered and unfiltered data between
 # figure types.
@@ -1170,7 +1196,7 @@ province_summary_filt = aggregate_mac(mac_df_filtered_province, ["scenario","sta
 
 # ── mac_results.xlsx ─────────────────────────────────────────────────────────
 # Sector_MAC / Province_MAC hold the SAME IQR-filtered aggregates that
-# FigM1/M2 (bars), FigM3/M4 (boxplots), and FigM5/M6 (MAC curves) are drawn
+# FigM1/M2 (bars) and FigM3/M4 (MAC curves) are drawn
 # from (sector_summary_filt / province_summary_filt, built off
 # mac_df_filtered_sector / _province above) — so a value read off a chart
 # matches the value in this sheet for the same (scenario, stage, sector/
@@ -1187,16 +1213,16 @@ _n_removed_by_group = pd.DataFrame([
      "pct_removed": round(100 * _n_mac_outliers_province / max(len(mac_df), 1), 2)},
 ])
 with pd.ExcelWriter(OUTPUT_DIR / "mac_results.xlsx", engine="openpyxl") as xw:
-    mac_df.to_excel(xw, sheet_name="Facility_MAC", index=False)
-    sector_summary_filt.to_excel(xw, sheet_name="Sector_MAC", index=False)
-    province_summary_filt.to_excel(xw, sheet_name="Province_MAC", index=False)
-    sector_summary_raw.to_excel(xw, sheet_name="Sector_MAC_Raw", index=False)
-    province_summary_raw.to_excel(xw, sheet_name="Province_MAC_Raw", index=False)
-    quadrant_by_province.to_excel(xw, sheet_name="Quadrant_by_Province", index=False)
-    quadrant_by_sector.to_excel(xw, sheet_name="Quadrant_by_Sector", index=False)
+    standardize_province_labels(mac_df).to_excel(xw, sheet_name="Facility_MAC", index=False)
+    standardize_province_labels(sector_summary_filt).to_excel(xw, sheet_name="Sector_MAC", index=False)
+    standardize_province_labels(province_summary_filt).to_excel(xw, sheet_name="Province_MAC", index=False)
+    standardize_province_labels(sector_summary_raw).to_excel(xw, sheet_name="Sector_MAC_Raw", index=False)
+    standardize_province_labels(province_summary_raw).to_excel(xw, sheet_name="Province_MAC_Raw", index=False)
+    standardize_province_labels(quadrant_by_province).to_excel(xw, sheet_name="Quadrant_by_Province", index=False)
+    standardize_province_labels(quadrant_by_sector).to_excel(xw, sheet_name="Quadrant_by_Sector", index=False)
     _n_removed_by_group.to_excel(xw, sheet_name="IQR_Filter_Summary", index=False)
 print("  Saved: mac_results.xlsx")
-print("    Sector_MAC / Province_MAC       = IQR-filtered, matches FigM1-M6")
+print("    Sector_MAC / Province_MAC       = IQR-filtered, matches FigM1-M4")
 print("    Sector_MAC_Raw / Province_MAC_Raw = unfiltered Σdelta_cost/Σdelta_em")
 print("    Facility_MAC                    = complete unfiltered facility-level rows")
 print("    Quadrant_by_Province / _Sector, IQR_Filter_Summary = diagnostic sheets")
@@ -1208,10 +1234,10 @@ def _facility_mac_iqr_bounds(filtered_df, group_cols, mac_col="MAC_CAD_per_tCO2e
     above) — the spread of individual facilities' cost-per-tonne inside a
     group, not a statistical confidence interval on the aggregate
     (total-cost / total-abatement) estimate itself. Every facility counts
-    equally toward the percentile (no abatement-weighting), matching
-    FigM3/M4's boxplot spread, which is drawn from this exact same
-    unweighted distribution. Plotted as error-bar whiskers on FigM1/M2
-    alongside the aggregated bar height.
+    equally toward the percentile (no abatement-weighting). Plotted as
+    whiskers on FigM1/M2 spanning exactly [p25, p75], independent of the
+    aggregated bar height (the aggregate can sit outside this range when
+    many facilities in a group have net emission increases).
     """
     def _bounds(g):
         s = g[mac_col].dropna()
@@ -1253,6 +1279,18 @@ def _mac_legend_items(stages):
                                      label=f"Net Zero – Stage {stage} ({STAGE_YEARS_MAC[stage]})"))
     return items
 
+def _iqr_errorbar(ax, x, p25, p75):
+    """Draw each group's facility-level 25th-75th percentile MAC range as a
+    whisker spanning exactly [p25, p75], independent of where the aggregated
+    bar ends. The aggregate (total cost / total abatement) can lie outside
+    the facility-level interquartile range -- e.g. when many facilities in a
+    group have net emission increases, which shrinks total abatement -- so a
+    whisker anchored on the bar top would stretch from the bar to the
+    nearest percentile and overstate the spread."""
+    p25 = np.asarray(p25, dtype=float); p75 = np.asarray(p75, dtype=float)
+    ax.errorbar(x, (p25 + p75) / 2, yerr=(p75 - p25) / 2, fmt="none",
+                ecolor="black", elinewidth=0.9, capsize=2, alpha=0.6)
+
 def plot_mac_figures_aggregated(sector_summary, province_summary, stages,
                                  fname_m1, fname_m2, title_suffix=""):
     """M1/M2: grouped bar charts of IQR-filtered aggregated MAC by subsector/province.
@@ -1279,14 +1317,11 @@ def plot_mac_figures_aggregated(sector_summary, province_summary, stages,
             # the same IQR-filtered facility rows behind this bar. Shows the
             # spread of individual facility MACs inside the group, not a
             # confidence interval on the aggregate bar height itself.
-            lo_err = (vals - sub_idx["mac_p25"]).clip(lower=0).values
-            hi_err = (sub_idx["mac_p75"] - vals).clip(lower=0).values
-            ax.errorbar(x+offsets[(scenario,stage)], vals.values,
-                        yerr=[lo_err, hi_err], fmt="none",
-                        ecolor="black", elinewidth=0.9, capsize=2, alpha=0.6)
+            _iqr_errorbar(ax, x+offsets[(scenario,stage)],
+                          sub_idx["mac_p25"].values, sub_idx["mac_p75"].values)
             # Hatch bars whose group-level MAC is driven by a net *increase*
             # in emissions (delta_em_total < 0) — same convention as the
-            # FigM5/M6 waterfall curves. These MAC values do not represent
+            # FigM3/M4 waterfall curves. These MAC values do not represent
             # cost-per-tonne-abated; the sign is not comparable to a normal
             # abatement-cost bar.
             for bar_patch, is_neg in zip(bars, neg_abatement.values):
@@ -1351,11 +1386,8 @@ def plot_mac_figures_aggregated(sector_summary, province_summary, stages,
                 color = CURRENT_STAGE_COLORS[stage] if scenario=="Current" else NZ_STAGE_COLORS[stage]
                 bars = panel_ax.bar(x+offsets[(scenario,stage)], vals.values, width=bar_w,
                        color=color, edgecolor="black", linewidth=0.8)
-                lo_err = (vals - sub_idx["mac_p25"]).clip(lower=0).values
-                hi_err = (sub_idx["mac_p75"] - vals).clip(lower=0).values
-                panel_ax.errorbar(x+offsets[(scenario,stage)], vals.values,
-                                  yerr=[lo_err, hi_err], fmt="none",
-                                  ecolor="black", elinewidth=0.9, capsize=2, alpha=0.6)
+                _iqr_errorbar(panel_ax, x+offsets[(scenario,stage)],
+                              sub_idx["mac_p25"].values, sub_idx["mac_p75"].values)
                 for bar_patch, is_neg in zip(bars, neg_abatement.values):
                     if is_neg:
                         bar_patch.set_hatch("///")
@@ -1385,155 +1417,6 @@ def plot_mac_figures_aggregated(sector_summary, province_summary, stages,
 plot_mac_figures_aggregated(sector_summary_filt, province_summary_filt, [1, 2, 3],
                              "FigM1_MAC_by_Subsector.png", "FigM2_MAC_by_Province.png")
 
-def plot_mac_boxplots(mac_df_filtered_sector, mac_df_filtered_province, stages,
-                       fname_m3, fname_m4, title_suffix=""):
-    """M3/M4: facility-level MAC boxplots by subsector and province.
-    Mirrors the LCOH boxplot style already used in Stage 5.
-    Each figure uses the IQR-filtered frame whose filter group_cols match
-    that figure's own plotting group (sector or province), so the outlier
-    fences used to build each box are computed on the same slice of data
-    the box itself is drawn from. This keeps the mean marker consistent
-    with the box/whiskers instead of being pulled out by a facility that
-    was only "normal" relative to the pooled national distribution. That
-    marker is the same sum(delta_cost)/sum(delta_em) aggregate FigM1/FigM2's
-    bar for the same group shows, computed directly rather than via
-    boxplot's showmeans (which would average individual facility MAC
-    ratios one-by-one, a different statistic).
-    stages: list of stage numbers to include (e.g. [1,2,3] for the SI
-    version, [3] for the paper's Stage-3/complete-electrification version).
-
-    M4 (province) additionally splits Alberta and Saskatchewan into their
-    own panels: both provinces' facility-level MAC runs far larger in
-    magnitude than the other 4 (large, low-abatement-cost facilities --
-    same pattern already documented on FigM2/FigS1 panel d), so sharing one
-    y-axis crushes the other 4 provinces into a sliver near zero."""
-    stage_palette = {1: "#9ecae1", 2: "#4C72B0", 3: "#084594"}
-    box_w   = 0.55 / len(stages)
-    spacing = box_w * 1.22
-    stage_offset = {s: (i - (len(stages) - 1) / 2) * spacing for i, s in enumerate(stages)}
-
-    def _draw_stage_boxes(ax, df_all_stages, x_order):
-        """One box per (x_order category x stage), read off df_all_stages's
-        `_grp`/`stage` columns. Diamond = aggregate MAC (sum(delta_cost)/
-        sum(delta_em)) for that exact box's facilities; hatch/red-marker =
-        the perverse-sign (net emissions increase) facility share."""
-        for stage in stages:
-            s_sub = df_all_stages[df_all_stages["stage"] == stage]
-            present_groups = [g for g in x_order if g in s_sub["_grp"].values]
-            positions = [x_order.index(g) + stage_offset[stage] for g in present_groups]
-            grp_data  = [s_sub.loc[s_sub["_grp"] == g, "MAC_CAD_per_tCO2e"].dropna().values
-                         for g in present_groups]
-            pct_perverse = [
-                (s_sub.loc[s_sub["_grp"] == g, "delta_em_t_CO2e"] < 0).mean()
-                for g in present_groups
-            ]
-            keep = [len(d) > 0 for d in grp_data]
-            grp_data  = [d for d, k in zip(grp_data, keep) if k]
-            positions = [p for p, k in zip(positions, keep) if k]
-            pct_perverse = [p for p, k in zip(pct_perverse, keep) if k]
-            if not grp_data:
-                continue
-            bp = ax.boxplot(
-                grp_data, positions=positions, widths=box_w, patch_artist=True,
-                showfliers=False, showmeans=False,
-                medianprops={"color": "white", "linewidth": 1.5},
-                boxprops={"facecolor": stage_palette[stage], "alpha": 0.85},
-                whiskerprops={"color": "black"}, capprops={"color": "black"},
-            )
-            for g, pos in zip(present_groups, positions):
-                g_sub = s_sub.loc[s_sub["_grp"] == g]
-                g_valid = g_sub[g_sub["delta_em_t_CO2e"] != 0]
-                if len(g_valid) and g_valid["delta_em_t_CO2e"].sum() != 0:
-                    agg_mac = g_valid["delta_cost_CAD"].sum() / g_valid["delta_em_t_CO2e"].sum()
-                    ax.plot(pos, agg_mac, marker="D", markerfacecolor="gold",
-                            markeredgecolor="black", markersize=6, zorder=4)
-            for box_patch, pos, pct, data in zip(bp["boxes"], positions, pct_perverse, grp_data):
-                if pct >= 0.5:
-                    box_patch.set_hatch("///")
-                elif pct > 0:
-                    y_marker = data.max() + 0.06 * (data.max() - data.min() + 1e-9)
-                    ax.plot(pos, y_marker, marker="v", color="red",
-                            markersize=6, clip_on=False, zorder=5)
-
-    # ── M3: by Subsector, M4: by Province ────────────────────────────────
-    for group_col, order_list, fname, group_title, mac_df_filtered in [
-        ("sector",   SUBSECTOR_ORDER_MAC, fname_m3, "Subsector", mac_df_filtered_sector),
-        ("province", PROVINCE_ORDER_MAC,  fname_m4, "Province",  mac_df_filtered_province),
-    ]:
-        split_ab_sk = group_col == "province"
-        n_cols = 4 if split_ab_sk else 2
-        fig, axes = plt.subplots(1, n_cols, figsize=(18 if not split_ab_sk else 22, 7),
-                                  sharey=False, layout="constrained")
-        main_x_order = [LABEL_WRAP_MAC.get(p, p) for p in order_list if p not in ("AB", "SK")] \
-                       if split_ab_sk else [LABEL_WRAP_MAC.get(p, p) for p in order_list]
-        for ax, scenario, sc_label in zip(
-            axes[:2],
-            ["Current", "Global_Net_Zero"],
-            ["Current Measures", "Global Net-Zero"],
-        ):
-            sub = mac_df_filtered[mac_df_filtered["scenario"] == scenario].copy()
-            if group_col == "sector":
-                sub["_grp"] = sub["sector"].map(SECTOR_DISPLAY).fillna(sub["sector"]).replace(LABEL_WRAP_MAC)
-            else:
-                sub["_grp"] = sub["province"].map(PROVINCE_TO_ABBR_BY_UPPER).fillna(sub["province"])
-            _draw_stage_boxes(ax, sub, main_x_order)
-            ax.set_xticks(range(len(main_x_order)))
-            if group_col == "province":
-                ax.set_xticklabels([ABBR_TO_PROV.get(p, p) for p in main_x_order], fontsize=9)
-            else:
-                ax.set_xticklabels(main_x_order, rotation=0, ha="center")
-            ax.axhline(0, color="black", linewidth=0.8, linestyle="--", alpha=0.5)
-            ax.set_ylabel(r"Facility MAC (CAD/t CO$_2$e)")
-            ax.set_xlabel(f"{'a' if sc_label == 'Current Measures' else 'b'}. {sc_label}", fontsize=12, fontweight="bold", labelpad=10)
-            ax.grid(axis="y", alpha=0.3)
-
-        if split_ab_sk:
-            _scenario_x_order = ["Current Measures", "Global Net-Zero"]
-            for ax, prov_abbr in zip(axes[2:], ["AB", "SK"]):
-                sub = mac_df_filtered[mac_df_filtered["province"].map(
-                    PROVINCE_TO_ABBR_BY_UPPER).fillna(mac_df_filtered["province"]) == prov_abbr].copy()
-                sub["_grp"] = sub["scenario"].map(
-                    {"Current": "Current Measures", "Global_Net_Zero": "Global Net-Zero"})
-                _draw_stage_boxes(ax, sub, _scenario_x_order)
-                ax.set_xticks(range(len(_scenario_x_order)))
-                ax.set_xticklabels(_scenario_x_order, fontsize=10)
-                ax.axhline(0, color="black", linewidth=0.8, linestyle="--", alpha=0.5)
-                ax.set_ylabel(r"Facility MAC (CAD/t CO$_2$e)")
-                # Own y-scale, same as Saskatchewan's panel to the right --
-                # values are shown, not hidden, matching FigM2's convention
-                # (see plot_mac_figures_aggregated's outlier-panel comment).
-                _prov4_label = f"{ABBR_TO_PROV.get(prov_abbr, prov_abbr)} -- separate scale"
-                ax.set_xlabel(f"{'c' if prov_abbr == 'AB' else 'd'}. ({_prov4_label})",
-                              fontsize=12, fontweight="bold", labelpad=10)
-                ax.grid(axis="y", alpha=0.3)
-
-        stage_legend = [
-            mpatches.Patch(facecolor=stage_palette[s], edgecolor="black",
-                           label=f"Stage {s} ({STAGE_YEARS_MAC[s]})")
-            for s in stages
-        ] + [
-            plt.Line2D([0],[0], marker="D", color="none", markerfacecolor="gold",
-                       markeredgecolor="black", markersize=6,
-                       label="Aggregate MAC (matches FigM1/FigM2's bar)"),
-            mpatches.Patch(facecolor="white", edgecolor="black", hatch="///",
-                           label="Hatched = majority of facilities have net emissions increase"),
-            plt.Line2D([0],[0], marker="v", color="red", linestyle="None", markersize=6,
-                       label="Red marker = some facilities (<50%) have net emissions increase"),
-        ]
-        # "outside upper center" (constrained-layout-aware) instead of a
-        # manual bbox_to_anchor fraction — tight_layout's rect trick sized
-        # the reserved suptitle/legend band off the figure's pre-crop
-        # height, leaving a large blank band once bbox_inches="tight"
-        # expanded the canvas (worst on the single-panel Stage-3 figures).
-        fig.legend(handles=stage_legend, loc="outside upper center", ncol=len(stage_legend),
-                   frameon=True, fontsize=9)
-        plt.savefig(OUTPUT_DIR / fname, dpi=300, bbox_inches="tight")
-        plt.close(); print(f"  Saved: {fname}")
-
-# SI version: all three stages
-plot_mac_boxplots(mac_df_filtered_sector, mac_df_filtered_province, [1, 2, 3],
-                   "FigM3_MAC_Boxplot_Subsector.png", "FigM4_MAC_Boxplot_Province.png")
-
 def _bold_caption_xlabel(unit_label, caption_text):
     """Build a two-line xlabel where the top line (axis unit, e.g.
     'Cumulative Abatement Potential (Mt CO2e)') stays regular weight and
@@ -1553,9 +1436,7 @@ def _bold_caption_xlabel(unit_label, caption_text):
 def _draw_mac_curve_ax(ax, agg_df, scenario, stage, label_col,
                          color_map, label_map, stage_year,
                          fs_axis=10, fs_title=11, fs_bar=7.5, fs_tick=None,
-                         label_min_frac=0.0, no_inplot_label=frozenset(),
-                         narrow_frac=0.05, top_label_for_negative=False,
-                         robust_ycap=True, show_clip_indicator=True):
+                         no_inplot_label=frozenset()):
     """Draw one MAC curve subplot onto ax.
     agg_df: aggregated DataFrame with delta_cost_total, delta_em_total,
             MAC_CAD_per_tCO2e columns.  label_col: 'sector' or 'province'.
@@ -1569,45 +1450,12 @@ def _draw_mac_curve_ax(ax, agg_df, scenario, stage, label_col,
     the scenario/stage/year only appears once per panel, not twice.
     fs_axis/fs_title/fs_bar: font sizes for axis labels/title and the
     per-bar group-name labels; fs_tick (defaults to fs_axis) sizes the
-    numeric tick labels. Larger values are used for FigM5/M6, which are
-    laid out with fewer, wider panels.
-    label_min_frac: bars narrower than this fraction of the panel's total
-    width are still drawn (coloured, in the legend) but get NO text label.
-    Default 0.0 labels every bar, which is fine for FigM5/M6 (≤10 groups
-    per panel); FigM7 (sector×province, ~30-50 groups per panel) needs a
-    nonzero value or the labels overlap into an unreadable smear.
+    numeric tick labels.
     no_inplot_label: lowercase group keys (e.g. {"alberta"}) to draw without
     an in-panel text label regardless of width — for a group whose bar is
     reliably a hairline at the origin (colliding with the y-axis/x-axis
     title) or crowds an adjacent label in every panel it appears in, not
     just an occasionally-narrow one; identified via the legend instead.
-    narrow_frac: fraction of the panel's total width below which a bar's
-    label is rotated vertical instead of horizontal. Raised well above the
-    FigM5/M6 default for panels with many groups (e.g. FigM7's sector x
-    province cut), where most bars are narrow enough to collide if kept
-    horizontal — there, only genuinely wide ("super-wide") bars stay
-    horizontal.
-    top_label_for_negative: when True, a negative-value bar's group-name
-    label is placed at the TOP of the bar (i.e. right at y=0, since a
-    negative bar's top edge is the zero line) instead of at its bottom
-    tip (the bar's most-negative point). With very few, wide bars per
-    panel (e.g. FigM8's 3-tier cut) a label hugging that bottom tip sits
-    right where the panel's own lettered caption goes, immediately
-    underneath the axis — this keeps the two apart, the same way a
-    positive bar's label already sits just above its own top edge.
-    robust_ycap: when True (default), caps the y-axis against a single
-    extreme-|MAC| bar dominating the panel's scale (see below), visually
-    truncating any bar that exceeds the cap. FigM5/M6 (few, fairly
-    aggregated groups per panel) haven't shown this problem, so
-    plot_mac_curves passes False for them; FigM7's much finer sector x
-    province cut is prone to exactly this (a sparse cell's one surviving
-    facility dominating the scale) and keeps the default True.
-    show_clip_indicator: when a bar IS truncated by robust_ycap, whether
-    to draw the small triangle break-marker + its real-value text on top
-    of it. Kept independent of robust_ycap itself (which still trims the
-    axis to a sane range either way) so a panel can get the readable
-    y-scale without the extra marker/number clutter — FigM7 sets this to
-    False.
     """
     if fs_tick is None:
         fs_tick = fs_axis
@@ -1626,29 +1474,6 @@ def _draw_mac_curve_ax(ax, agg_df, scenario, stage, label_col,
         return
     total_w = sub["abatement_Mt"].sum()
 
-    # ── Robust y-cap ─────────────────────────────────────────────────────
-    # A single group with an extreme |MAC| (e.g. a small sector x province
-    # cell with only 1-2 facilities surviving the IQR filter) otherwise
-    # forces the panel's autoscale to that one bar's height, squashing
-    # every other — often much more representative — bar down near zero.
-    # Cap the axis using the same 3.0x Tukey-fence convention already used
-    # elsewhere in the pipeline for outlier handling, based on |MAC| across
-    # the groups in THIS panel; bars taller than the cap are visually
-    # truncated (hatched break marker + a small text label of their real
-    # value) rather than silently redrawn shorter, so nothing is hidden.
-    abs_mac = sub["MAC_CAD_per_tCO2e"].abs().to_numpy()
-    if robust_ycap and len(abs_mac) >= 4:
-        q1, q3 = np.percentile(abs_mac, [25, 75])
-        iqr = q3 - q1
-        y_cap = q3 + 3.0 * iqr
-        # Guard against a degenerate (near-zero IQR) fence that would clip
-        # almost everything; never cap below ~1.5x the median bar height.
-        y_cap = max(y_cap, 1.5 * np.median(abs_mac))
-    else:
-        y_cap = np.inf
-    y_cap = float(y_cap) if np.isfinite(y_cap) and y_cap > 0 else float(abs_mac.max() if abs_mac.size else 1.0)
-    any_clipped = robust_ycap and (bool(abs_mac.max() > y_cap) if abs_mac.size else False)
-
     cum_x = 0.0
     for _, row in sub.iterrows():
         w   = row["abatement_Mt"]
@@ -1656,74 +1481,42 @@ def _draw_mac_curve_ax(ax, agg_df, scenario, stage, label_col,
         lbl = str(row.get(label_col, "")).lower()
         col = color_map.get(lbl, "#888888")
         negative_abatement = row["delta_em_total"] < 0
-        clipped = any_clipped and abs(mac) > y_cap
-        plot_mac = np.sign(mac) * y_cap if clipped else mac
-        bottom = min(0.0, plot_mac)
-        height = abs(plot_mac)
+        bottom = min(0.0, mac)
+        height = abs(mac)
         hatch  = "///" if negative_abatement else None
         ax.bar(cum_x + w / 2, height, width=w * 0.97, bottom=bottom,
                color=col, edgecolor="white", linewidth=0.4,
                alpha=0.85, hatch=hatch)
-        if clipped and show_clip_indicator:
-            # Break marker (small triangle) at the truncated edge, plus the
-            # real value so the true magnitude is still readable.
-            marker_y = plot_mac
-            ax.plot(cum_x + w / 2, marker_y, marker="^" if mac >= 0 else "v",
-                    color="black", markersize=5, clip_on=False, zorder=6)
-            ax.text(cum_x + w / 2, marker_y + (3 if mac >= 0 else -3),
-                    f"{mac:,.0f}", ha="center",
-                    va="bottom" if mac >= 0 else "top",
-                    fontsize=max(fs_bar - 1.5, 5.5), rotation=90, clip_on=False)
-        # Label each bar with its display name, UNLESS it's too narrow to
-        # read (label_min_frac) or its group is in no_inplot_label — those
-        # bars stay coloured/hatched but unlabelled, relying on the legend
-        # for identification.
-        if w >= label_min_frac * total_w and lbl not in no_inplot_label:
+        # Label each bar with its display name, unless its group is in
+        # no_inplot_label — those bars stay coloured/hatched but unlabelled,
+        # relying on the legend for identification.
+        if lbl not in no_inplot_label:
             # Rotate to vertical when the bar is narrow *relative to the
             # plot's total width* (not an absolute Mt cutoff, which never
             # triggered at real data scales) so adjacent narrow bars with
             # similar MAC (e.g. "Smelting & Refining" next to "Iron &
             # Steel") get slim vertical labels instead of colliding
-            # horizontal ones. IMPORTANT: the multi-line ("\n"-wrapped)
-            # label is only safe when horizontal — rotating a two-line
-            # block 90° turns its line-stacking direction sideways, which
-            # is what was producing the overlap even after adding
-            # rotation. Rotated labels must stay single-line.
-            narrow = w < narrow_frac * total_w
+            # horizontal ones. The multi-line ("\n"-wrapped) label is only
+            # safe when horizontal — rotating a two-line block 90° turns its
+            # line-stacking direction sideways and makes the lines overlap —
+            # so rotated labels stay single-line.
+            narrow = w < 0.05 * total_w
             if narrow:
                 display = label_map.get(lbl, lbl.upper() if label_col == "province"
                                         else SECTOR_DISPLAY.get(lbl, lbl))
             else:
                 display = label_map.get(lbl, lbl.upper() if label_col == "province"
                                         else SECTOR_DISPLAY.get(lbl, lbl).replace(" ", "\n"))
-                # Provinces come from label_map already filled in (so the
-                # SECTOR_DISPLAY-style ".replace(" ","\n")" fallback above
-                # never actually triggers for them) - wrap the one
-                # two-word province name here instead, only in the
-                # horizontal/wide branch (rotated labels must stay
-                # single-line, per the narrow branch above).
+                # Province labels come from label_map already filled in (so
+                # the sector-style ".replace(" ","\n")" fallback above never
+                # triggers for them) - wrap the one two-word province name
+                # here instead, only in the horizontal/wide branch.
                 if label_col == "province":
                     display = display.replace(" ", "\n")
-            if top_label_for_negative and mac < 0:
-                # A negative bar's top edge sits at y=0 (bottom=mac,
-                # height=|mac|, so bottom+height=0) - place the label just
-                # above that edge, the same small offset/va="bottom" a
-                # positive bar's label gets above ITS top edge, instead of
-                # hugging the bar's bottom tip out at its most-negative
-                # point (which is what collided with the caption below).
-                label_y = 2
-                ax.text(cum_x + w / 2, label_y,
-                        display, ha="center", va="bottom",
-                        fontsize=fs_bar, rotation=90 if narrow else 0, clip_on=False)
-            else:
-                label_y = plot_mac + (2 if mac >= 0 else -4)
-                if clipped and show_clip_indicator:
-                    # Push past the value annotation added just above so the
-                    # two texts don't overlap.
-                    label_y = plot_mac + (10 if mac >= 0 else -10)
-                ax.text(cum_x + w / 2, label_y,
-                        display, ha="center", va="bottom" if mac >= 0 else "top",
-                        fontsize=fs_bar, rotation=90 if narrow else 0, clip_on=False)
+            label_y = mac + (2 if mac >= 0 else -4)
+            ax.text(cum_x + w / 2, label_y,
+                    display, ha="center", va="bottom" if mac >= 0 else "top",
+                    fontsize=fs_bar, rotation=90 if narrow else 0, clip_on=False)
         cum_x += w
     # Bars already span the full data range contiguously — drop matplotlib's
     # default ~5% autoscale margin so there's no blank strip before the
@@ -1731,8 +1524,8 @@ def _draw_mac_curve_ax(ax, agg_df, scenario, stage, label_col,
     ax.set_xlim(0, cum_x)
     ax.margins(x=0)
     # Extra headroom on y so the clip_on=False bar-top labels (which can
-    # sit right at the top of a tall bar, e.g. when one tier/province fills
-    # most of the panel's height) don't collide with the panel's own title.
+    # sit right at the top of a tall bar) don't collide with the panel's own
+    # caption.
     ax.margins(y=0.18)
     ax.axhline(0, color="black", linewidth=0.9, linestyle="--", alpha=0.6)
 
@@ -1851,10 +1644,9 @@ handles, labels = axes[0, 0].get_legend_handles_labels()
 fig.legend(handles, labels, loc="outside lower center", ncol=6, fontsize=18, frameon=True)
 plt.savefig(OUTPUT_DIR / "FigT_Price_and_EF_Trajectories.png", dpi=300, bbox_inches="tight")
 plt.close()
-pd.DataFrame(_figt_export_rows).to_excel(
-    OUTPUT_DIR / "FigT_Price_and_EF_Trajectories_data.xlsx", index=False)
+# Written in Stage 8d to price_model_and_trajectory_results.xlsx (FigT sheet).
+figt_export_df = pd.DataFrame(_figt_export_rows)
 print("  Saved: FigT_Price_and_EF_Trajectories.png")
-print("  Saved: FigT_Price_and_EF_Trajectories_data.xlsx")
 
 def plot_mac_curves(sector_summary, province_summary, stages,
                      fname_suffix="", title_suffix=""):
@@ -1891,11 +1683,11 @@ def plot_mac_curves(sector_summary, province_summary, stages,
         #  every panel they appear in, so their names are dropped from the
         #  bars themselves and shown only via the legend)
         (sector_summary,   "sector",   SECTOR_COLORS_MAC,   SECTOR_LABEL_MAP,
-         f"FigM5{fname_suffix}_MAC_Curve_Sector.png",   "By Subsector",
+         f"FigM3{fname_suffix}_MAC_Curve_Sector.png",   "By Subsector",
          dict(fs_axis=20, fs_title=23, fs_bar=17, fs_tick=18),
          {"chemicals", "smelting and refining", "cement"}),
         (province_summary, "province", PROVINCE_COLORS_MAC, PROVINCE_LABEL_MAP,
-         f"FigM6{fname_suffix}_MAC_Curve_Province.png", "By Province",
+         f"FigM4{fname_suffix}_MAC_Curve_Province.png", "By Province",
          dict(fs_axis=20, fs_title=23, fs_bar=17, fs_tick=18),
          {"alberta"}),
     ]
@@ -1903,10 +1695,10 @@ def plot_mac_curves(sector_summary, province_summary, stages,
     for agg_df, label_col, color_map, label_map, fname, grouping, fsz, no_label_groups in configs:
         split_alberta = label_col == "province"
         scenarios = [("Current", "Current Measures"), ("Global_Net_Zero", "Global Net-Zero")]
-        # Rows = stage (n, up to 3); columns = scenario (2), plus (FigM6
+        # Rows = stage (n, up to 3); columns = scenario (2), plus (FigM4
         # only) a 3rd Alberta-only column: Alberta's own aggregate MAC runs
         # far larger in magnitude than every other province (same pattern
-        # documented on FigM2/FigM4/FigS1 panel d), so sharing FigM6's
+        # documented on FigM2/FigS1 panel d), so sharing FigM4's
         # cheapest-to-priciest waterfall axis with it would flatten every
         # other province's bar to a hairline. No header row — scenario/
         # stage/year are all folded into each panel's own lettered caption
@@ -1924,16 +1716,7 @@ def plot_mac_curves(sector_summary, province_summary, stages,
                 ax = axes[row_idx, col_idx]
                 _draw_mac_curve_ax(ax, agg_df_main, scenario, stage,
                                    label_col, color_map, label_map, STAGE_YEARS_MAC[stage],
-                                   no_inplot_label=no_label_groups,
-                                   # FigM5/M6 aggregate over fairly broad
-                                   # groups (sector-only or province-only,
-                                   # not both), so the "one sparse cell
-                                   # dominates the scale" problem FigM7 has
-                                   # doesn't show up here - skip the cap/
-                                   # triangle-marker/value-label machinery
-                                   # so bars plot at their true height with
-                                   # nothing extra drawn on top of them.
-                                   robust_ycap=False, **fsz)
+                                   no_inplot_label=no_label_groups, **fsz)
                 letter = _letters[letter_idx]; letter_idx += 1
                 # Only the lettered caption line is bold; the "Cumulative
                 # Abatement Potential..." axis-unit line above it stays
@@ -1943,7 +1726,7 @@ def plot_mac_curves(sector_summary, province_summary, stages,
                     f"{letter}. Stage {stage} {STAGE_YEARS_MAC[stage]} ({sc_label})"),
                     fontsize=fsz["fs_axis"])
                 if label_col == "sector":
-                    # FigM5 only: the auto-placed x-tick at 0 duplicates
+                    # FigM3 only: the auto-placed x-tick at 0 duplicates
                     # information the y-axis already gives (the y=0 gridline
                     # marks the same zero point) and, with narrow low-|MAC|
                     # bars near the origin, its label routinely lands right
@@ -2005,7 +1788,7 @@ def plot_mac_curves(sector_summary, province_summary, stages,
                     r"Cumulative Abatement Potential (Mt CO$_2$e)",
                     f"{letter}. Stage {stage} {STAGE_YEARS_MAC[stage]} (Alberta)"),
                     fontsize=ab_fs_axis)
-            # Neither FigM5 (sector) nor FigM6 (province) harmonizes the
+            # Neither FigM3 (sector) nor FigM4 (province) harmonizes the
             # Current Measures / Global Net-Zero columns' y-limits: each
             # scenario's own MAC range sets its own axis with
             # sharey=False (needed across ROWS regardless, since cost
@@ -2018,7 +1801,7 @@ def plot_mac_curves(sector_summary, province_summary, stages,
         # — the legend here is just the no_label_groups (dropped from the
         # bars above) plus the hatching explanation, all on one line (the
         # hatch label has no internal line break, and ncol == item count).
-        # FigM6 (split_alberta=True) excludes Alberta here: it has its own
+        # FigM4 (split_alberta=True) excludes Alberta here: it has its own
         # dedicated "(Alberta)" column instead of sharing a panel/colour
         # with the other provinces, so a gold Alberta swatch in this
         # legend would be stale (pointing at a panel Alberta isn't in).
@@ -2058,157 +1841,6 @@ def plot_mac_curves(sector_summary, province_summary, stages,
 
 # SI version: all three stages
 plot_mac_curves(sector_summary_filt, province_summary_filt, [1, 2, 3])
-
-# ══════════════════════════════════════════════════════════════════════════════
-# MOCK-UPS — MAC curve at finer granularity. Two exploratory alternatives
-# for reviewing before either is adopted as a "real" numbered figure:
-#   FigM7: one bar per (sector, province) combination — the finest cut the
-#          existing MAC accounting already supports without changes.
-#   FigM8: one bar per temperature tier (Low/Medium/High) — requires an
-#          APPROXIMATION, flagged below, since mac_df's delta_cost/delta_em
-#          are only tracked per facility-stage, not split out by tier.
-# ══════════════════════════════════════════════════════════════════════════════
-
-# ── FigM7 — MAC curve by sector × province ──────────────────────────────
-# Exact (no approximation): same aggregate_mac() machinery as FigM5/M6,
-# just grouped by both dimensions at once. Suppression (< 2 facilities per
-# group) and IQR filtering both apply per (sector, province) group, matched
-# to what's actually being plotted, same convention as FigM5/M6 above.
-mac_df_filtered_sector_province, _n_mac_outliers_sp, _n_small_groups_sp = _iqr_filter_mac(
-    mac_df, group_cols=("scenario", "stage", "sector", "province"))
-sector_province_summary = aggregate_mac(
-    mac_df_filtered_sector_province, ["scenario", "stage", "sector", "province"])
-sector_province_summary["sector_province"] = (
-    sector_province_summary["province"].str.upper() + " – "
-    + sector_province_summary["sector"].map(SECTOR_DISPLAY).fillna(sector_province_summary["sector"]))
-SECTOR_PROVINCE_LABEL_MAP = {
-    str(row.sector_province).lower(): row.sector_province
-    for row in sector_province_summary.itertuples()
-}
-# Colour by province (so same-province bars read as a family across the
-# curve), reusing PROVINCE_COLORS_MAC; label_col is the combined field.
-sector_province_summary["_color_key"] = sector_province_summary["province"].str.lower()
-SECTOR_PROVINCE_COLOR_MAP = {
-    str(row.sector_province).lower(): PROVINCE_COLORS_MAC.get(row.province.lower(), "#888888")
-    for row in sector_province_summary.itertuples()
-}
-fig, axes = plt.subplots(3, 2, figsize=(24, 24), sharey=False, layout="constrained")
-_figm7_letters = "abcdef"
-for col_idx, (scenario, sc_label) in enumerate(
-        [("Current", "Current Measures"), ("Global_Net_Zero", "Global Net-Zero")]):
-    for row_idx, stage in enumerate([1, 2, 3]):
-        _draw_mac_curve_ax(axes[row_idx, col_idx], sector_province_summary, scenario, stage,
-                           "sector_province", SECTOR_PROVINCE_COLOR_MAP, SECTOR_PROVINCE_LABEL_MAP,
-                           STAGE_YEARS_MAC[stage],
-                           fs_axis=19, fs_title=21, fs_bar=13, fs_tick=17,
-                           label_min_frac=0.02,
-                           # Many (~30-50) narrow groups per panel here, so
-                           # keep almost all labels vertical; only a
-                           # genuinely super-wide bar (>25% of the panel)
-                           # gets the horizontal two-line treatment.
-                           narrow_frac=0.25,
-                           # Cap still trims a sparse cell's outlier |MAC|
-                           # off the panel's scale, but skip the
-                           # triangle/value marker on top of it - with
-                           # ~30-50 bars per panel already, an extra marker
-                           # + number reads as clutter rather than useful
-                           # detail here.
-                           show_clip_indicator=False)
-        letter = _figm7_letters[row_idx * 2 + col_idx]
-        axes[row_idx, col_idx].set_xlabel(_bold_caption_xlabel(
-            r"Cumulative Abatement Potential (Mt CO$_2$e)",
-            f"{letter}. Stage {stage} {STAGE_YEARS_MAC[stage]} ({sc_label})"),
-            fontsize=19)
-legend_items = [mpatches.Patch(facecolor=c, edgecolor="none", alpha=0.85,
-                                label=ABBR_TO_PROV.get(PROVINCE_TO_ABBR_BY_UPPER.get(p.upper(), ""), p.title()))
-                for p, c in sorted({str(r.province).lower(): PROVINCE_COLORS_MAC.get(str(r.province).lower(), "#888888")
-                                     for r in sector_province_summary.itertuples()}.items())]
-legend_items.append(mpatches.Patch(facecolor="grey", edgecolor="none", alpha=0.5,
-                     hatch="///", label="Hatched = electrification\nworsens net emissions"))
-fig.legend(handles=legend_items, loc="outside lower center", ncol=min(len(legend_items), 7),
-           frameon=True, fontsize=17)
-plt.savefig(OUTPUT_DIR / "MOCKUP_FigM7_MAC_Curve_Sector_Province.png", dpi=200, bbox_inches="tight")
-plt.close()
-print("  Saved: MOCKUP_FigM7_MAC_Curve_Sector_Province.png  (mock-up, not a numbered pipeline figure)")
-
-# ── FigM8 — MAC curve aggregated by heat-temperature tier ──────────────
-# APPROXIMATION: mac_df's delta_cost_CAD/delta_em_t_CO2e are computed per
-# facility-stage as a single number covering whichever tiers that stage
-# includes (Stage 1 = Low, Stage 2 = Low+Medium, Stage 3 = all) — the
-# underlying cost/emissions model does not keep a separate running total
-# per tier. To split each facility's stage total across tiers, this uses
-# each facility's OWN useful-heat PJ split across tiers (from
-# _figf_heat_pj_by_tier, the same function behind FigF), restricted to the
-# tiers active in that stage, and allocates delta_cost/delta_em to tiers
-# in proportion to that split. This assumes cost and abatement scale
-# roughly with the amount of heat in each tier — a reasonable first-order
-# approximation, but NOT a tier-specific cost/efficiency model (e.g. it
-# doesn't reflect that High-tier electrification is typically more
-# expensive per unit of heat than Low-tier). Treat FigM8 as illustrative
-# only, not a substitute for a real tier-resolved MAC calculation.
-_tier_pj_by_facility = {}
-for _idx_t, _row_t in sizing_df.iterrows():
-    _fid_t = str(_row_t.get("facility_id", _idx_t))
-    _tier_pj_by_facility[_fid_t] = _figf_heat_pj_by_tier(_row_t)
-
-_STAGE_TIERS = STAGE_LEVELS  # shared (05_merge_reconciliation_shared_constants.py)
-_tier_rows = []
-for _row_m in mac_df.itertuples():
-    _tiers_active = _STAGE_TIERS.get(_row_m.stage, [])
-    _pj = _tier_pj_by_facility.get(_row_m.facility_id, {})
-    _active_total = sum(_pj.get(t, 0.0) for t in _tiers_active)
-    if _active_total <= 0:
-        continue
-    for _tier in _tiers_active:
-        _share = _pj.get(_tier, 0.0) / _active_total
-        if _share <= 0:
-            continue
-        _tier_rows.append({
-            "scenario": _row_m.scenario, "stage": _row_m.stage, "tier": _tier,
-            "facility_id": _row_m.facility_id,
-            "delta_cost_CAD": _row_m.delta_cost_CAD * _share,
-            "delta_em_t_CO2e": _row_m.delta_em_t_CO2e * _share,
-        })
-mac_df_tier = pd.DataFrame(_tier_rows)
-if not mac_df_tier.empty:
-    mac_df_tier["MAC_CAD_per_tCO2e"] = np.where(
-        mac_df_tier["delta_em_t_CO2e"] != 0,
-        mac_df_tier["delta_cost_CAD"] / mac_df_tier["delta_em_t_CO2e"], np.nan)
-mac_df_tier_filtered, _n_mac_outliers_tier, _n_small_groups_tier = _iqr_filter_mac(
-    mac_df_tier, group_cols=("scenario", "stage", "tier"))
-tier_summary = aggregate_mac(mac_df_tier_filtered, ["scenario", "stage", "tier"])
-TIER_COLORS = {"low": "#2A9D8F", "medium": "#E9C46A", "high": "#6A4C93"}
-TIER_LABEL_MAP = {"low": "<200°C\n(Low)", "medium": "200–700°C\n(Medium)", "high": ">700°C\n(High)"}
-fig, axes = plt.subplots(3, 2, figsize=(14, 15), sharey=False, layout="constrained")
-_figm8_letters = "abcdef"
-for col_idx, (scenario, sc_label) in enumerate(
-        [("Current", "Current Measures"), ("Global_Net_Zero", "Global Net-Zero")]):
-    for row_idx, stage in enumerate([1, 2, 3]):
-        _draw_mac_curve_ax(axes[row_idx, col_idx], tier_summary, scenario, stage,
-                           "tier", TIER_COLORS, TIER_LABEL_MAP, STAGE_YEARS_MAC[stage],
-                           fs_axis=14, fs_title=15, fs_bar=12, fs_tick=12,
-                           # Only 3 wide bars per panel here, so a
-                           # negative-MAC tier's label (e.g. the
-                           # ">700°C (High)" tier) sitting at its bar's
-                           # bottom tip collides with the panel's own
-                           # caption just underneath - put it at the top
-                           # of the bar (y=0, right at the x-axis) instead.
-                           top_label_for_negative=True)
-        letter = _figm8_letters[row_idx * 2 + col_idx]
-        axes[row_idx, col_idx].set_xlabel(_bold_caption_xlabel(
-            r"Cumulative Abatement Potential (Mt CO$_2$e)",
-            f"{letter}. Stage {stage} {STAGE_YEARS_MAC[stage]} ({sc_label})"),
-            fontsize=14)
-legend_items = [mpatches.Patch(facecolor=c, edgecolor="none", alpha=0.85,
-                                label=TIER_LABEL_MAP[t].replace("\n", " "))
-                for t, c in TIER_COLORS.items()]
-legend_items.append(mpatches.Patch(facecolor="grey", edgecolor="none", alpha=0.5,
-                     hatch="///", label="Hatched = electrification\nworsens net emissions"))
-fig.legend(handles=legend_items, loc="outside lower center", ncol=len(legend_items),
-           frameon=True, fontsize=11)
-plt.savefig(OUTPUT_DIR / "MOCKUP_FigM8_MAC_Curve_TempTier.png", dpi=200, bbox_inches="tight")
-plt.close()
-print("  Saved: MOCKUP_FigM8_MAC_Curve_TempTier.png  (mock-up, approximated tier split — not a numbered pipeline figure)")
 
 print("✓ Stage 8 complete.")
 
