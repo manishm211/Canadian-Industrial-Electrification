@@ -4,7 +4,7 @@
 STAGE 2 (pricing + execution, part 2/2) — Fuel/electricity price-ratio and
 price-scaling functions across scenarios/years, CAD-converted LCOH function
 aliases, breakeven() calculation, and the execution loop over matched facilities
-that writes us_proxy_breakeven_results.xlsx.
+(the 2d breakeven() helper is shared with later stages).
 
 CORE LOGIC: the breakeven() formula and the scenario/year price-scaling logic
 drive every downstream LCOH and MAC number, so they are the most important
@@ -62,8 +62,6 @@ _REQUIRED_NAMES = [
     '_depreciation',
     '_lcoh_pv_components',
     '_scale_cost',
-    'calculate_electrode_boiler_lcoh_usd',
-    'calculate_ng_boiler_lcoh_usd',
     'compute_total_boiler_heat_us',
     'compute_boiler_heat_by_fuel_us',
     'fuel_pj_to_useful_heat',
@@ -193,7 +191,7 @@ def get_us_blended_ng_price(state_raw: str, scenario: str, year: int,
     the fuel MIX also needs its own EFFICIENCY per fuel (not just a blended
     price applied through a single NG efficiency), see
     get_us_ca_bucket_fuel_price() below instead, used together with
-    calculate_ng_boiler_lcoh_usd()'s per-fuel boiler_heat_by_fuel dict.
+    calculate_ng_boiler_lcoh_usd_components()'s per-fuel boiler_heat_by_fuel dict.
     """
     if not fuel_shares:
         return get_us_ng_price(state_raw, scenario, year)
@@ -219,7 +217,7 @@ def get_us_ca_bucket_fuel_price(fuel: str, state_raw: str, scenario: str, year: 
     USD/MMBtu price for a single TEMP_FUELS bucket (CA-bucket-labeled, e.g.
     'Natural Gas', 'Heavy Fuel Oil', 'Coal', ...) at a US facility.
 
-    Used together with calculate_ng_boiler_lcoh_usd()'s boiler_heat_by_fuel
+    Used together with calculate_ng_boiler_lcoh_usd_components()'s boiler_heat_by_fuel
     dict so the US-side LCOH/MAC "keep burning fossil fuel" baseline can be
     priced AND efficiency-converted per fuel — not just price-blended
     through a single Natural-Gas efficiency the way get_us_blended_ng_price()
@@ -866,11 +864,8 @@ def calculate_electrode_boiler_lcoh_cad_components(useful_heat_pj, capacity_kw, 
                                 annual_heat_mmbtu, tax_rate)
 
 # Initialise heat-sizing and CAD LCOH columns for matched facilities.
-# USD LCOH columns are retained only for the Stage 2d diagnostic output;
-# they play no role in any downstream Canadian analysis (Stages 5-10).
 matched_init_cols = [
     "Low_Process_Heat_PJ", "Low_Process_Heat_kW",
-    "NG_Boiler_LCOH_USD_per_GJ", "Electrode_Boiler_LCOH_USD_per_GJ",  # diagnostic only
     "NG_Boiler_Fuel_Consumed_PJ", "Electrode_Boiler_Electricity_Consumed_PJ",
     "Medium_Process_Heat_PJ", "High_Process_Heat_PJ",
     "Boiler_Useful_Heat_PJ", "Boiler_Capacity_kW",
@@ -921,17 +916,6 @@ for idx, row in ghgrp[ghgrp["is_us_matched"]].iterrows():
     if boiler_capacity_kw <= 0:
         continue
 
-    # ── Diagnostic USD LCOH (stored for reference only, not used downstream) ──
-    # 2025 = AEO's own base year (all _AEO_PRICES/AEO_PRICE_RATIO series are
-    # normalized to 2025=1.0), so this is an unescalated base-year price.
-    elec_price_usd = us_elec_price_usd_kwh(state_raw)
-    ng_lcoh_usd    = calculate_ng_boiler_lcoh_usd(
-        compute_boiler_heat_by_fuel_us(row), boiler_capacity_kw,
-        lambda f: get_us_ca_bucket_fuel_price(f, state_raw, "Current", 2025))
-    eb_lcoh_usd    = calculate_electrode_boiler_lcoh_usd(boiler_heat_pj, boiler_capacity_kw, elec_price_usd)
-    ghgrp.loc[idx, "NG_Boiler_LCOH_USD_per_GJ"]        = (ng_lcoh_usd  / GJ_PER_MMBTU if not np.isnan(ng_lcoh_usd)  else np.nan)
-    ghgrp.loc[idx, "Electrode_Boiler_LCOH_USD_per_GJ"] = (eb_lcoh_usd  / GJ_PER_MMBTU if not np.isnan(eb_lcoh_usd)  else np.nan)
-
     # ── CAD LCOH — Canadian province prices, tax rates, CAD capital costs ──
     # These are the values that flow into all downstream analyses (Stages 5-10).
     province = row["province"]   # already upper-stripped in Stage 1
@@ -953,8 +937,6 @@ for idx, row in ghgrp[ghgrp["is_us_matched"]].iterrows():
 
 print(f"  CAD LCOH (CA economics) computed for "
       f"{ghgrp.loc[ghgrp['is_us_matched'], 'NG_Boiler_LCOH_CAD_per_GJ'].notna().sum()} matched facilities.")
-print(f"  (USD LCOH diagnostic retained for "
-      f"{ghgrp.loc[ghgrp['is_us_matched'], 'NG_Boiler_LCOH_USD_per_GJ'].notna().sum()} matched facilities.)")
 
 # 2d. US electrification & breakeven
 CONV_FACTOR = 293.071
@@ -1019,47 +1001,3 @@ def breakeven(ef_fuel_kg_mmbtu, eta_boiler, ef_grid_kg_kwh, elec_eff):
     eb_rhs = ef_grid_kg_kwh / elec_eff
     return {"fuel_term_kg_per_kWh": round(fuel_term, 8), "eboiler_rhs_kg_per_kWh": round(eb_rhs, 8),
             "eboiler_delta": round(fuel_term - eb_rhs, 8), "eboiler_reduces_emissions": fuel_term > eb_rhs}
-
-us_breakeven_rows = []
-for idx, row in ghgrp[ghgrp["is_us_matched"]].iterrows():
-    # Gate on TOTAL boiler heat (Low+Medium+High boiler share), not Low only —
-    # compute_blended_wef_eta_us() already blends boiler fuel/eta across all
-    # three tiers, so a facility with zero Low-tier heat but real Medium/High
-    # boiler heat (e.g. a 300°C industrial steam boiler) should still be
-    # included. capacity_kw is sized off this same total-boiler-heat basis
-    # (rather than Low_Process_Heat_kW) so it reflects the boiler fleet the
-    # breakeven is actually describing.
-    total_boiler_heat_pj = compute_total_boiler_heat_us(row)
-    if total_boiler_heat_pj <= 0:
-        continue
-    capacity_kw = total_boiler_heat_pj * PJ_TO_KW
-    us_id     = str(row["US_Facility_ID"])
-    state_raw = us_info_lookup.get(us_id, {}).get("state_raw", "")
-    wef_kg_mmbtu, eta_boiler = compute_blended_wef_eta_us(row)
-    for scenario in ["Current", "Net_Zero"]:
-        for year in ANALYSIS_YEARS_US:
-            ef_grid = us_grid_ef_scenario(state_raw, year, scenario)
-            # The breakeven spans all tiers' boiler share (per the gate above),
-            # so the electrical efficiency used here is ELECTRODE_EFF — this
-            # breakeven compares fossil boiler vs. electrode boiler
-            # specifically, not an EAF (MED_HIGH_ELEC_EFF applies only to the
-            # separate MAC electrification stage).
-            stage_eff = ELECTRODE_EFF
-            bk = breakeven(wef_kg_mmbtu, eta_boiler, ef_grid, stage_eff)
-            us_breakeven_rows.append({"ca_facility_id": row["facility_id"], "us_facility_id": us_id,
-                                       "state": state_raw, "scenario": scenario, "year": year,
-                                       "US_grid_EF_kg_kWh": round(ef_grid, 5),
-                                       "Blended_EF_fuel_kg_per_MMBtu": round(wef_kg_mmbtu, 4),
-                                       "Blended_eta_boiler": round(eta_boiler, 4),
-                                       "Total_Boiler_Heat_PJ": round(total_boiler_heat_pj, 6),
-                                       "Boiler_Capacity_kW": round(capacity_kw, 2),
-                                       **bk})
-us_breakeven_df = pd.DataFrame(us_breakeven_rows)
-# NOTE: us_breakeven_df uses the ISO-region-approximate US_GRID_EF_2023_KG_KWH
-# (built at startup, before Stage 10 replaces it with real eGRID 2023 values).
-# This is intentional: the CA-proxy diagnostic reflects the grid EF table that
-# was in effect when the CA-matched facilities were processed.  Stage 10 builds
-# a separate us_native_breakeven_df using the real eGRID table.
-if not us_breakeven_df.empty:
-    us_breakeven_df.to_excel(OUTPUT_DIR / "us_proxy_breakeven_results.xlsx", index=False)
-    print("  Saved: us_proxy_breakeven_results.xlsx")
