@@ -563,9 +563,9 @@ _print_nonprocess_summary(ghgrp[ghgrp["is_us_matched"]], "Stage2/11")
 # ═════════════════════════════════════════════════════════════════════════
 
 # 2c. LCOH for US-matched facilities — Canadian economics applied to US-derived
-#     fuel PJ and temperature splits.  US price / tax constants below are kept
-#     ONLY to support the Stage 2d US-grid diagnostic breakeven output; they
-#     are NOT used for any downstream Canadian analysis.
+#     fuel PJ and temperature splits.  The US price / tax constants below
+#     support the US-native LCOH (Stage 10) only; they are NOT used for any
+#     Canadian analysis.
 PJ_TO_KW        = 1e12 / (8000 * 3600)
 PJ_TO_MMBTU     = 947817
 DISCOUNT_RATE   = 0.065
@@ -868,46 +868,10 @@ def _lcoh_pv_components(capital_cost, fixed_om, variable_cost_yr, annual_heat_mm
     capital_component = (capital_cost - pv_tax_shield) / pv_heat
     return capital_component, pv_fixed_om / pv_heat, pv_variable / pv_heat
 
-def calculate_ng_boiler_lcoh_usd(boiler_heat_by_fuel, capacity_kw, price_fn):
-    """Return NG-boiler-CAPEX-curve LCOH in 2025 USD/MMBtu.
-
-    *boiler_heat_by_fuel*: {fuel: useful_heat_pj}, CA-bucket TEMP_FUELS
-    names (e.g. from compute_boiler_heat_by_fuel_us()) — the facility's
-    ACTUAL boiler-share fuel mix, not a 100%-Natural-Gas assumption. A
-    plain float is also accepted as a shortcut, treated as 100% Natural
-    Gas. Each fuel's own useful-heat share is converted back
-    to fuel-input PJ using that SAME fuel's own BOILER_EFFICIENCY (+
-    STEAM_DIST_EFF), then priced via *price_fn(fuel) -> USD/MMBtu* (e.g.
-    functools.partial(get_us_ca_bucket_fuel_price, state_raw=..., scenario=...,
-    year=...), 03b_us_proxy_model_pricing_execution_stage2.py).
-
-    CAPEX/fixed O&M are UNCHANGED regardless of fuel mix — still the NG
-    boiler cost curve (NG_BOILER_PARAMS_USD) for every facility, since no
-    per-fuel boiler CAPEX curve exists in this pipeline for the other 8
-    TEMP_FUELS buckets (see README "Known limitations").
-    """
-    if isinstance(boiler_heat_by_fuel, dict):
-        boiler_heat_by_fuel = {f: v for f, v in boiler_heat_by_fuel.items() if v}
-    else:
-        boiler_heat_by_fuel = {"Natural Gas": float(boiler_heat_by_fuel or 0.0)}
-    total_heat_pj = sum(boiler_heat_by_fuel.values())
-    if total_heat_pj <= 0 or capacity_kw <= 0: return np.nan
-    capital_cost, fixed_om = _scale_cost(NG_BOILER_PARAMS_USD, capacity_kw)
-    fuel_cost_yr = 0.0
-    for fuel, heat_pj in boiler_heat_by_fuel.items():
-        if heat_pj <= 0: continue
-        eff = BOILER_EFFICIENCY.get(fuel, 0.70)
-        fuel_burned_pj = heat_pj / (eff * STEAM_DIST_EFF)
-        fuel_cost_yr += fuel_burned_pj * PJ_TO_MMBTU * price_fn(fuel)
-    annual_heat_mmbtu = total_heat_pj * PJ_TO_MMBTU
-    cap, fom, var = _lcoh_pv_components(capital_cost, fixed_om, fuel_cost_yr,
-                                         annual_heat_mmbtu, US_FEDERAL_TAX)
-    return np.nan if np.isnan(cap) else cap + fom + var
-
 def calculate_ng_boiler_lcoh_usd_components(boiler_heat_by_fuel, capacity_kw, price_fn):
-    """Same inputs as calculate_ng_boiler_lcoh_usd(), but returns the
-    (capital, fixed_om, variable) levelized $/MMBtu breakdown instead of the
-    single total."""
+    """Return the (capital, fixed_om, variable) levelized 2025 USD/MMBtu
+    breakdown of the NG-boiler-CAPEX-curve LCOH; capital + fixed_om + variable
+    is the total."""
     if isinstance(boiler_heat_by_fuel, dict):
         boiler_heat_by_fuel = {f: v for f, v in boiler_heat_by_fuel.items() if v}
     else:
@@ -925,24 +889,10 @@ def calculate_ng_boiler_lcoh_usd_components(boiler_heat_by_fuel, capacity_kw, pr
     return _lcoh_pv_components(capital_cost, fixed_om, fuel_cost_yr,
                                 annual_heat_mmbtu, US_FEDERAL_TAX)
 
-def calculate_electrode_boiler_lcoh_usd(useful_heat_pj, capacity_kw, elec_price_usd_kwh):
-    if useful_heat_pj <= 0 or capacity_kw <= 0: return np.nan
-    capital_cost, fixed_om = _scale_cost(ELECTRODE_BOILER_PARAMS_USD, capacity_kw)
-    # Apply STEAM_DIST_EFF symmetrically with the NG boiler calc — both
-    # technologies feed the same downstream steam distribution network, so
-    # the distribution loss should not be NG-only.
-    elec_needed_pj = useful_heat_pj / (ELECTRODE_EFF * STEAM_DIST_EFF)
-    elec_kwh_yr = elec_needed_pj * 1e15 / 3.6e6
-    elec_cost_yr = elec_kwh_yr * elec_price_usd_kwh
-    annual_heat_mmbtu = useful_heat_pj * PJ_TO_MMBTU
-    cap, fom, var = _lcoh_pv_components(capital_cost, fixed_om, elec_cost_yr,
-                                         annual_heat_mmbtu, US_FEDERAL_TAX)
-    return np.nan if np.isnan(cap) else cap + fom + var
-
 def calculate_electrode_boiler_lcoh_usd_components(useful_heat_pj, capacity_kw, elec_price_usd_kwh):
-    """Same inputs as calculate_electrode_boiler_lcoh_usd(), but returns the
-    (capital, fixed_om, variable) levelized $/MMBtu breakdown instead of the
-    single total."""
+    """Return the (capital, fixed_om, variable) levelized 2025 USD/MMBtu
+    breakdown of the electrode-boiler LCOH; capital + fixed_om + variable is
+    the total."""
     if useful_heat_pj <= 0 or capacity_kw <= 0: return np.nan, np.nan, np.nan
     capital_cost, fixed_om = _scale_cost(ELECTRODE_BOILER_PARAMS_USD, capacity_kw)
     # Apply STEAM_DIST_EFF symmetrically with the NG boiler calc.
