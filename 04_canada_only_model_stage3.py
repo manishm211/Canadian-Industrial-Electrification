@@ -28,7 +28,7 @@ into the same namespace.
 # same dict object throughout — and cascading via exec at every link — means
 # every function ends up bound to this one namespace. Full accumulated namespace threads forward
 # automatically. Names this file specifically relies on:
-#   ANALYSIS_YEARS_CA, BOILER_EFFICIENCY, CA_EMISSION_FACTORS_T_PJ, CA_YEAR, CHEMICALS_ENERGY_FRACTION, Counter, ELECTRODE_EFF, EMISSION_ALLOCATED_SECTORS, FUELS, FUEL_PRICE, GJ_PER_MMBTU, IN_SCOPE_TABLE_MAP, NREL_TEMP_MATCH_LOG, PJ_TO_KW, PJ_TO_MMBTU, PROVINCE_FILES, PROVINCE_TO_ABBR, Path, STEAM_DIST_EFF, TEMP_FUELS, US_FUEL_TO_CA, _CA_GWP_CH4, _CA_GWP_N2O, _CA_NG_CH4_g_m3, _CA_NG_MJ_m3, _CA_NG_N2O_g_m3, _nrel_prefix_match, _print_nonprocess_summary, _print_nrel_fallback_summary, breakeven, ca_naics, ca_naics_col, calculate_electrode_boiler_lcoh_cad_components, calculate_electrode_boiler_lcoh_usd, calculate_ng_boiler_lcoh_cad_components, calculate_ng_boiler_lcoh_usd, compute_boiler_heat_by_fuel_ca, compute_boiler_heat_by_fuel_us, compute_total_boiler_heat_ca, compute_total_boiler_heat_us, get_us_ca_bucket_fuel_price, em_col, fuel_pj_to_useful_heat, fuel_pj_to_useful_heat_with_bp, ghgrp, match_type, np, nrel_lookup, pd, resolve_bp_shares, resolve_bp_shares_for_tier, us_direct, us_elec_price_usd_kwh, us_fuel_emissions_by_fac, us_info_lookup, us_naics_lookup, us_ng_price_usd_mmbtu
+#   ANALYSIS_YEARS_CA, BOILER_EFFICIENCY, CA_EMISSION_FACTORS_T_PJ, CA_YEAR, CHEMICALS_ENERGY_FRACTION, Counter, ELECTRODE_EFF, EMISSION_ALLOCATED_SECTORS, FUELS, FUEL_PRICE, GJ_PER_MMBTU, IN_SCOPE_TABLE_MAP, NREL_TEMP_MATCH_LOG, PJ_TO_KW, PJ_TO_MMBTU, PROVINCE_FILES, PROVINCE_TO_ABBR, Path, STEAM_DIST_EFF, TEMP_FUELS, US_FUEL_TO_CA, _CA_GWP_CH4, _CA_GWP_N2O, _CA_NG_CH4_g_m3, _CA_NG_MJ_m3, _CA_NG_N2O_g_m3, _nrel_prefix_match, _print_nonprocess_summary, _print_nrel_fallback_summary, breakeven, ca_naics, ca_naics_col, calculate_electrode_boiler_lcoh_cad_components, calculate_ng_boiler_lcoh_cad_components, compute_boiler_heat_by_fuel_ca, compute_boiler_heat_by_fuel_us, compute_total_boiler_heat_ca, compute_total_boiler_heat_us, em_col, fuel_pj_to_useful_heat, fuel_pj_to_useful_heat_with_bp, ghgrp, match_type, np, nrel_lookup, pd, resolve_bp_shares, resolve_bp_shares_for_tier, us_direct, us_fuel_emissions_by_fac, us_info_lookup, us_naics_lookup
 # ═════════════════════════════════════════════════════════════════════════
 import pathlib as _pathlib
 
@@ -70,14 +70,11 @@ _REQUIRED_NAMES = [
     'ca_naics',
     'ca_naics_col',
     'calculate_electrode_boiler_lcoh_cad_components',
-    'calculate_electrode_boiler_lcoh_usd',
     'calculate_ng_boiler_lcoh_cad_components',
-    'calculate_ng_boiler_lcoh_usd',
     'compute_total_boiler_heat_ca',
     'compute_total_boiler_heat_us',
     'compute_boiler_heat_by_fuel_ca',
     'compute_boiler_heat_by_fuel_us',
-    'get_us_ca_bucket_fuel_price',
     'em_col',
     'fuel_pj_to_useful_heat',
     'fuel_pj_to_useful_heat_with_bp',
@@ -89,11 +86,9 @@ _REQUIRED_NAMES = [
     'resolve_bp_shares',
     'resolve_bp_shares_for_tier',
     'us_direct',
-    'us_elec_price_usd_kwh',
     'us_fuel_emissions_by_fac',
     'us_info_lookup',
     'us_naics_lookup',
-    'us_ng_price_usd_mmbtu',
 ]
 # When run inside main.py's shared pipeline namespace, every ancestor stage
 # has ALREADY executed in order (main.py's __name__ sentinel is '__pipeline__'),
@@ -745,7 +740,7 @@ print(f"  Skipped   {_s3c_skipped} cells with no facilities in ghgrp (cannot cor
 # ── Stage 3d: propagate the scaling back into Stage 2's already-computed ────
 # tier columns / boiler sizing / LCOH for every matched facility touched by
 # Case B or the Stage 3c AllMatched branch above. This keeps those
-# facilities' {fuel}_Low/_Medium/_High columns, Boiler_Useful_Heat_PJ,
+# facilities' {fuel}_Low/_Medium/_High/_NonProcess columns, Boiler_Useful_Heat_PJ,
 # Boiler_Capacity_kW, and every LCOH/fuel-consumption column derived from
 # them consistent with the scaled aggregate fuel total.
 print("\n" + "=" * 70)
@@ -754,7 +749,9 @@ print("=" * 70)
 _s3d_recomputed = 0
 for _idx3d, _fuel_factors in _s3_rescale_log.items():
     for _fuel3d, _factor3d in _fuel_factors.items():
-        for _tier3d in ("Low", "Medium", "High"):
+        # _NonProcess is rescaled with the other tiers so that
+        # Low + Medium + High + NonProcess still sums to the scaled fuel total.
+        for _tier3d in ("Low", "Medium", "High", "NonProcess"):
             _col3d = f"{_fuel3d}_{_tier3d}"
             if _col3d in ghgrp.columns:
                 ghgrp.loc[_idx3d, _col3d] = float(ghgrp.loc[_idx3d, _col3d] or 0.0) * _factor3d
@@ -787,8 +784,7 @@ for _idx3d, _fuel_factors in _s3_rescale_log.items():
         # Scaling zeroed this facility's boiler heat out entirely (e.g. a
         # Reported_PJ == 0 cell) -- clear the now-meaningless LCOH columns
         # so no pre-scaling values remain.
-        for _c3d in ("NG_Boiler_LCOH_USD_per_GJ", "Electrode_Boiler_LCOH_USD_per_GJ",
-                     "NG_Boiler_LCOH_CAD_Capital_per_GJ", "NG_Boiler_LCOH_CAD_FixedOM_per_GJ",
+        for _c3d in ("NG_Boiler_LCOH_CAD_Capital_per_GJ", "NG_Boiler_LCOH_CAD_FixedOM_per_GJ",
                      "NG_Boiler_LCOH_CAD_Variable_per_GJ", "NG_Boiler_LCOH_CAD_per_GJ",
                      "Electrode_Boiler_LCOH_CAD_Capital_per_GJ", "Electrode_Boiler_LCOH_CAD_FixedOM_per_GJ",
                      "Electrode_Boiler_LCOH_CAD_Variable_per_GJ", "Electrode_Boiler_LCOH_CAD_per_GJ"):
@@ -796,17 +792,6 @@ for _idx3d, _fuel_factors in _s3_rescale_log.items():
                 ghgrp.loc[_idx3d, _c3d] = np.nan
         _s3d_recomputed += 1
         continue
-
-    # Diagnostic USD LCOH (not used downstream, kept consistent anyway)
-    # 2025 = AEO's own base year (all _AEO_PRICES/AEO_PRICE_RATIO series are
-    # normalized to 2025=1.0), so this is an unescalated base-year price.
-    _elec_price_usd3d = us_elec_price_usd_kwh(_state3d)
-    _ng_lcoh_usd3d = calculate_ng_boiler_lcoh_usd(
-        compute_boiler_heat_by_fuel_us(ghgrp.loc[_idx3d]), _boiler_cap3d,
-        lambda f: get_us_ca_bucket_fuel_price(f, _state3d, "Current", 2025))
-    _eb_lcoh_usd3d = calculate_electrode_boiler_lcoh_usd(_boiler_heat3d, _boiler_cap3d, _elec_price_usd3d)
-    ghgrp.loc[_idx3d, "NG_Boiler_LCOH_USD_per_GJ"]        = (_ng_lcoh_usd3d / GJ_PER_MMBTU if not np.isnan(_ng_lcoh_usd3d) else np.nan)
-    ghgrp.loc[_idx3d, "Electrode_Boiler_LCOH_USD_per_GJ"] = (_eb_lcoh_usd3d / GJ_PER_MMBTU if not np.isnan(_eb_lcoh_usd3d) else np.nan)
 
     # CAD LCOH -- these flow into all downstream analyses (Stages 5-10)
     _province3d = _row3d["province"]
@@ -828,10 +813,6 @@ for _idx3d, _fuel_factors in _s3_rescale_log.items():
 
 print(f"  Recomputed tier columns + boiler sizing + LCOH for {_s3d_recomputed} "
       f"matched facilities whose fuel PJ was scaled in Case B / AllMatched above.")
-print("  NOTE: the US-side diagnostic-only outputs (us_proxy_breakeven_results.xlsx, "
-      "Stage 2d) were already written to disk before Stage 3 ran and are NOT "
-      "regenerated here -- they may still reflect pre-scaling values for these "
-      f"{_s3d_recomputed} facilities. Not used by any downstream stage (5-10).")
 
 # 3b. Temperature split: NRCan -> NREL -> sector fallback
 FUEL_MAP = {"Coal": "Coal", "Coke": "Coke and Coke Oven Gas", "Coke oven gas": "Coke and Coke Oven Gas",
