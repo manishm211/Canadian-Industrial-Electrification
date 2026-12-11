@@ -158,7 +158,6 @@ us_facid_col   = _find_col(us_direct_raw, "facility id")
 us_naics_col   = _find_col(us_direct_raw, "primary naics")
 us_total_col   = _find_col(us_direct_raw, "total reported direct")
 us_sc_col      = _find_col(us_direct_raw, "stationary combustion")
-us_subpart_col = _find_col(us_direct_raw, "industry type", "subpart")
 us_state_col   = _find_col(us_direct_raw, "state")
 us_name_col_d  = _find_col(us_direct_raw, "facility name")
 us_zip_col     = _find_col(us_direct_raw, "zip")
@@ -482,7 +481,7 @@ if _n_no_fuel_data > 0:
     ghgrp.loc[_no_fuel_data_mask, "US_Match_Status"] = "MATCHED_NO_FUEL_DATA"
     ghgrp.loc[_no_fuel_data_mask, "is_us_matched"]    = False
     # Keep the standalone match_df (exported later as the "Facility_Match"
-    # audit sheet in ca_us_matched_facilities.xlsx) consistent with ghgrp —
+    # audit sheet in facility_matching_and_fuel_allocation.xlsx) consistent with ghgrp —
     # otherwise that sheet would still show these facilities as "MATCHED"
     # even though the model treats them as CANADA-ONLY everywhere else.
     _reclassified_ca_ids = set(ghgrp.loc[_no_fuel_data_mask, "facility_id"])
