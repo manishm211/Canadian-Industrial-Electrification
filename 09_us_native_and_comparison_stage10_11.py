@@ -61,6 +61,7 @@ _REQUIRED_NAMES = [
     'LEVEL_YEAR',
     'LIFETIME',
     'NG_BOILER_PARAMS_USD',
+    'FACILITY_MATCHING_FILE',
     'NREL_TEMP_MATCH_LOG',
     'OUTPUT_DIR',
     'PJ_TO_KW',
@@ -179,13 +180,10 @@ US_GRID_EF_TABLE_A7_KG_KWH = {
 # lookup via us_grid_ef_2023()/_state_lookup_key() resolves to the real
 # eGRID 2023 state factors.
 # ORDERING DEPENDENCY: this mutation takes effect from this point forward.
-# Code that ran BEFORE Stage 10 (Stages 2d, 3b CA breakeven) used the ISO-
-# region approximation, which is intentional — those stages describe Canadian
-# facilities priced against their matched US state using a synthetic grid EF,
-# not the US-native eGRID values.  us_proxy_breakeven_results.xlsx (Stage 2d)
-# therefore reflects the ISO-region table; us_native_breakeven_results.xlsx
-# (Stage 10.3) reflects the real eGRID table.  Do not move this assignment
-# earlier in the script without reviewing those two breakeven outputs.
+# Code that ran BEFORE Stage 10 used the ISO-region approximation of US state
+# grid factors; the Breakeven sheet of us_native_results.xlsx (Stage 10.3) and
+# everything after this point use the real eGRID 2023 table. Do not move this
+# assignment earlier in the script without reviewing that.
 US_GRID_EF_2023_KG_KWH = dict(US_GRID_EF_TABLE_A7_KG_KWH)
 # ═════════════════════════════════════════════════════════════════════════
 # 10.0b — Real US national decarbonization trajectories
@@ -402,9 +400,8 @@ for idx, row in us_scope.iterrows():
                 **bk,
             })
 us_native_breakeven_df = pd.DataFrame(us_native_breakeven_rows)
-if not us_native_breakeven_df.empty:
-    us_native_breakeven_df.to_excel(OUTPUT_DIR / "us_native_breakeven_results.xlsx", index=False)
-    print("  Saved: us_native_breakeven_results.xlsx")
+# (written to us_native_results.xlsx at the end of Stage 10, with the US-native
+# MAC and electrification-potential tables)
 # ═════════════════════════════════════════════════════════════════════════
 # 10.4 — US-native MAC
 # ═════════════════════════════════════════════════════════════════════════
@@ -721,30 +718,18 @@ us_region_summary    = aggregate_mac(us_mac_df, ["scenario", "stage", "region"],
                                     mac_col="MAC_USD_per_tCO2e",
                                     cost_col="delta_cost_USD")
 
-with pd.ExcelWriter(OUTPUT_DIR / "us_native_mac_results.xlsx", engine="openpyxl") as xw:
-    us_mac_df.to_excel(xw,             sheet_name="Facility_MAC",    index=False)
-    us_sector_summary.to_excel(xw,     sheet_name="Sector_MAC",  index=False)
-    us_province_summary.to_excel(xw,   sheet_name="State_MAC",   index=False)
-    us_region_summary.to_excel(xw,     sheet_name="Region_MAC",  index=False)
-    # Also retain the simple mean/median summaries for reference
-    if not us_mac_df.empty:
-            #us_mac_df_pos = us_mac_df[us_mac_df["MAC_USD_per_tCO2e"] >= 0]  # exclude negative MACs
-            us_mac_df.groupby(["scenario", "stage", "sector"]).agg(
-                MAC_mean=("MAC_USD_per_tCO2e", "mean"),
-                MAC_median=("MAC_USD_per_tCO2e", "median"),
-                n_facilities=("facility_id", "count"),
-            ).reset_index().to_excel(xw, sheet_name="Sector_MAC_Mean",  index=False)
-            us_mac_df.groupby(["scenario", "stage", "state"]).agg(
-                MAC_mean=("MAC_USD_per_tCO2e", "mean"),
-                MAC_median=("MAC_USD_per_tCO2e", "median"),
-                n_facilities=("facility_id", "count"),
-            ).reset_index().to_excel(xw, sheet_name="State_MAC_Mean", index=False)
-            us_mac_df.groupby(["scenario", "stage", "region"]).agg(
-                MAC_mean=("MAC_USD_per_tCO2e", "mean"),
-                MAC_median=("MAC_USD_per_tCO2e", "median"),
-                n_facilities=("facility_id", "count"),
-            ).reset_index().to_excel(xw, sheet_name="Region_MAC_Mean", index=False)
-print("  Saved: us_native_mac_results.xlsx")
+# Simple mean/median summaries, retained for reference alongside the
+# abatement-weighted aggregates above.
+def _us_mac_mean_table(_group_col):
+    return us_mac_df.groupby(["scenario", "stage", _group_col]).agg(
+        MAC_mean=("MAC_USD_per_tCO2e", "mean"),
+        MAC_median=("MAC_USD_per_tCO2e", "median"),
+        n_facilities=("facility_id", "count"),
+    ).reset_index()
+us_sector_mac_mean = _us_mac_mean_table("sector") if not us_mac_df.empty else pd.DataFrame()
+us_state_mac_mean  = _us_mac_mean_table("state")  if not us_mac_df.empty else pd.DataFrame()
+us_region_mac_mean = _us_mac_mean_table("region") if not us_mac_df.empty else pd.DataFrame()
+# (written to us_native_results.xlsx at the end of Stage 10)
 
 # ═════════════════════════════════════════════════════════════════════════
 # 10.5 — US-native electrification potential (reuses Stage-7 helper)
@@ -799,12 +784,41 @@ for sec, grp in us_scope.groupby("sector_lower"):
         us_ep_sector_rows.append({"Sector": sec, "Stage_Num": sn,
                                    "Electrification_Potential_Pct": ep[f"stage{sn}_elec_pct"]})
 us_ep_sector_df = pd.DataFrame(us_ep_sector_rows)
-with pd.ExcelWriter(OUTPUT_DIR / "us_native_electrification_potential.xlsx", engine="openpyxl") as xw:
-    us_ep_summary_df.to_excel(xw, sheet_name="National_Summary", index=False)
-    us_ep_sector_df.to_excel(xw, sheet_name="Sector_Breakdown", index=False)
-print("  Saved: us_native_electrification_potential.xlsx")
-pd.DataFrame(NREL_TEMP_MATCH_LOG).drop_duplicates().to_excel(OUTPUT_DIR / "nrel_temp_match_log.xlsx", index=False)
-print("  Saved: nrel_temp_match_log.xlsx")
+
+# ── One workbook for all US-only results ─────────────────────────────────────
+write_multisheet_workbook(OUTPUT_DIR / "us_native_results.xlsx", [
+    ("Electrification_National", us_ep_summary_df,
+     "US-native electrification potential by stage, national"),
+    ("Electrification_Sector", us_ep_sector_df,
+     "US-native electrification potential by stage and subsector"),
+    ("MAC_Facility", us_mac_df,
+     "US-native facility-level marginal abatement cost (USD/t CO2e) by scenario and stage"),
+    ("MAC_Sector", us_sector_summary,
+     "US-native aggregate MAC by subsector (total cost / total abatement)"),
+    ("MAC_State", us_province_summary,
+     "US-native aggregate MAC by state"),
+    ("MAC_Region", us_region_summary,
+     "US-native aggregate MAC by region"),
+    ("MAC_Sector_Mean", us_sector_mac_mean,
+     "Simple facility mean and median MAC by subsector (reference)"),
+    ("MAC_State_Mean", us_state_mac_mean,
+     "Simple facility mean and median MAC by state (reference)"),
+    ("MAC_Region_Mean", us_region_mac_mean,
+     "Simple facility mean and median MAC by region (reference)"),
+    ("Breakeven", us_native_breakeven_df,
+     "US-native breakeven grid emission factor per facility, scenario and year (eGRID 2023 state/region grid EFs)"),
+])
+print("  Saved: us_native_results.xlsx")
+
+# The NREL temperature-match log is complete only now (it includes the Stage 10
+# lookups), so it is appended to the facility matching / fuel allocation
+# workbook written in Stage 4.
+append_sheet_to_workbook(
+    FACILITY_MATCHING_FILE, "NREL_Temp_Match_Log",
+    pd.DataFrame(NREL_TEMP_MATCH_LOG).drop_duplicates(),
+    "NAICS codes looked up in the NREL temperature split, the stage that looked them up, and how each matched "
+    "(archetype / exact / prefix / default)")
+print("  Appended NREL_Temp_Match_Log to: facility_matching_and_fuel_allocation.xlsx")
 print("✓ Stage 10 complete.")
 
 # ═════════════════════════════════════════════════════════════════════════
