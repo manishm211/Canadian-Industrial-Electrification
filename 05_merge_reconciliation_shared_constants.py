@@ -6,9 +6,9 @@ STAGE 3d / 4 / 4b + SHARED CONSTANTS — Defines constants shared by Stages
 computes scenario/year-specific real-2025-CAD LCOH columns (Stage 3d, using
 GDP-scaled boiler heat and AEO-escalated prices), merges US-proxy and
 Canada-only results into one facility table, builds sizing_df (the unified
-facility table used by every later stage), writes
-ca_us_matched_facilities.xlsx, and reconciles facility-level fuel totals
-against provincial totals (Stage 4b).
+facility table used by every later stage), writes the breakeven, fuel/heat
+value and facility-matching/fuel-allocation workbooks, and reconciles
+facility-level fuel totals against provincial totals (Stage 4b).
 
 CORE LOGIC: sizing_df construction (the single source of truth downstream) and
 the GDP-scaling helper gdp_scale(), since every later stage's facility heat growth
@@ -69,6 +69,11 @@ _REQUIRED_NAMES = [
     'compute_blended_wef_eta_ca',
     'compute_total_boiler_heat_ca',
     'compute_boiler_heat_by_fuel_ca',
+    'compute_boiler_heat_by_fuel_us',
+    'fuel_pj_to_useful_heat',
+    'fuel_pj_to_useful_heat_with_bp',
+    'us_naics_lookup',
+    'write_multisheet_workbook',
     'ef_cur',
     'ef_nz',
     'get_ca_fuel_price',
@@ -88,7 +93,6 @@ _REQUIRED_NAMES = [
     'stage3_budget_log',
     'stage3_method_log',
     'unmatched_mask',
-    'us_breakeven_df',
     'workbook',
 ]
 # When run inside main.py's shared pipeline namespace, every ancestor stage
@@ -490,183 +494,264 @@ matched_ca_breakeven_df = pd.DataFrame(matched_ca_breakeven_rows)
 
 all_ca_breakeven_df = pd.concat([ca_breakeven_df, matched_ca_breakeven_df], ignore_index=True, sort=False)
 
-with pd.ExcelWriter(OUTPUT_DIR / "final_ca_facility_results.xlsx", engine="openpyxl") as xw:
-    # Base year (2023) LCOH columns + scenario/year LCOH columns from Stage 3d.
-    # The _final columns use BASE_YEAR (2023) prices; the scenario/year
-    # columns use AEO-escalated prices (still real 2025 CAD) for comparison
-    # with Stage 8 MAC.
-    _scenario_lcoh_cols = sorted(
-        [c for c in ghgrp.columns
-         if c.startswith("NG_Boiler_LCOH_CAD_GJ_") or
-            c.startswith("Electrode_Boiler_LCOH_CAD_GJ_")])
-    out_cols = ["facility_id", prov_col, ca_naics_col, "Sector", "US_Match_Status",
-                "US_Facility_ID", "Stage3_Alloc_Method", "LCOH_Source",
-                "Low_Process_Heat_PJ",
-                "Medium_Process_Heat_PJ", "High_Process_Heat_PJ",
-                "Boiler_Useful_Heat_PJ", "Boiler_Capacity_kW",
-                "NG_Boiler_LCOH_CAD_per_GJ_final", "Electrode_Boiler_LCOH_CAD_per_GJ_final"
-                ] + _scenario_lcoh_cols
-    out_cols = [c for c in out_cols if c in ghgrp.columns]
-    ghgrp[out_cols].to_excel(xw, sheet_name="Facility_LCOH_Combined", index=False)
-    all_ca_breakeven_df.to_excel(xw, sheet_name="Facility_Breakeven_CA_EF", index=False)
-    if not us_breakeven_df.empty:
-        us_breakeven_df.to_excel(xw, sheet_name="US_Proxy_Breakeven_US_EF", index=False)
+# Base year (2023) LCOH columns + scenario/year LCOH columns from Stage 3d.
+# The _final columns use BASE_YEAR (2023) prices; the scenario/year
+# columns use AEO-escalated prices (still real 2025 CAD) for comparison
+# with Stage 8 MAC.
+_scenario_lcoh_cols = sorted(
+    [c for c in ghgrp.columns
+     if c.startswith("NG_Boiler_LCOH_CAD_GJ_") or
+        c.startswith("Electrode_Boiler_LCOH_CAD_GJ_")])
+out_cols = ["facility_id", prov_col, ca_naics_col, "Sector", "US_Match_Status",
+            "US_Facility_ID", "Stage3_Alloc_Method", "LCOH_Source",
+            "Low_Process_Heat_PJ",
+            "Medium_Process_Heat_PJ", "High_Process_Heat_PJ",
+            "Boiler_Useful_Heat_PJ", "Boiler_Capacity_kW",
+            "NG_Boiler_LCOH_CAD_per_GJ_final", "Electrode_Boiler_LCOH_CAD_per_GJ_final"
+            ] + _scenario_lcoh_cols
+out_cols = [c for c in out_cols if c in ghgrp.columns]
+# Written to lcoh_results.xlsx (sheet Facility_LCOH_Combined) in Stage 5,
+# alongside the FigJ / FigJ2 LCOH tables.
+lcoh_facility_df = ghgrp[out_cols].copy()
 
-    # ── NAICS boiler/process split reference sheet ───────────────────────────
-    # Shows every CA facility's resolved boiler/process split per temperature
-    # tier.  For MATCHED facilities: NREL only (US NAICS, tier-aware).
-    # For UNMATCHED facilities: NRCan-first per tier, then NREL (tier-aware),
-    # then NREL NAICS-level, then tier-default (100% boiler [Low] / 100%
-    # process [Medium, High]).
-    # bp_source_* columns indicate which dataset supplied the split per tier.
-    _bp_ref_rows = []
-    for _idx_bp, _row_bp in ghgrp.iterrows():
-        _naics_us_bp = str(_row_bp.get("naics_str", _row_bp.get("naics_original", ""))).split(".")[0].strip()
-        _naics_ca_bp = str(_row_bp.get(ca_naics_col, "")).split(".")[0].strip()
-        _matched_bp  = bool(_row_bp.get("is_us_matched", False))
-        _row_out = {
-            "facility_id":    _row_bp.get("facility_id", ""),
-            "Province":       _row_bp.get("province", ""),
-            "Sector":         _row_bp.get("Sector", ""),
-            "US_Match_Status": _row_bp.get("US_Match_Status", ""),
-            "CA_NAICS":       _naics_ca_bp,
-            "US_NAICS":       _naics_us_bp,
-        }
-        if _matched_bp:
-            # Matched: NREL tier-aware split (US NAICS)
-            for _tier_bp in ("Low", "Medium", "High"):
-                _meta_bp = resolve_bp_shares_meta(_naics_us_bp, _tier_bp)
-                _row_out[f"Boiler_Share_{_tier_bp}"]  = round(_meta_bp["Boiler_Share"],  4)
-                _row_out[f"Process_Share_{_tier_bp}"] = round(_meta_bp["Process_Share"], 4)
-                _row_out[f"bp_source_{_tier_bp}"]     = (_meta_bp["match_type"] if str(_meta_bp["match_type"]).startswith("archetype")
-                                                         else f"NREL_{_meta_bp['match_type']}")
-        else:
-            # Unmatched: NRCan-first per tier
-            for _tier_bp in ("Low", "Medium", "High"):
-                # Use a representative fuel (Natural Gas) for the lookup key
-                # since NRCan can_bp_lookup is per (naics, fuel, tier).
-                # We show the NG-based split; Stage 3b and Stage 6 resolve
-                # per-fuel individually.
-                _bp_ng = resolve_bp_shares_for_tier(_naics_ca_bp, _naics_us_bp, "Natural Gas", _tier_bp)
-                _row_out[f"Boiler_Share_{_tier_bp}"]  = round(_bp_ng["Boiler_Share"],  4)
-                _row_out[f"Process_Share_{_tier_bp}"] = round(_bp_ng["Process_Share"], 4)
-                _row_out[f"bp_source_{_tier_bp}"]     = _bp_ng["bp_source"]
-        _bp_ref_rows.append(_row_out)
-    _bp_ref_df = pd.DataFrame(_bp_ref_rows)
+# ── NAICS boiler/process split reference sheet ───────────────────────────
+# Shows every CA facility's resolved boiler/process split per temperature
+# tier.  For MATCHED facilities: NREL only (US NAICS, tier-aware).
+# For UNMATCHED facilities: NRCan-first per tier, then NREL (tier-aware),
+# then NREL NAICS-level, then tier-default (100% boiler [Low] / 100%
+# process [Medium, High]).
+# bp_source_* columns indicate which dataset supplied the split per tier.
+_bp_ref_rows = []
+for _idx_bp, _row_bp in ghgrp.iterrows():
+    _naics_us_bp = str(_row_bp.get("naics_str", _row_bp.get("naics_original", ""))).split(".")[0].strip()
+    _naics_ca_bp = str(_row_bp.get(ca_naics_col, "")).split(".")[0].strip()
+    _matched_bp  = bool(_row_bp.get("is_us_matched", False))
+    _row_out = {
+        "facility_id":    _row_bp.get("facility_id", ""),
+        "Province":       _row_bp.get("province", ""),
+        "Sector":         _row_bp.get("Sector", ""),
+        "US_Match_Status": _row_bp.get("US_Match_Status", ""),
+        "CA_NAICS":       _naics_ca_bp,
+        "US_NAICS":       _naics_us_bp,
+    }
+    if _matched_bp:
+        # Matched: NREL tier-aware split (US NAICS)
+        for _tier_bp in ("Low", "Medium", "High"):
+            _meta_bp = resolve_bp_shares_meta(_naics_us_bp, _tier_bp)
+            _row_out[f"Boiler_Share_{_tier_bp}"]  = round(_meta_bp["Boiler_Share"],  4)
+            _row_out[f"Process_Share_{_tier_bp}"] = round(_meta_bp["Process_Share"], 4)
+            _row_out[f"bp_source_{_tier_bp}"]     = (_meta_bp["match_type"] if str(_meta_bp["match_type"]).startswith("archetype")
+                                                     else f"NREL_{_meta_bp['match_type']}")
+    else:
+        # Unmatched: NRCan-first per tier
+        for _tier_bp in ("Low", "Medium", "High"):
+            # Use a representative fuel (Natural Gas) for the lookup key
+            # since NRCan can_bp_lookup is per (naics, fuel, tier).
+            # We show the NG-based split; Stage 3b and Stage 6 resolve
+            # per-fuel individually.
+            _bp_ng = resolve_bp_shares_for_tier(_naics_ca_bp, _naics_us_bp, "Natural Gas", _tier_bp)
+            _row_out[f"Boiler_Share_{_tier_bp}"]  = round(_bp_ng["Boiler_Share"],  4)
+            _row_out[f"Process_Share_{_tier_bp}"] = round(_bp_ng["Process_Share"], 4)
+            _row_out[f"bp_source_{_tier_bp}"]     = _bp_ng["bp_source"]
+    _bp_ref_rows.append(_row_out)
+_bp_ref_df = pd.DataFrame(_bp_ref_rows)
 
-    # Source-quality breakdown across all Low/Med/High tier-slots.  Distinguishes
-    # tier-SPECIFIC NREL matches (the data we actually want) from NAICS-level
-    # NREL matches blended across all three temperature tiers (a coarser,
-    # second-best match — "alltier"), from NRCan (CA-specific, already
-    # tier-specific by construction), from the true no-data tier-default
-    # fallback (100% boiler for Low, 100% process for Medium/High).
-    def _bp_source_count(predicate):
-        return sum(
-            _bp_ref_df.get(f"bp_source_{t}", pd.Series(dtype=str)).fillna("").map(predicate).sum()
-            for t in ("Low", "Medium", "High"))
-    _bp_arch_n       = _bp_source_count(lambda s: s.startswith("archetype"))
-    _bp_nrcan_n      = _bp_source_count(lambda s: s.startswith("NRCan"))
-    _bp_nrel_tier_n  = _bp_source_count(lambda s: ("NREL" in s) and ("alltier" not in s) and ("fallback" not in s))
-    _bp_nrel_all_n   = _bp_source_count(lambda s: "alltier" in s)
-    _bp_fallback_n   = _bp_source_count(lambda s: ("fallback" in s) or (s == "fallback_50_50"))
-    _bp_total_slots  = _bp_arch_n + _bp_nrcan_n + _bp_nrel_tier_n + _bp_nrel_all_n + _bp_fallback_n
-    print(f"  NAICS boiler/process split ({_bp_total_slots} tier-slots across all facilities):")
-    print(f"    {_bp_arch_n} from ISAL archetypes (tier-specific, US NAICS; no NRCan/NREL used)")
-    print(f"    {_bp_nrcan_n} from NRCan (tier-specific, CA NAICS)")
-    print(f"    {_bp_nrel_tier_n} from NREL (tier-specific, US NAICS)")
-    print(f"    {_bp_nrel_all_n} from NREL (NAICS-level, blended across tiers — coarser match)")
-    print(f"    {_bp_fallback_n} on tier-default fallback "
-          f"(100% boiler [Low] / 100% process [Med,High] — no NRCan/NREL match at any prefix length)")
-    _bp_ref_df.to_excel(xw, sheet_name="NAICS_BoilerProcess_Reference", index=False)
+# Source-quality breakdown across all Low/Med/High tier-slots.  Distinguishes
+# tier-SPECIFIC NREL matches (the data we actually want) from NAICS-level
+# NREL matches blended across all three temperature tiers (a coarser,
+# second-best match — "alltier"), from NRCan (CA-specific, already
+# tier-specific by construction), from the true no-data tier-default
+# fallback (100% boiler for Low, 100% process for Medium/High).
+def _bp_source_count(predicate):
+    return sum(
+        _bp_ref_df.get(f"bp_source_{t}", pd.Series(dtype=str)).fillna("").map(predicate).sum()
+        for t in ("Low", "Medium", "High"))
+_bp_arch_n       = _bp_source_count(lambda s: s.startswith("archetype"))
+_bp_nrcan_n      = _bp_source_count(lambda s: s.startswith("NRCan"))
+_bp_nrel_tier_n  = _bp_source_count(lambda s: ("NREL" in s) and ("alltier" not in s) and ("fallback" not in s))
+_bp_nrel_all_n   = _bp_source_count(lambda s: "alltier" in s)
+_bp_fallback_n   = _bp_source_count(lambda s: ("fallback" in s) or (s == "fallback_50_50"))
+_bp_total_slots  = _bp_arch_n + _bp_nrcan_n + _bp_nrel_tier_n + _bp_nrel_all_n + _bp_fallback_n
+print(f"  NAICS boiler/process split ({_bp_total_slots} tier-slots across all facilities):")
+print(f"    {_bp_arch_n} from ISAL archetypes (tier-specific, US NAICS; no NRCan/NREL used)")
+print(f"    {_bp_nrcan_n} from NRCan (tier-specific, CA NAICS)")
+print(f"    {_bp_nrel_tier_n} from NREL (tier-specific, US NAICS)")
+print(f"    {_bp_nrel_all_n} from NREL (NAICS-level, blended across tiers — coarser match)")
+print(f"    {_bp_fallback_n} on tier-default fallback "
+      f"(100% boiler [Low] / 100% process [Med,High] — no NRCan/NREL match at any prefix length)")
 
-    # ── Detailed per-facility fuel allocation report ──────────────────────────
-    alloc_report_cols = (
-        ["facility_id", prov_col, ca_naics_col, "Sector",
-         "US_Match_Status", "US_Facility_ID", "Stage3_Alloc_Method"]
-        + [c for c in TEMP_FUELS if c in ghgrp.columns]
-        + [c for c in ghgrp.columns if c == "emissions_t"]
+# ── Detailed per-facility fuel allocation report ──────────────────────────
+alloc_report_cols = (
+    ["facility_id", prov_col, ca_naics_col, "Sector",
+     "US_Match_Status", "US_Facility_ID", "Stage3_Alloc_Method"]
+    + [c for c in TEMP_FUELS if c in ghgrp.columns]
+    + [c for c in ghgrp.columns if c == "emissions_t"]
+)
+alloc_report_cols = [c for c in alloc_report_cols if c in ghgrp.columns]
+fuel_alloc_report_df = ghgrp[alloc_report_cols].copy()
+
+# ── Provincial reconciliation summary for Stage 3 cells ──────────────────
+s3_recon_rows = []
+for (prov_r, sector_r, fuel_r), method_r in stage3_method_log.items():
+    cell_mask_r = (
+        (ghgrp["province"] == prov_r) &
+        (ghgrp["sector"]   == sector_r.lower())
     )
-    alloc_report_cols = [c for c in alloc_report_cols if c in ghgrp.columns]
-    ghgrp[alloc_report_cols].to_excel(xw, sheet_name="Fuel_Allocation_Report", index=False)
+    us_matched_pj_r = (
+        pd.to_numeric(ghgrp.loc[cell_mask_r & ghgrp["is_us_matched"], fuel_r],
+                      errors="coerce").fillna(0).sum()
+    )
+    unmatched_pj_r = (
+        pd.to_numeric(ghgrp.loc[cell_mask_r & unmatched_mask, fuel_r],
+                      errors="coerce").fillna(0).sum()
+    )
+    total_calc_r = us_matched_pj_r + unmatched_pj_r
+    # try to get reported total
+    _wb_r = PROVINCE_FILES.get(prov_r)
+    _sheet_r = TABLE_MAP.get(sector_r)
+    reported_r = np.nan
+    if _wb_r and _sheet_r and Path(_wb_r).exists():
+        try:
+            _sf_r = _read_sector_fuels_s3(_wb_r, _sheet_r, sector_r)
+            reported_r = _sf_r.get(fuel_r, np.nan)
+        except Exception as _e_r:
+            print(f"  [WARNING Stage 4b] {_wb_r}/{_sheet_r} ({sector_r}): "
+                  f"{_e_r} — Reported_PJ left as NaN for this row")
+    # For Applicable_EF_then_NonApplicable_EmShare / Applicable_EF_then_SelfEmShare
+    # (Subcase C1) the full remaining budget is always accounted for by
+    # construction:
+    #   applicable_ef_total + leftover = remaining_budget
+    #   => us_matched_pj + applicable_ef_total + leftover = reported_total
+    # By construction, leftover is always written to a facility row
+    # (either non-Applicable facilities, or back onto Applicable
+    # facilities if none exist), so the row-level sum should already
+    # match. Recompute from the logged sub-totals as a belt-and-suspenders
+    # check rather than relying purely on the row-level sum.
+    if method_r in (
+        "Applicable_EF_then_NonApplicable_EmShare",
+        "Applicable_EF_then_SelfEmShare",
+    ):
+        _budget_r = stage3_budget_log.get((prov_r, sector_r, fuel_r))
+        if _budget_r is not None:
+            _ef_total_r, _leftover_r = _budget_r
+            total_calc_r = us_matched_pj_r + _ef_total_r + _leftover_r
+    pct_diff_r = (
+        100.0 * abs(total_calc_r - reported_r) / reported_r
+        if (not np.isnan(reported_r) and reported_r > 0) else np.nan
+    )
+    s3_recon_rows.append({
+        "Province":          prov_r,
+        "Sector":            sector_r,
+        "Fuel":              fuel_r,
+        "Allocation_Method": method_r,
+        "Reported_PJ":       round(reported_r, 6) if not np.isnan(reported_r) else np.nan,
+        "US_Matched_PJ":     round(us_matched_pj_r, 6),
+        "Unmatched_PJ":      round(unmatched_pj_r, 6),
+        "Total_Calc_PJ":     round(total_calc_r, 6),
+        "Pct_Diff":          round(pct_diff_r, 2) if not np.isnan(pct_diff_r) else np.nan,
+        "Within_15pct":      (abs(pct_diff_r) <= STAGE3_PROV_TOL_PCT
+                              if not np.isnan(pct_diff_r) else None),
+        "N_Applicable_Unmatched": _s3_applicable_counts.get((prov_r, sector_r), np.nan),
+    })
+s3_recon_df = pd.DataFrame(s3_recon_rows)
+print(f"  Stage3_Provincial_Recon sheet: {len(s3_recon_df)} rows written.")
 
-    # ── Provincial reconciliation summary for Stage 3 cells ──────────────────
-    s3_recon_rows = []
-    for (prov_r, sector_r, fuel_r), method_r in stage3_method_log.items():
-        cell_mask_r = (
-            (ghgrp["province"] == prov_r) &
-            (ghgrp["sector"]   == sector_r.lower())
-        )
-        us_matched_pj_r = (
-            pd.to_numeric(ghgrp.loc[cell_mask_r & ghgrp["is_us_matched"], fuel_r],
-                          errors="coerce").fillna(0).sum()
-        )
-        unmatched_pj_r = (
-            pd.to_numeric(ghgrp.loc[cell_mask_r & unmatched_mask, fuel_r],
-                          errors="coerce").fillna(0).sum()
-        )
-        total_calc_r = us_matched_pj_r + unmatched_pj_r
-        # try to get reported total
-        _wb_r = PROVINCE_FILES.get(prov_r)
-        _sheet_r = TABLE_MAP.get(sector_r)
-        reported_r = np.nan
-        if _wb_r and _sheet_r and Path(_wb_r).exists():
-            try:
-                _sf_r = _read_sector_fuels_s3(_wb_r, _sheet_r, sector_r)
-                reported_r = _sf_r.get(fuel_r, np.nan)
-            except Exception as _e_r:
-                print(f"  [WARNING Stage 4b] {_wb_r}/{_sheet_r} ({sector_r}): "
-                      f"{_e_r} — Reported_PJ left as NaN for this row")
-        # For Applicable_EF_then_NonApplicable_EmShare / Applicable_EF_then_SelfEmShare
-        # (Subcase C1) the full remaining budget is always accounted for by
-        # construction:
-        #   applicable_ef_total + leftover = remaining_budget
-        #   => us_matched_pj + applicable_ef_total + leftover = reported_total
-        # By construction, leftover is always written to a facility row
-        # (either non-Applicable facilities, or back onto Applicable
-        # facilities if none exist), so the row-level sum should already
-        # match. Recompute from the logged sub-totals as a belt-and-suspenders
-        # check rather than relying purely on the row-level sum.
-        if method_r in (
-            "Applicable_EF_then_NonApplicable_EmShare",
-            "Applicable_EF_then_SelfEmShare",
-        ):
-            _budget_r = stage3_budget_log.get((prov_r, sector_r, fuel_r))
-            if _budget_r is not None:
-                _ef_total_r, _leftover_r = _budget_r
-                total_calc_r = us_matched_pj_r + _ef_total_r + _leftover_r
-        pct_diff_r = (
-            100.0 * abs(total_calc_r - reported_r) / reported_r
-            if (not np.isnan(reported_r) and reported_r > 0) else np.nan
-        )
-        s3_recon_rows.append({
-            "Province":          prov_r,
-            "Sector":            sector_r,
-            "Fuel":              fuel_r,
-            "Allocation_Method": method_r,
-            "Reported_PJ":       round(reported_r, 6) if not np.isnan(reported_r) else np.nan,
-            "US_Matched_PJ":     round(us_matched_pj_r, 6),
-            "Unmatched_PJ":      round(unmatched_pj_r, 6),
-            "Total_Calc_PJ":     round(total_calc_r, 6),
-            "Pct_Diff":          round(pct_diff_r, 2) if not np.isnan(pct_diff_r) else np.nan,
-            "Within_15pct":      (abs(pct_diff_r) <= STAGE3_PROV_TOL_PCT
-                                  if not np.isnan(pct_diff_r) else None),
-            "N_Applicable_Unmatched": _s3_applicable_counts.get((prov_r, sector_r), np.nan),
+# ── Breakeven workbook ───────────────────────────────────────────────────────
+# Facility-level breakeven grid EF: every Canadian facility on its own
+# provincial grid (the margin heatmap and the Stage 3 breakeven tables read
+# the same rows).
+write_multisheet_workbook(OUTPUT_DIR / "facility_breakeven_results.xlsx", [
+    ("Facility_Breakeven_CA_EF", all_ca_breakeven_df,
+     "Breakeven grid emission factor for every Canadian facility on its own provincial grid (all scenarios and years)"),
+])
+print("  Saved: facility_breakeven_results.xlsx")
+
+# ── Per-facility, per-fuel fuel and useful-heat values ───────────────────────
+# One row per facility x fuel: the fuel allocated to the facility (PJ), its split
+# by temperature tier (Low <200 C / Medium 200-700 C / High >700 C / non-process
+# CHP), and the useful heat that fuel delivers in each tier. Useful heat uses the
+# same boiler/process split and efficiencies as the LCOH / MAC stages
+# (fuel_pj_to_useful_heat*), so the per-fuel values sum exactly to each
+# facility's Low/Medium/High_Process_Heat_PJ and Boiler_Useful_Heat_PJ.
+def _num0(_v):
+    _v = pd.to_numeric(_v, errors="coerce")
+    return 0.0 if pd.isna(_v) else float(_v)
+
+_fh_rows = []
+for _, _r_fh in ghgrp.iterrows():
+    _matched_fh = bool(_r_fh.get("is_us_matched", False))
+    _naics_ca_fh = str(_r_fh.get(ca_naics_col, "")).split(".")[0].strip()
+    _naics_us_fh = str(_r_fh.get("naics_str", "")).split(".")[0].strip()
+    if _matched_fh:
+        _heat_naics_fh = us_naics_lookup.get(str(_r_fh["US_Facility_ID"]), str(_r_fh["naics_original"]))
+        _boiler_by_fuel_fh = compute_boiler_heat_by_fuel_us(_r_fh)
+    else:
+        _boiler_by_fuel_fh = compute_boiler_heat_by_fuel_ca(_r_fh)
+    for _fuel_fh in TEMP_FUELS:
+        _heat_fh = {}
+        for _tier_fh in ("Low", "Medium", "High"):
+            _pj_fh = _num0(_r_fh.get(f"{_fuel_fh}_{_tier_fh}"))
+            if _matched_fh:
+                _heat_fh[_tier_fh] = fuel_pj_to_useful_heat(_fuel_fh, _pj_fh, _heat_naics_fh, _tier_fh)
+            elif _pj_fh > 0:
+                _bp_fh = resolve_bp_shares_for_tier(_naics_ca_fh, _naics_us_fh, _fuel_fh, _tier_fh)
+                _heat_fh[_tier_fh] = fuel_pj_to_useful_heat_with_bp(
+                    _fuel_fh, _pj_fh, _bp_fh["Boiler_Share"], _bp_fh["Process_Share"])
+            else:
+                _heat_fh[_tier_fh] = 0.0
+        _fh_rows.append({
+            "facility_id":      _r_fh["facility_id"],
+            "Province":         _r_fh.get(prov_col, ""),
+            "CA_NAICS":         _naics_ca_fh,
+            "Sector":           _r_fh.get("Sector", ""),
+            "US_Match_Status":  _r_fh.get("US_Match_Status", ""),
+            "US_Facility_ID":   _r_fh.get("US_Facility_ID", ""),
+            "Fuel":             _fuel_fh,
+            "Fuel_Total_PJ":       _num0(_r_fh.get(_fuel_fh)),
+            "Fuel_Low_PJ":         _num0(_r_fh.get(f"{_fuel_fh}_Low")),
+            "Fuel_Medium_PJ":      _num0(_r_fh.get(f"{_fuel_fh}_Medium")),
+            "Fuel_High_PJ":        _num0(_r_fh.get(f"{_fuel_fh}_High")),
+            "Fuel_NonProcess_PJ":  _num0(_r_fh.get(f"{_fuel_fh}_NonProcess")),
+            "Tier_Sum_Minus_Total_PJ": (
+                _num0(_r_fh.get(f"{_fuel_fh}_Low")) + _num0(_r_fh.get(f"{_fuel_fh}_Medium"))
+                + _num0(_r_fh.get(f"{_fuel_fh}_High")) + _num0(_r_fh.get(f"{_fuel_fh}_NonProcess"))
+                - _num0(_r_fh.get(_fuel_fh))),
+            "Useful_Heat_Low_PJ":     _heat_fh["Low"],
+            "Useful_Heat_Medium_PJ":  _heat_fh["Medium"],
+            "Useful_Heat_High_PJ":    _heat_fh["High"],
+            "Useful_Heat_AllTiers_PJ": _heat_fh["Low"] + _heat_fh["Medium"] + _heat_fh["High"],
+            "Boiler_Useful_Heat_PJ":  _boiler_by_fuel_fh.get(_fuel_fh, 0.0),
         })
-    s3_recon_df = pd.DataFrame(s3_recon_rows)
-    s3_recon_df.to_excel(xw, sheet_name="Stage3_Provincial_Recon", index=False)
-    print(f"  Stage3_Provincial_Recon sheet: {len(s3_recon_df)} rows written.")
-print("  Saved: final_ca_facility_results.xlsx")
+fuel_heat_by_fuel_df = pd.DataFrame(_fh_rows)
 
-# ══════════════════════════════════════════════════════════════════════════════
-# WRITE MATCH + OTHER EMISSIONS SUMMARY
-# ══════════════════════════════════════════════════════════════════════════════
-with pd.ExcelWriter(OUTPUT_DIR / "ca_us_matched_facilities.xlsx", engine="openpyxl") as xw:
-    match_df.to_excel(xw, sheet_name="Facility_Match", index=False)
-    if not chp_scope_df.empty:
-        chp_scope_df.to_excel(xw, sheet_name="CHP_Scope_Decisions", index=False)
-    if not other_em_df.empty:
-        other_em_df.to_excel(xw, sheet_name="Other_Emissions_Disentangled", index=False)
-print("Saved: ca_us_matched_facilities.xlsx")
+_fh_summary_cols = (
+    ["facility_id", prov_col, ca_naics_col, "Sector", "US_Match_Status", "US_Facility_ID"]
+    + ["Low_Process_Heat_PJ", "Medium_Process_Heat_PJ", "High_Process_Heat_PJ",
+       "Boiler_Useful_Heat_PJ", "Boiler_Capacity_kW"])
+_fh_summary_cols = [c for c in _fh_summary_cols if c in ghgrp.columns]
+fuel_heat_summary_df = ghgrp[_fh_summary_cols].copy()
+_fh_totals = (fuel_heat_by_fuel_df.groupby("facility_id")[
+    ["Fuel_Total_PJ", "Fuel_NonProcess_PJ"]].sum().rename(
+    columns={"Fuel_Total_PJ": "Fuel_Total_AllFuels_PJ",
+             "Fuel_NonProcess_PJ": "Fuel_NonProcess_AllFuels_PJ"}))
+fuel_heat_summary_df = fuel_heat_summary_df.merge(
+    _fh_totals, left_on="facility_id", right_index=True, how="left").rename(
+    columns={prov_col: "Province", ca_naics_col: "CA_NAICS"})
+
+write_multisheet_workbook(OUTPUT_DIR / "facility_fuel_and_heat_values.xlsx", [
+    ("Fuel_and_Heat_by_Fuel", fuel_heat_by_fuel_df,
+     "One row per Canadian facility x fuel: allocated fuel (PJ) total and by temperature tier, and the useful heat "
+     "(PJ) it delivers in each tier. Fuel_NonProcess_PJ is CHP/non-process fuel (no useful-heat conversion). "
+     "Tier_Sum_Minus_Total_PJ = Low+Medium+High+NonProcess minus Fuel_Total: ~0 everywhere except 18 facility-fuel rows "
+     "(about -0.3 PJ in total) where Stage 3 allocated fuel without a temperature split, so that fuel carries no useful heat."),
+    ("Facility_Heat_Summary", fuel_heat_summary_df,
+     "One row per Canadian facility: useful heat by tier, boiler heat and boiler capacity (sums of the per-fuel sheet), "
+     "plus total fuel across all fuels"),
+    ("NAICS_BoilerProcess_Reference", _bp_ref_df,
+     "Boiler vs process-heat share used for every facility and temperature tier, and the dataset that supplied it "
+     "(archetype / NRCan / NREL / fallback)"),
+])
+print("  Saved: facility_fuel_and_heat_values.xlsx")
 
 # Build sizing_df — the unified facility DataFrame for Stages 5-10.
 # Contains ALL Canadian facilities (matched + unmatched) with fuel PJ,
@@ -703,7 +788,8 @@ print("\n" + "=" * 70); print("STAGE 4 - Merge US-proxy + CA-only results"); pri
 #   2. Group sizing_df by province (UPPERCASE) × sector (title-case) and
 #      sum each fuel's PJ column.
 #   3. Compute absolute difference and % difference.
-#   4. Write fuel_reconciliation_provincial.xlsx and
+#   4. Write the result to the Provincial_Fuel_Reconciliation sheet of
+#      facility_matching_and_fuel_allocation.xlsx and to
 #      Fig_Provincial_Reconciliation.png (one panel per province).
 #
 # NOTE: sizing_df["province"] is UPPERCASE; PROVINCE_FILES keys match.
@@ -856,10 +942,31 @@ for _prov4b, _wb4b in _PROV4B_FILES.items():
 
 recon4b_df = pd.DataFrame(recon4b_rows)
 
+# ── Facility matching + fuel allocation workbook ─────────────────────────────
+# One workbook for everything about how facilities were matched and how fuel
+# was allocated to them: CA-US facility matching, CHP scope decisions, "other"
+# emissions disentangled, per-facility fuel allocation, and the two provincial
+# reconciliation checks. The NREL temperature-match log is appended to this
+# same workbook in Stage 10, when the final log is complete.
+FACILITY_MATCHING_FILE = OUTPUT_DIR / "facility_matching_and_fuel_allocation.xlsx"
+write_multisheet_workbook(FACILITY_MATCHING_FILE, [
+    ("Facility_Match", match_df,
+     "Canadian GHGRP facility to US EPA GHGRP facility matching result and match status"),
+    ("CHP_Scope_Decisions", chp_scope_df,
+     "Stage 1b/1c: combined-heat-and-power scope decisions for the emissions allocated to heat"),
+    ("Other_Emissions_Disentangled", other_em_df,
+     "Stage 1d: 'other' emissions disentangled into fuel-specific emissions using US EPA emission factors"),
+    ("Fuel_Allocation_Report", fuel_alloc_report_df,
+     "Per-facility fuel (PJ) allocated to each of the nine fossil-fuel categories, with the allocation method"),
+    ("Provincial_Fuel_Reconciliation", recon4b_df,
+     "Stage 4b: province x sector x fuel, reported vs calculated fuel (PJ) after facility allocation"),
+    ("Stage3_Provincial_Recon", s3_recon_df,
+     "Stage 3: Canada-only allocation check per province x sector x fuel cell, with the allocation method used"),
+])
+print("  Saved: facility_matching_and_fuel_allocation.xlsx")
+
 if not recon4b_df.empty:
-    recon4b_df.to_excel(OUTPUT_DIR / "fuel_reconciliation_provincial.xlsx", index=False)
     print(f"  Rows written: {len(recon4b_df)}")
-    print("  Saved: fuel_reconciliation_provincial.xlsx")
 
     _fuel4b_labels = {
         "Natural Gas":                                  "NG",
