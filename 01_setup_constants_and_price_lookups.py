@@ -144,6 +144,95 @@ print("=" * 70)
 OUTPUT_DIR = Path(__file__).resolve().parent / "outputs"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
+# ── Multi-sheet results workbooks ────────────────────────────────────────
+# Related result tables are grouped into one workbook per topic. Every such
+# workbook opens on a "Contents" sheet listing each sheet, what it holds and
+# its size, so a reader can navigate without opening every tab.
+_EXCEL_SHEET_NAME_MAX = 31
+
+def province_label(value):
+    """Canonical province label for result tables: full Title Case name
+    ("Alberta", "British Columbia", ...). Accepts the two-letter code or an
+    UPPERCASE / lowercase name; anything else is returned unchanged."""
+    if not isinstance(value, str):
+        return value
+    key = value.strip().upper()
+    full = {n.upper(): n for n in ABBR_TO_PROV.values()}
+    return ABBR_TO_PROV.get(key) or full.get(key) or value
+
+def standardize_province_labels(df):
+    """Return a copy of df whose 'province' / 'Province' column(s) use
+    province_label(), so every workbook spells provinces the same way."""
+    cols = [c for c in df.columns if str(c).lower() == "province"]
+    if not cols:
+        return df
+    df = df.copy()
+    for c in cols:
+        df[c] = df[c].map(province_label)
+    return df
+
+def _contents_frame(sheets):
+    return pd.DataFrame({
+        "Sheet":       [n for n, _, _ in sheets],
+        "Description": [d for _, _, d in sheets],
+        "Rows":        [len(df) for _, df, _ in sheets],
+        "Columns":     [df.shape[1] for _, df, _ in sheets],
+    })
+
+def _format_contents_sheet(ws):
+    from openpyxl.styles import Font
+    for cell in ws[1]:
+        cell.font = Font(bold=True)
+    ws.column_dimensions["A"].width = 34
+    ws.column_dimensions["B"].width = 110
+    ws.freeze_panes = "A2"
+
+def _format_data_sheet(ws, df):
+    """Bold header, frozen header row, filter buttons and readable widths."""
+    from openpyxl.styles import Font
+    from openpyxl.utils import get_column_letter
+    for cell in ws[1]:
+        cell.font = Font(bold=True)
+    ws.freeze_panes = "A2"
+    if df.shape[1]:
+        ws.auto_filter.ref = f"A1:{get_column_letter(df.shape[1])}{len(df) + 1}"
+    for j, col in enumerate(df.columns, start=1):
+        ws.column_dimensions[get_column_letter(j)].width = min(max(len(str(col)) + 2, 10), 45)
+
+def write_multisheet_workbook(path, sheets):
+    """Write one workbook from `sheets`, a list of (sheet_name, DataFrame,
+    description). Tables that are None or empty are skipped. A 'Contents'
+    sheet listing every sheet is written first."""
+    kept = [(n, standardize_province_labels(d), desc)
+            for n, d, desc in sheets if d is not None and not d.empty]
+    for n, _, _ in kept:
+        if len(n) > _EXCEL_SHEET_NAME_MAX:
+            raise ValueError(f"Excel sheet name too long ({len(n)} > 31): {n!r}")
+    with pd.ExcelWriter(path, engine="openpyxl") as xw:
+        _contents_frame(kept).to_excel(xw, sheet_name="Contents", index=False)
+        _format_contents_sheet(xw.sheets["Contents"])
+        for n, d, _ in kept:
+            d.to_excel(xw, sheet_name=n, index=False)
+            _format_data_sheet(xw.sheets[n], d)
+    return [n for n, _, _ in kept]
+
+def append_sheet_to_workbook(path, sheet_name, df, description):
+    """Add (or replace) one sheet in a workbook created by
+    write_multisheet_workbook() and register it on the Contents sheet. Used
+    for tables that only become final in a later stage."""
+    if df is None or df.empty:
+        return
+    df = standardize_province_labels(df)
+    if len(sheet_name) > _EXCEL_SHEET_NAME_MAX:
+        raise ValueError(f"Excel sheet name too long ({len(sheet_name)} > 31): {sheet_name!r}")
+    with pd.ExcelWriter(path, engine="openpyxl", mode="a", if_sheet_exists="replace") as xw:
+        df.to_excel(xw, sheet_name=sheet_name, index=False)
+        _format_data_sheet(xw.sheets[sheet_name], df)
+        ws = xw.book["Contents"]
+        row = next((r for r in range(2, ws.max_row + 1) if ws.cell(r, 1).value == sheet_name), ws.max_row + 1)
+        ws.cell(row, 1, sheet_name); ws.cell(row, 2, description)
+        ws.cell(row, 3, len(df));    ws.cell(row, 4, df.shape[1])
+
 # ═════════════════════════════════════════════════════════════════════════
 # FILE PATHS
 # ═════════════════════════════════════════════════════════════════════════
