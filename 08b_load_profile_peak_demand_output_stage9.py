@@ -4,7 +4,8 @@
 STAGE 9 (part 2/2) — Peak demand increase calculations (build_peak_profile,
 applied to the GDP-scaled, scenario-specific electricity increase from
 ff_all), monthly/representative-hour load profiles, figures, and writes
-peak_demand_increase_report.xlsx + load_profiles_monthly.xlsx.
+electricity_demand_and_peak_results.xlsx (peak demand + FigL + FigA data;
+the monthly load-profile workbook is written by 08a).
 
 CORE LOGIC: build_peak_profile(), which applies the electricity increase
 per-stage and per-scenario, consistent with the Stage 6 electrification
@@ -29,7 +30,7 @@ into the same namespace.
 # same dict object throughout — and cascading via exec at every link — means
 # every function ends up bound to this one namespace. Full accumulated namespace threads forward
 # automatically. Names this file specifically relies on:
-#   ABBR_TO_PROV, DOW_LABELS, MONTH_LABELS, OUTPUT_DIR, PJ_TO_MWH, PROVINCE_ORDER_MAC, PROVINCE_TO_ABBR_BY_UPPER, PROVINCE_TO_ABBR_SAFE, PROV_COLORS, SECTOR_DISPLAY, STAGE_COLORS, _panel_label, df_calendar, df_monthly, df_summary, elec_df, fac_total_heat_pj, gwh_to_twh, matplotlib, mpatches, mw_to_gw, nat_hourly, nat_lf, nat_mean_mw, nat_p95_mw, nat_peak_mw, np, pd, plt, prov_peak, v
+#   ABBR_TO_PROV, DOW_LABELS, MONTH_LABELS, OUTPUT_DIR, PJ_TO_MWH, PROVINCE_ORDER_MAC, PROVINCE_TO_ABBR_BY_UPPER, PROVINCE_TO_ABBR_SAFE, SECTOR_DISPLAY, STAGE_COLORS, _panel_label, df_calendar, df_monthly, elec_df, fac_total_heat_pj, gwh_to_twh, matplotlib, mpatches, mw_to_gw, nat_hourly, nat_lf, nat_mean_mw, nat_p95_mw, nat_peak_mw, np, pd, plt, prov_peak, v
 # ═════════════════════════════════════════════════════════════════════════
 import pathlib as _pathlib
 
@@ -37,6 +38,7 @@ _STAGE_DIR = _pathlib.Path(__file__).resolve().parent
 _PREV_STAGE = _STAGE_DIR / '08a_load_profile_setup_naics_matching_stage9.py'
 
 _REQUIRED_NAMES = [
+    'figa_export_df',
     'ABBR_TO_PROV',
     'BASE_YEAR',
     'CA_PROVINCE_ELECTRICITY_PJ_BASE',
@@ -49,14 +51,12 @@ _REQUIRED_NAMES = [
     'PROVINCE_ORDER_MAC',
     'PROVINCE_TO_ABBR_BY_UPPER',
     'PROVINCE_TO_ABBR_SAFE',
-    'PROV_COLORS',
     'SECTOR_DISPLAY',
     'STAGE_COLORS',
     'STAGE_TERMINAL_YEAR',
     '_panel_label',
     'df_calendar',
     'df_monthly',
-    'df_summary',
     'elec_df',
     'ff_all',
     'fac_total_heat_pj',
@@ -266,46 +266,46 @@ print("\n" + "="*70)
 print("PEAK DEMAND REPORT — Section D: Writing Excel")
 print("="*70)
 
-with pd.ExcelWriter(OUTPUT_DIR / "peak_demand_increase_report.xlsx", engine="openpyxl") as xw:
+# The workbook is written after FigL below, so it can also carry the FigL
+# (province electricity demand) and FigA (fossil fuel displaced vs added)
+# data tables: electricity_demand_and_peak_results.xlsx.
+_peak_sheets = []
 
-    # baseline load profile summary
-    if not nat_hourly.empty:
-        pd.DataFrame([{
-            "peak_GW":             round(mw_to_gw(nat_peak_mw), 3),
-            "p95_GW":              round(mw_to_gw(nat_p95_mw),  3),
-            "mean_GW":             round(mw_to_gw(nat_mean_mw),  3),
-            "load_factor":         round(nat_lf, 4),
-            "total_annual_heat_PJ":round(df_calendar["heat_PJ"].sum(), 4),
-        }]).to_excel(xw, sheet_name="Baseline_National_Peak", index=False)
+# baseline load profile summary
+if not nat_hourly.empty:
+    _peak_sheets.append(("Baseline_National_Peak", pd.DataFrame([{
+        "peak_GW":             round(mw_to_gw(nat_peak_mw), 3),
+        "p95_GW":              round(mw_to_gw(nat_p95_mw),  3),
+        "mean_GW":             round(mw_to_gw(nat_mean_mw),  3),
+        "load_factor":         round(nat_lf, 4),
+        "total_annual_heat_PJ":round(df_calendar["heat_PJ"].sum(), 4),
+    }]), "Baseline (pre-electrification) national heat load: peak, 95th percentile, mean (GW), load factor"))
 
-    if not prov_peak.empty:
-        out = prov_peak.copy()
-        for c in ["peak_MW","p95_MW","mean_MW"]:
-            out[c.replace("MW","GW")] = out[c].apply(mw_to_gw).round(4)
-        out.round(4).to_excel(xw, sheet_name="Baseline_Province_Peak", index=False)
+if not prov_peak.empty:
+    out = prov_peak.copy()
+    for c in ["peak_MW","p95_MW","mean_MW"]:
+        out[c.replace("MW","GW")] = out[c].apply(mw_to_gw).round(4)
+    _peak_sheets.append(("Baseline_Province_Peak", out.round(4),
+                         "Baseline heat load peak, 95th percentile and mean by province (MW and GW)"))
 
-    # electrification results
-    if not nat_peak_df.empty:
-        nat_peak_df.round(4).to_excel(xw, sheet_name="National_Peak_Increase", index=False)
-    if not prov_peak_df.empty:
-        prov_peak_df.round(4).to_excel(xw, sheet_name="Province_Peak_Increase", index=False)
-    if not sec_peak_df.empty:
-        sec_peak_df.round(4).to_excel(xw, sheet_name="Subsector_Peak_Increase", index=False)
+# electrification results
+if not nat_peak_df.empty:
+    _peak_sheets.append(("National_Peak_Increase", nat_peak_df.round(4),
+                         "Peak and mean electricity demand increase from electrification, national, by scenario and stage"))
+if not prov_peak_df.empty:
+    _peak_sheets.append(("Province_Peak_Increase", prov_peak_df.round(4),
+                         "Peak and mean electricity demand increase by province, scenario and stage"))
+if not sec_peak_df.empty:
+    _peak_sheets.append(("Subsector_Peak_Increase", sec_peak_df.round(4),
+                         "Peak and mean electricity demand increase by subsector, scenario and stage"))
 
-    # annual electricity increase (all facilities)
-    if not elec_df.empty:
-        elec_df.round(6).to_excel(xw, sheet_name="Facility_Elec_Increase", index=False)
+# annual electricity increase (all facilities)
+if not elec_df.empty:
+    _peak_sheets.append(("Facility_Elec_Increase", elec_df.round(6),
+                         "Annual electricity increase from electrification for every facility, by scenario and stage"))
 
-    # monthly load
-    if not df_monthly.empty:
-        (df_monthly.groupby(["province","month"])[["heat_MWh","heat_PJ"]]
-         .sum().reset_index().round(4)
-         .to_excel(xw, sheet_name="Province_Monthly_Load", index=False))
-
-    if not df_summary.empty:
-        df_summary.round(4).to_excel(xw, sheet_name="Facility_Summary", index=False)
-
-print("  Saved: peak_demand_increase_report.xlsx")
+# (Monthly load and the per-facility load-profile summary live in
+# load_profile_results.xlsx, written by Stage 9a.)
 
 # ══════════════════════════════════════════════════════════════════════════════
 # SECTION E — Figures
@@ -608,9 +608,14 @@ plt.savefig(OUTPUT_DIR / "FigL_Electricity_Demand_vs_Increase_Province.png",
 plt.close()
 print("  Saved: FigL_Electricity_Demand_vs_Increase_Province.png")
 
-pd.DataFrame(_figl_export_rows).to_excel(
-    OUTPUT_DIR / "FigL_Electricity_Demand_by_Province_data.xlsx", index=False)
-print("  Saved: FigL_Electricity_Demand_by_Province_data.xlsx")
+_peak_sheets += [
+    ("FigL_Elec_Demand_by_Province", pd.DataFrame(_figl_export_rows),
+     "Values behind FigL: provincial electricity demand vs the increase from industrial heat electrification"),
+    ("FigA_FF_Displaced_vs_Added", figa_export_df,
+     "Values behind FigA: fossil fuel displaced on-site vs added indirectly through new grid demand (PJ), by province"),
+]
+write_multisheet_workbook(OUTPUT_DIR / "electricity_demand_and_peak_results.xlsx", _peak_sheets)
+print("  Saved: electricity_demand_and_peak_results.xlsx")
 plt.rcParams.update(_figl_rc_saved)
 
 # ── Literature comparison: our national total industrial electricity
@@ -737,9 +742,8 @@ if not df_calendar.empty:
 # ══════════════════════════════════════════════════════════════════════════════
 print("\n" + "="*70)
 print("STAGE 9 OUTPUTS")
-print("  peak_demand_increase_report.xlsx  (Sheets: see final manifest)")
-print("  load_profiles_monthly.xlsx")
-print("  load_profiles_unmatched_naics.xlsx")
+print("  electricity_demand_and_peak_results.xlsx  (Sheets: see its Contents sheet)")
+print("  load_profile_results.xlsx")
 print("  Fig_PeakDemand_Canada.png")
 print("  Fig_ElecIncrease_Combined.png")
 print("  FigLit_ElecTotal_vs_Literature.png")
