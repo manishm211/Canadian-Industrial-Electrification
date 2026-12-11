@@ -7,7 +7,7 @@ from the NREL load-shape dataset.
 
 CORE LOGIC: the NAICS matching/fallback logic, which assigns a default load
 shape to facilities with no exact NAICS match; the unmatched cases are listed
-in the load_profiles_unmatched_naics.xlsx output.
+in the Unmatched_NAICS sheet of load_profile_results.xlsx.
 
 This file is one of the 14 stage files (01-10, with 03 and 08 split into a/b
 parts, plus the 11_ and 12_ analysis stages). Normally it is executed by main.py. However, the AUTO-CHAIN mechanism
@@ -402,46 +402,48 @@ df_prov_hourly  = (df_calendar.groupby(["province", "month", "dayofweek", "hour"
                    if not df_calendar.empty else pd.DataFrame())
 df_sector_monthly = (df_monthly.groupby(["sector", "month"])[["heat_MWh", "heat_PJ"]]
                      .sum().reset_index() if not df_monthly.empty else pd.DataFrame())
-with pd.ExcelWriter(OUTPUT_DIR / "load_profiles_monthly.xlsx", engine="openpyxl") as xw:
-    wrote_sheet = False
-    for sheet_name, frame in [
-        ("Facility_Monthly",   df_monthly),
-        ("National_Monthly",   df_national_monthly),
-        ("Province_Monthly",   df_prov_monthly),
-        ("Sector_Monthly",     df_sector_monthly),
-        ("Facility_Summary",   df_summary),
-    ]:
-        if not frame.empty:
-            frame.to_excel(xw, sheet_name=sheet_name, index=False)
-            wrote_sheet = True
-    if not wrote_sheet:
-        pd.DataFrame({"Message": ["No load profiles generated"]}).to_excel(
-            xw, sheet_name="Empty", index=False)
-    if not df_prov_hourly.empty:
-        prov_peak = (df_prov_hourly.groupby("province")
-                     .agg(peak_MW=("heat_MW", "max"),
-                          mean_MW=("heat_MW", "mean"),
-                          total_PJ=("heat_PJ", "sum")).reset_index())
-        prov_peak["load_factor"] = np.where(prov_peak["peak_MW"] > 0,
-                                             prov_peak["mean_MW"] / prov_peak["peak_MW"],
-                                             np.nan)
-        prov_peak.to_excel(xw, sheet_name="Province_Peak_Summary", index=False)
-    if not df_national_hourly.empty:
-        nat_peak_mw = df_national_hourly["heat_MW"].max()
-        nat_mean_mw = df_national_hourly["heat_MW"].mean()
-        pd.DataFrame([{
-            "peak_MW":         nat_peak_mw,
-            "mean_MW":         nat_mean_mw,
-            "load_factor":     (nat_mean_mw / nat_peak_mw if nat_peak_mw > 0 else np.nan),
-            "total_annual_PJ": df_calendar["heat_PJ"].sum(),
-        }]).to_excel(xw, sheet_name="National_Peak_Summary", index=False)
-print("  Saved: load_profiles_monthly.xlsx")
+_lp_sheets = [
+    ("Facility_Monthly", df_monthly,
+     "Monthly heat load (MWh, PJ) per facility from the NREL load shapes"),
+    ("National_Monthly", df_national_monthly,
+     "Monthly heat load, national total"),
+    ("Province_Monthly", df_prov_monthly,
+     "Monthly heat load by province"),
+    ("Sector_Monthly", df_sector_monthly,
+     "Monthly heat load by subsector"),
+    ("Facility_Summary", df_summary,
+     "Per-facility annual heat, peak and load factor"),
+]
+if not df_prov_hourly.empty:
+    prov_peak = (df_prov_hourly.groupby("province")
+                 .agg(peak_MW=("heat_MW", "max"),
+                      mean_MW=("heat_MW", "mean"),
+                      total_PJ=("heat_PJ", "sum")).reset_index())
+    prov_peak["load_factor"] = np.where(prov_peak["peak_MW"] > 0,
+                                         prov_peak["mean_MW"] / prov_peak["peak_MW"],
+                                         np.nan)
+    _lp_sheets.append(("Province_Peak_Summary", prov_peak,
+                       "Peak, mean and load factor of the province heat load (MW)"))
+if not df_national_hourly.empty:
+    nat_peak_mw = df_national_hourly["heat_MW"].max()
+    nat_mean_mw = df_national_hourly["heat_MW"].mean()
+    _lp_sheets.append(("National_Peak_Summary", pd.DataFrame([{
+        "peak_MW":         nat_peak_mw,
+        "mean_MW":         nat_mean_mw,
+        "load_factor":     (nat_mean_mw / nat_peak_mw if nat_peak_mw > 0 else np.nan),
+        "total_annual_PJ": df_calendar["heat_PJ"].sum(),
+    }]), "Peak, mean and load factor of the national heat load (MW)"))
+_lp_sheets.append(("Unmatched_NAICS",
+                   pd.DataFrame(sorted(unmatched_counts.items(), key=lambda x: x[1], reverse=True),
+                                columns=["NAICS", "Facility_Count"]),
+                   "NAICS codes with no matching NREL load shape and the number of facilities affected"))
+if not any(not d.empty for n, d, _ in _lp_sheets if n != "Unmatched_NAICS"):
+    _lp_sheets.insert(0, ("Empty", pd.DataFrame({"Message": ["No load profiles generated"]}),
+                          "Placeholder: no load profiles were generated"))
+write_multisheet_workbook(OUTPUT_DIR / "load_profile_results.xlsx", _lp_sheets)
+print("  Saved: load_profile_results.xlsx")
 if not df_summary.empty:
     print(df_summary["load_factor"].describe())
-pd.DataFrame(sorted(unmatched_counts.items(), key=lambda x: x[1], reverse=True),
-             columns=["NAICS", "Facility_Count"]).to_excel(
-    OUTPUT_DIR / "load_profiles_unmatched_naics.xlsx", index=False)
-print("  Saved: load_profiles_unmatched_naics.xlsx")
 print("\nLoad profile summary:")
 if not df_summary.empty:
     print(f"  Total annual heat covered: {df_summary['total_annual_heat_PJ'].sum():.3f} PJ")
@@ -503,7 +505,7 @@ print("✓ Stage 9 complete.")
 #
 # Outputs (written in 08b_load_profile_peak_demand_output_stage9.py)
 # --------------------------------------------------------------------
-#   peak_demand_increase_report.xlsx
+#   electricity_demand_and_peak_results.xlsx
 #   Fig_PeakDemand_Province.png
 #   Fig_PeakDemand_Canada.png
 #   Fig_ElecIncrease_Combined.png
@@ -511,14 +513,6 @@ print("✓ Stage 9 complete.")
 #   Fig_LoadProfile_DayOfWeek.png
 # ── colour palette ─────────────────────────────────────────────────────────
 STAGE_COLORS = {1: "#2196F3", 2: "#FF9800", 3: "#4CAF50"}
-PROV_COLORS  = {
-    "Alberta":          "#E57373",
-    "British Columbia": "#64B5F6",
-    "Manitoba":         "#81C784",
-    "Ontario":          "#FFD54F",
-    "Quebec":           "#BA68C8",
-    "Saskatchewan":     "#FF8A65",
-}
 MONTH_LABELS = ["Jan","Feb","Mar","Apr","May","Jun",
                 "Jul","Aug","Sep","Oct","Nov","Dec"]
 DOW_LABELS   = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]
