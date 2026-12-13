@@ -1,5 +1,5 @@
 """
-03b_us_proxy_model_pricing_execution_stage2.py
+03b_us_proxy_model_pricing_execution.py
 
 STAGE 2 (pricing + execution, part 2/2) — Fuel/electricity price-ratio and
 price-scaling functions across scenarios/years, CAD-converted LCOH function
@@ -19,7 +19,7 @@ into the same namespace.
 # ═════════════════════════════════════════════════════════════════════════
 # AUTO-CHAIN — makes this file independently runnable.
 #
-# Executes only the immediate predecessor ('03a_us_proxy_model_functions_stage2.py') via exec(), directly
+# Executes only the immediate predecessor ('03a_us_proxy_model_functions.py') via exec(), directly
 # into THIS module's globals() dict (not runpy.run_path, which would build a
 # separate globals dict per stage — that breaks any function defined in an
 # earlier stage that reads a name only assigned in a later one, e.g.
@@ -34,7 +34,7 @@ into the same namespace.
 import pathlib as _pathlib
 
 _STAGE_DIR = _pathlib.Path(__file__).resolve().parent
-_PREV_STAGE = _STAGE_DIR / '03a_us_proxy_model_functions_stage2.py'
+_PREV_STAGE = _STAGE_DIR / '03a_us_proxy_model_functions.py'
 
 _REQUIRED_NAMES = [
     'AEO_US_GRANULAR_RATIO',
@@ -97,8 +97,8 @@ elif not all(_n in globals() for _n in _REQUIRED_NAMES):
 _missing = [] if _RUNNING_UNDER_PIPELINE else [n for n in _REQUIRED_NAMES if n not in globals()]
 if _missing:
     raise ImportError(
-        f"Auto-chain for 03b_us_proxy_model_pricing_execution_stage2.py did not produce required name(s): {_missing}. "
-        f"Check 03a_us_proxy_model_functions_stage2.py and its ancestors."
+        f"Auto-chain for 03b_us_proxy_model_pricing_execution.py did not produce required name(s): {_missing}. "
+        f"Check 03a_us_proxy_model_functions.py and its ancestors."
     )
 del _missing
 # ═════════════════════════════════════════════════════════════════════════
@@ -223,14 +223,14 @@ def get_us_ca_bucket_fuel_price(fuel: str, state_raw: str, scenario: str, year: 
     through a single Natural-Gas efficiency the way get_us_blended_ng_price()
     is used elsewhere. {fuel}_{level} PJ columns for US-matched/US-native
     facilities are already populated by CA-bucket name (via US_FUEL_TO_CA,
-    see 03a_us_proxy_model_functions_stage2.py), so this reads by that same
+    see 03a_us_proxy_model_functions.py), so this reads by that same
     CA-bucket name directly rather than a granular EPA fuel name.
 
     Natural Gas uses the state-specific 2025 base price (get_us_ng_price) —
     consistent with how NG is priced everywhere else on the US side. Every
     other TEMP_FUELS bucket has no state-level price data in this pipeline,
     so it uses the AEO 2025 absolute value as its anchor (_AEO_PRICES,
-    03a_us_proxy_model_functions_stage2.py — the same series
+    03a_us_proxy_model_functions.py — the same series
     get_us_granular_fuel_price_mmbtu() uses for granular EPA categories),
     escalated to *year* under *scenario*. Falls back to the NG price if a
     fuel is somehow missing from _AEO_PRICES entirely.
@@ -327,7 +327,7 @@ def _load_ca_end_use_prices_gj(filepath: str) -> dict:
 # (see the block just above -- unchanged, still never used as a forecast
 # by get_ca_fuel_price() itself). "Global_Net_Zero" is loaded ADDITIONALLY
 # here, from CER's companion "Canada's Energy Future 2023" workbook for
-# that scenario -- used ONLY by 12_price_model_comparison_analysis.py's
+# that scenario -- used ONLY by 09_price_model_comparison_analysis.py's
 # CER price-model comparison (a genuine CER FORECAST, not just a CA_YEAR
 # anchor). Nothing in Stages 1-12 of the core pipeline reads this key, so
 # adding it here does not change get_ca_fuel_price()'s behavior or GCAM's
@@ -340,7 +340,7 @@ try:
     CA_END_USE_PRICES_GJ["Global_Net_Zero"] = _load_ca_end_use_prices_gj(CA_FUEL_PRICE_GLOBAL_NET_ZERO_FILE)
 except (FileNotFoundError, ValueError) as _e_cer_nz:
     print(f"  [WARNING] Could not load {CA_FUEL_PRICE_GLOBAL_NET_ZERO_FILE!r} ({_e_cer_nz}); "
-          "CER-model price comparison (12_price_model_comparison_analysis.py) will be unavailable "
+          "CER-model price comparison (09_price_model_comparison_analysis.py) will be unavailable "
           "this run, but nothing else in the pipeline depends on this file.")
 
 _CA_VALID_SCENARIOS = ("Current", "Net_Zero", "Global_Net_Zero", "High_ZTC")
@@ -377,7 +377,7 @@ def _ca_price_scenario_key(scenario: str) -> str:
 # get_ca_fuel_price() is called both ways: with 'Natural_Gas' by most of
 # the pipeline, and directly with the TEMP_FUELS bucket name by the
 # per-fuel LCOH/MAC blending added for Medium/High-tier real-fuel-mix
-# costing (compute_facility_mac() in 07_electrification_and_mac_stage7_8.py,
+# costing (compute_facility_mac() in 07_electrification_and_mac.py,
 # calculate_ng_boiler_lcoh_cad() in this file) — without this alias, a
 # 'Natural Gas' (space) lookup would silently miss _CA_PRICE_FUEL_KEY and
 # fall through to the "other fuel" branch below, which has no 'Natural Gas'
@@ -469,7 +469,7 @@ OTHER_FUEL_PRICE_BASE_YEAR = 2025
 def _aeo_fuel_ratio(fuel: str, scenario: str, year: int, base_year: int = OTHER_FUEL_PRICE_BASE_YEAR):
     """Fuel-SPECIFIC US EIA AEO 2026 price ratio for *year* relative to
     *base_year*, for the given scenario, from _AEO_PRICES (defined in
-    03a_us_proxy_model_functions_stage2.py — the same AEO price set already
+    03a_us_proxy_model_functions.py — the same AEO price set already
     used to escalate US-native prices for ALL fuels in this pipeline, per
     CANOE convention). Returns None if *fuel* has no _AEO_PRICES entry at
     all — doesn't happen for any of the 9 TEMP_FUELS buckets (see
@@ -755,7 +755,7 @@ def calculate_ng_boiler_lcoh_cad(boiler_heat_by_fuel, capacity_kw, province,
     *boiler_heat_by_fuel*: {fuel: useful_heat_pj} for the facility's ACTUAL
     reported boiler-share fuel mix (see compute_boiler_heat_by_fuel_ca()/
     compute_boiler_heat_by_fuel_us() in
-    03a_us_proxy_model_functions_stage2.py) — NOT an assumption that the
+    03a_us_proxy_model_functions.py) — NOT an assumption that the
     facility burns 100% Natural Gas. Each fuel's own useful-heat share is
     converted back to fuel-input PJ using that SAME fuel's own
     BOILER_EFFICIENCY (+ STEAM_DIST_EFF), then priced at that fuel's own
