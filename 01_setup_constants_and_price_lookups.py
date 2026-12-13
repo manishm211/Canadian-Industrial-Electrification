@@ -237,16 +237,19 @@ US_DIRECT_FILE   = "ghgp_data_2023.xlsx"
 US_UNIT_FILE     = "emissions_by_unit_and_fuel_type_c_d_aa.xlsb"
 CHP_INSTALL_FILE = "chp_installations.xlsx"
 # Canada Energy Regulator, Canada's Energy Future 2023 — Industrial sector
-# "End-Use Prices" appendix (2025-real C$/GJ, by province, 2005-2050).
-# Only the "Current" scenario workbook is read anywhere in this pipeline,
-# and only for its CA_YEAR (2023) row — a real, historical/observed
-# Canadian Electricity/Natural Gas/Oil price per province, used as the
-# base level get_ca_fuel_price() (03b) escalates forward using AEO 2026
-# growth ratios. No CER price FORECAST is used anywhere in this pipeline:
+# "End-Use Prices" appendix (C$/GJ, by province, 2005-2050).
+# get_ca_fuel_price() reads only the "Current" scenario workbook, and only
+# its CA_YEAR (2023) row — a real, historical/observed Canadian
+# Electricity/Natural Gas/Oil price per province — as the base level that
+# it escalates forward. No CER price FORECAST feeds the pipeline's own
+# prices; the Stage 8d price-model comparison (09) is the one place that
+# reads CER's multi-year forecast, from both workbooks, for comparison only.
 # Every price scenario the pipeline uses — Current Measures, Global
 # Net-Zero, and Stage 8b's Optimistic/Pessimistic bundles — takes its
-# post-2023 trajectory from AEO-based growth ratios (see
-# get_ca_fuel_price() in 03b and 08_scenario_sensitivity_analysis.py).
+# post-2023 growth ratio from GCAM 6.0 NGFS (Natural Gas, Electricity, Oil,
+# Coal; Still Gas follows Natural Gas) or from US EIA AEO 2026 (all other
+# fuels, and every fuel under High_ZTC); see get_ca_fuel_price() in 03b and
+# 08_scenario_sensitivity_analysis.py.
 CA_FUEL_PRICE_CURRENT_FILE  = "End_-_Use_Prices_Current.xlsx"
 CA_YEAR          = 2023
 US_YEAR          = 2023
