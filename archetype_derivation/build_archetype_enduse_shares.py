@@ -36,7 +36,7 @@ METHOD
    CHP share is NOT additionally removed for these NAICS (that would exclude CHP twice).
  * Archetypes of the same NAICS are summed in kJ/hr (energy-weighted, not a flat average).
 """
-import argparse, glob, json, os, re, sys
+import argparse, os, re, sys
 import pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
