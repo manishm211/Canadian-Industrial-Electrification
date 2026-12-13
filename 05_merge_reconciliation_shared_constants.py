@@ -332,10 +332,11 @@ for _prefix in ("NG_Boiler_LCOH_CAD_", "Electrode_Boiler_LCOH_CAD_"):
 # ── Stage 3d: Scenario/year-specific LCOH columns (real 2025 CAD) ────────────
 # The _final columns above use BASE_YEAR (2023) prices and are used by Stage 5
 # figures and Stage 11 cross-country comparison.  Here we add per-scenario,
-# per-year LCOH columns using AEO-escalated prices (get_ca_fuel_price(): a
+# per-year LCOH columns using escalated prices (get_ca_fuel_price(): a
 # real CA_YEAR (2023)-observed CER level for Natural Gas/Electricity/Oil,
-# escalated by AEO 2026's fuel-specific growth ratio; a hardcoded
-# NRCan/EIA-SEDS 2025-CAD base, similarly AEO-escalated, for the other 6
+# escalated by a fuel-specific growth ratio (GCAM 6.0 NGFS for Natural
+# Gas/Electricity/Oil/Coal, US EIA AEO 2026 otherwise); a hardcoded
+# NRCan/EIA-SEDS 2025-CAD base, escalated the same way, for the other 6
 # TEMP_FUELS buckets — see get_ca_fuel_price()'s docstring in 03b) so the
 # LCOH output is directly comparable to Stage 8 MAC
 # outputs (which also use get_ca_fuel_price() for CA facilities, always in
@@ -346,8 +347,8 @@ for _prefix in ("NG_Boiler_LCOH_CAD_", "Electrode_Boiler_LCOH_CAD_"):
 # still uses the NG boiler cost curve for every facility regardless (see
 # calculate_ng_boiler_lcoh_cad() docstring / README "Known limitations").
 # AEO is otherwise the US-side price source (get_us_*_price functions,
-# 03a/03b_us_proxy_model_*.py) and is not used directly on the CA side
-# except as the escalation trajectory for those 6 non-CER-priced fuels.
+# 03a/03b_us_proxy_model_*.py) and is used on the CA side only as the
+# escalation ratio for the fuels GCAM does not cover (and for High_ZTC).
 #
 # Column naming: NG_Boiler_LCOH_CAD_GJ_{scenario}_{year}
 #                Electrode_Boiler_LCOH_CAD_GJ_{scenario}_{year}
@@ -496,7 +497,7 @@ all_ca_breakeven_df = pd.concat([ca_breakeven_df, matched_ca_breakeven_df], igno
 
 # Base year (2023) LCOH columns + scenario/year LCOH columns from Stage 3d.
 # The _final columns use BASE_YEAR (2023) prices; the scenario/year
-# columns use AEO-escalated prices (still real 2025 CAD) for comparison
+# columns use escalated prices (still real 2025 CAD) for comparison
 # with Stage 8 MAC.
 _scenario_lcoh_cols = sorted(
     [c for c in ghgrp.columns
