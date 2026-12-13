@@ -545,6 +545,25 @@ for _i, _t in enumerate([
     _wn.cell(1 + _i, 1, _t).font = _body
 _wn.column_dimensions["A"].width = 140
 
+# Contents sheet (first tab), matching every other multi-sheet results workbook.
+_contents_desc = {
+    "Heat by Province":              "Useful heat (PJ/yr) by province x subsector, by temperature tier, with boiler and process totals",
+    "Tier Detail":                   "Temperature tier, boiler and process useful heat per province x subsector",
+    "Fig06 Heat by Tier":            "Data behind Fig06_Heat_Demand_by_Temperature.png",
+    "Fig07 Heat by Subsector-Prov":  "Data behind Fig07_Heat_Demand_by_Subsector_and_Province.png",
+    "Notes":                         "Sources, units and scope of the heat-demand estimates",
+}
+_wc = _wbh.create_sheet("Contents", 0)
+for _j, _h in enumerate(["Sheet", "Description", "Rows", "Columns"], start=1):
+    _wc.cell(1, _j, _h).font = _bold
+for _i, _name in enumerate([n for n in _wbh.sheetnames if n != "Contents"], start=2):
+    _wc.cell(_i, 1, _name)
+    _wc.cell(_i, 2, _contents_desc.get(_name, ""))
+    _wc.cell(_i, 3, _wbh[_name].max_row)
+    _wc.cell(_i, 4, _wbh[_name].max_column)
+_wc.column_dimensions["A"].width, _wc.column_dimensions["B"].width = 34, 110
+_wc.freeze_panes = "A2"
+_wbh.active = 0
 _wbh.save(OUTPUT_DIR / "industrial_heat_demand_results.xlsx")
 print(f"  Saved: industrial_heat_demand_results.xlsx "
       f"(total useful heat {_hc['total_pj'].sum():.2f} PJ/yr across {len(_hc)} facilities)")
@@ -1212,15 +1231,16 @@ _n_removed_by_group = pd.DataFrame([
      "facility_rows_total": len(mac_df),
      "pct_removed": round(100 * _n_mac_outliers_province / max(len(mac_df), 1), 2)},
 ])
-with pd.ExcelWriter(OUTPUT_DIR / "mac_results.xlsx", engine="openpyxl") as xw:
-    standardize_province_labels(mac_df).to_excel(xw, sheet_name="Facility_MAC", index=False)
-    standardize_province_labels(sector_summary_filt).to_excel(xw, sheet_name="Sector_MAC", index=False)
-    standardize_province_labels(province_summary_filt).to_excel(xw, sheet_name="Province_MAC", index=False)
-    standardize_province_labels(sector_summary_raw).to_excel(xw, sheet_name="Sector_MAC_Raw", index=False)
-    standardize_province_labels(province_summary_raw).to_excel(xw, sheet_name="Province_MAC_Raw", index=False)
-    standardize_province_labels(quadrant_by_province).to_excel(xw, sheet_name="Quadrant_by_Province", index=False)
-    standardize_province_labels(quadrant_by_sector).to_excel(xw, sheet_name="Quadrant_by_Sector", index=False)
-    _n_removed_by_group.to_excel(xw, sheet_name="IQR_Filter_Summary", index=False)
+write_multisheet_workbook(OUTPUT_DIR / "mac_results.xlsx", [
+    ("Facility_MAC",         mac_df,               "Complete, unfiltered facility-level MAC table"),
+    ("Sector_MAC",           sector_summary_filt,  "IQR-filtered MAC by scenario x stage x sector (matches Fig08 and Fig11)"),
+    ("Province_MAC",         province_summary_filt, "IQR-filtered MAC by scenario x stage x province (matches Fig09 and Fig12)"),
+    ("Sector_MAC_Raw",       sector_summary_raw,   "Unfiltered sum(delta cost) / sum(delta emissions) by sector"),
+    ("Province_MAC_Raw",     province_summary_raw, "Unfiltered sum(delta cost) / sum(delta emissions) by province"),
+    ("Quadrant_by_Province", quadrant_by_province, "Facility cost/abatement quadrant counts by province"),
+    ("Quadrant_by_Sector",   quadrant_by_sector,   "Facility cost/abatement quadrant counts by sector"),
+    ("IQR_Filter_Summary",   _n_removed_by_group,  "Facility rows removed by the outlier (IQR) fence, by grouping"),
+])
 print("  Saved: mac_results.xlsx")
 print("    Sector_MAC / Province_MAC       = IQR-filtered, matches Fig08, Fig09, Fig11 and Fig12")
 print("    Sector_MAC_Raw / Province_MAC_Raw = unfiltered Σdelta_cost/Σdelta_em")
