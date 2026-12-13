@@ -210,7 +210,7 @@ Place these files in the directory you run the pipeline from (already available 
 
 | File | Source |
 |---|---|
-| `PDGES-GHGRP-GHGEmissionsSourcesGES-2022-Present.xlsx` | [ECCC GHGRP facility data](https://open.canada.ca/data/en/dataset/a8ba14b7-7f23-462a-bdbb-83b0ef629823) |
+| `PDGES-GHGRP-GHGEmissionsSourcesGES-2022-Present.xlsx` | [ECCC GHGRP facility data](https://open.canada.ca/data/en/dataset/a8ba14b7-7f23-462a-bdbb-83b0ef629823): stationary-combustion emissions and CO2 from biomass combustion (used to allocate wood waste and pulping liquor) |
 | `ghgp_data_2023.xlsx` | [US EPA GHGRP facility-level data](https://www.epa.gov/ghgreporting/data-sets) |
 | `emissions_by_unit_and_fuel_type_c_d_aa.xlsb` | US EPA GHGRP unit-level data (same source as above) |
 | `chp_installations.xlsx` | [DOE/ICF CHP Installation Database](https://www.onsite-energy-installations.ornl.gov/content/dl/xlsx/chp_installations.xlsx) |
@@ -221,7 +221,6 @@ Place these files in the directory you run the pipeline from (already available 
 | `agg_ab_e.xlsx`, `agg_bct_e.xlsx`, `agg_mb_e.xlsx`, `agg_on_e.xlsx`, `agg_qc_e.xlsx`, `agg_sk_e.xlsx` | Provincial energy-balance workbooks (Alberta, British Columbia, Manitoba, Ontario, Quebec, Saskatchewan): StatCan-derived, sector x fuel x year PJ tables. These are the reported-total source for the Canada-only facility-level fuel allocation (https://oee.nrcan.gc.ca/corporate/statistics/neud/dpa/menus/trends/comprehensive_tables/list.cfm) |
 | `NAICS_EndUse_TempSummary.xlsx` | NREL industrial process-heat temperature data (Generated from McMillan et al., NREL MTEU/IPHDC) (https://data.nlr.gov/submissions/118) |
 | `Macro_Indicators_Current.xlsx`, `Macro_Indicators_Global_Net_Zero.xlsx` | Canada Energy Regulator, *Canada's Energy Future* GDP by scenario, read for the Current Measures and Global Net-Zero baselines respectively (https://apps.cer-rec.gc.ca/ftrppndc/dflt.aspx?GoCTemplateCulture=en-CA) |
-| `Macro_Indicators_Lower_Scenario.xlsx` | Canada Energy Regulator, *Canada's Energy Future* GDP, Lower Scenario (2026-vintage) - kept for provenance only; not read at runtime |
 | `intensity_multiregion_2023_Current_AR6_kgco2e_per_kwh.csv`, `intensity_multiregion_2023_Global_Net_Zero_AR6_kgco2e_per_kwh.csv` | Provincial grid emission-intensity trajectories (Generated from CanGrid Project- https://github.com/Sleep-Group/CanGrid/tree/main) |
 | `electricity-generation-2023.csv`, `end-use-demand-2023.csv` | Canada Energy Regulator, *Canada's Energy Future* (https://apps.cer-rec.gc.ca/ftrppndc/dflt.aspx?GoCTemplateCulture=en-CA) |
 | `all_load_shapes_boiler.gzip`, `all_load_shapes_process_heat.gzip` | NREL industrial load-shape data (https://data.nlr.gov/submissions/118) |
@@ -279,7 +278,7 @@ If neither is set, Stage 12 prints a one-line warning and falls back to the
 unauthenticated tiles (watermark included) rather than failing the run.
 
 **The key is written into the generated HTML files.** Folium saves the full tile URL,
-including `?key=...`, inside each `outputs/Elec_Increase_Maps/*.html` file. Those files
+including `?key=...`, inside each `outputs/Fig30_Elec_Increase_Maps/*.html` file. Those files
 are not committed (`outputs/` is gitignored), but do not publish or share them if they
 were generated with your key; regenerate them without a key for sharing. The static PNG
 maps and the animated GIF are drawn with matplotlib and the province shapefile and contain
@@ -293,7 +292,7 @@ policy if you're generating a lot of maps). Note that Stamen's tile styles
 (Toner/Terrain/Watercolor) require their own free
 Stadia Maps account/key too - they're not a way to avoid this step, just a
 different key to manage. Swap the `tiles=`/`attr=` arguments in
-`build_folium_map()` (`10_bubble_maps_and_output_manifest_stage12.py`) to
+`build_folium_map()` (`12_bubble_maps_and_output_manifest.py`) to
 switch provider. Or, if you don't need the interactive HTML maps at all,
 you can comment out the Folium map-building calls in that same function and
 keep only the static PNG bubble maps, which don't depend on any tile
@@ -313,46 +312,110 @@ full result set.
 ## Key outputs
 
 All outputs are written to `./outputs`. The full list is printed at the end of
-each run (see `10_bubble_maps_and_output_manifest_stage12.py`). Main products:
+each run (see `12_bubble_maps_and_output_manifest.py`). Main products:
 
 | Stage | Outputs |
 |---|---|
-| 1-4b | `facility_matching_and_fuel_allocation.xlsx` (facility matching, CHP scope decisions, other emissions disentangled, fuel allocation, provincial reconciliation, NREL temperature-match log), `facility_fuel_and_heat_values.xlsx` (fuel and useful heat for every facility x fuel), `facility_breakeven_results.xlsx`, `Fig_Provincial_Reconciliation.png` |
-| 5 | `lcoh_results.xlsx` (facility-level LCOH plus the FigJ / FigJ2 values), `FigJ_LCOH_NGvsElectrode_Canada_Grid.png` (heat-weighted bars), `FigJ2_LCOH_Boxplot_by_Sector.png`, `fig2_breakeven_margin_heatmap.png` |
-| 6-7 | `electrification_and_fossil_fuel_results.xlsx` (electrification potential and fossil-fuel displaced/added), `industrial_heat_demand_results.xlsx`, `FigA_FF_Displaced_vs_Added.png`, `FigF_CA_Heat_Demand_by_Temperature.png`, `Fig_CA_Heat_Demand_by_Subsector_and_Province.png` |
-| 8 | `mac_results.xlsx`, `FigM1`, `FigM2` (aggregated MAC bars by subsector/province), `FigM3`, `FigM4` (MAC curves) |
-| 8b / 8c | `sensitivity_results.xlsx` (`Scen_*` scenario-bundle sheets, `OAT_*` one-at-a-time sheets), `FigS1`, `FigS2`, `FigS3` |
-| 8d | `price_model_and_trajectory_results.xlsx` (FigP data plus FigT trajectories), `FigP1`-`FigP6`, `FigT_Price_and_EF_Trajectories.png` |
-| 9 | `load_profile_results.xlsx`, `electricity_demand_and_peak_results.xlsx` (peak demand, FigL and FigA data), `Fig_PeakDemand_Canada.png`, `Fig_ElecIncrease_Combined.png`, `FigL_Electricity_Demand_vs_Increase_Province.png`, `FigLit_ElecTotal_vs_Literature.png` |
-| 10 / 11 | `us_native_results.xlsx` (all US-only results), `FigI`, `FigG`, `FigH` (Canada-vs-US comparison) |
-| 12 | `Elec_Increase_Maps/` (static PNG and interactive HTML maps), `FigMap_ElecIncrease_AllStages_AllSectors.gif` |
+| 1-4b | `facility_matching_and_fuel_allocation.xlsx` (facility matching, CHP scope decisions, other emissions disentangled, fuel allocation, provincial reconciliation, NREL temperature-match log), `facility_fuel_and_heat_values.xlsx` (fuel and useful heat for every facility x fuel), `facility_breakeven_results.xlsx`, `Fig01_Provincial_Fuel_Reconciliation.png` |
+| 5 | `lcoh_results.xlsx` (facility-level LCOH plus the Fig02 / Fig03 values), `Fig02_LCOH_NG_vs_Electrode_Boiler.png` (heat-weighted bars), `Fig03_LCOH_Boxplot_by_Subsector.png`, `Fig04_Breakeven_Margin_Heatmap.png` |
+| 6-7 | `electrification_and_fossil_fuel_results.xlsx` (electrification potential and fossil-fuel displaced/added), `industrial_heat_demand_results.xlsx`, `Fig05_Fossil_Fuel_Displaced_vs_Added.png`, `Fig06_Heat_Demand_by_Temperature.png`, `Fig07_Heat_Demand_by_Subsector_and_Province.png` |
+| 8 | `mac_results.xlsx`, `Fig08`, `Fig09` (aggregated MAC bars by subsector/province), `Fig11`, `Fig12` (MAC curves) |
+| 8b / 8c | `sensitivity_results.xlsx` (`Scen_*` scenario-bundle sheets, `OAT_*` one-at-a-time sheets), `Fig13`, `Fig14`, `Fig15` |
+| 8d | `price_model_and_trajectory_results.xlsx` (price-model data plus Fig10 trajectories), `Fig16`-`Fig21`, `Fig10_Price_and_EF_Trajectories.png` |
+| 9 | `load_profile_results.xlsx`, `electricity_demand_and_peak_results.xlsx` (peak demand, Fig24 and Fig05 data), `Fig22_Peak_Demand_Canada.png`, `Fig23_Electricity_Increase_Combined.png`, `Fig24_Electricity_Demand_vs_Increase_by_Province.png`, `Fig25_Electricity_Total_vs_Literature.png` |
+| 10 / 11 | `us_native_results.xlsx` (all US-only results), `Fig27`, `Fig28`, `Fig29` (Canada-vs-US comparison) |
+| 12 | `Fig30_Elec_Increase_Maps/` (static PNG and interactive HTML maps), `Fig30_Electricity_Increase_Map_AllStages_AllSectors.gif` |
 
 Related tables are grouped into one workbook per topic, and provinces are spelled the same way (full Title Case name, e.g. "British Columbia") in every workbook. Each workbook with several sheets opens on a `Contents` sheet that lists every sheet, what it holds and its size.
 
-**FigM1 / FigM2 whiskers.** Each whisker spans the facility-level 25th-75th percentile MAC of its group. The bar is the aggregate MAC (total cost / total abatement), which can lie outside that range when many facilities in the group have net emission increases (for example Alberta), because those facilities shrink the total abatement. Hatched bars mark groups with net emission increases.
+**Fig08 / Fig09 whiskers.** Each whisker spans the facility-level 25th-75th percentile MAC of its group. The bar is the aggregate MAC (total cost / total abatement), which can lie outside that range when many facilities in the group have net emission increases (for example Alberta), because those facilities shrink the total abatement. Hatched bars mark groups with net emission increases.
 
-**Weighting conventions.** Bars and aggregate values are boiler-heat-weighted (LCOH: total present-value cost / total present-value heat; MAC: Σcost/Σabatement). Boxes and whiskers show unweighted facility-level percentiles. FigJ bars and the FigP4a/FigJ2 diamonds are heat-weighted means (FigJ's whiskers are unweighted p25/p75 of the same 1.5×IQR-trimmed facilities); the unweighted mean is in the FigJ sheet of `lcoh_results.xlsx`.
+**Weighting conventions.** Bars and aggregate values are boiler-heat-weighted (LCOH: total present-value cost / total present-value heat; MAC: Σcost/Σabatement). Boxes and whiskers show unweighted facility-level percentiles. Fig02 bars and the Fig19a/Fig03 diamonds are heat-weighted means (Fig02's whiskers are unweighted p25/p75 of the same 1.5×IQR-trimmed facilities); the unweighted mean is in the Fig02 sheet of `lcoh_results.xlsx`.
+
+## Figure index
+
+Figures are numbered in the order the pipeline produces them. The previous names
+are listed so earlier drafts and notes can be matched to the current files.
+
+| Figure file | Previous name | Content |
+|---|---|---|
+| `Fig01_Provincial_Fuel_Reconciliation.png` | `Fig_Provincial_Reconciliation.png` | Provincial fuel-use reconciliation (reported vs calculated) |
+| `Fig02_LCOH_NG_vs_Electrode_Boiler.png` | `FigJ_LCOH_NGvsElectrode_Canada_Grid.png` | LCOH, natural-gas boiler vs electrode boiler (heat-weighted bars) |
+| `Fig03_LCOH_Boxplot_by_Subsector.png` | `FigJ2_LCOH_Boxplot_by_Sector.png` | LCOH boxplots by subsector (facility-level spread) |
+| `Fig04_Breakeven_Margin_Heatmap.png` | `fig2_breakeven_margin_heatmap.png` | Breakeven grid-EF margin heatmap by province and year |
+| `Fig05_Fossil_Fuel_Displaced_vs_Added.png` | `FigA_FF_Displaced_vs_Added.png` | Fossil fuel displaced vs added by province |
+| `Fig06_Heat_Demand_by_Temperature.png` | `FigF_CA_Heat_Demand_by_Temperature.png` | Canadian heat demand by temperature tier |
+| `Fig07_Heat_Demand_by_Subsector_and_Province.png` | `Fig_CA_Heat_Demand_by_Subsector_and_Province.png` | Canadian heat demand by subsector and province |
+| `Fig08_MAC_by_Subsector.png` | `FigM1_MAC_by_Subsector.png` | MAC by subsector (aggregated bars, facility P25-P75 whiskers) |
+| `Fig09_MAC_by_Province.png` | `FigM2_MAC_by_Province.png` | MAC by province (aggregated bars, facility P25-P75 whiskers) |
+| `Fig10_Price_and_EF_Trajectories.png` | `FigT_Price_and_EF_Trajectories.png` | Price and grid emission-factor trajectories |
+| `Fig11_MAC_Curve_by_Subsector.png` | `FigM3_MAC_Curve_Sector.png` | MAC curve by subsector |
+| `Fig12_MAC_Curve_by_Province.png` | `FigM4_MAC_Curve_Province.png` | MAC curve by province |
+| `Fig13_Scenario_Sensitivity_MAC_by_Stage.png` | `FigS1_Scenario_Sensitivity_MAC_by_Stage.png` | Scenario-bundle sensitivity of MAC by stage |
+| `Fig14_Scenario_Sensitivity_MAC_Boxplot.png` | `FigS2_Scenario_Sensitivity_MAC_Boxplot.png` | Scenario-bundle sensitivity, facility-level MAC boxplots |
+| `Fig15_OAT_Sensitivity_MAC_Tornado.png` | `FigS3_OAT_Sensitivity_MAC_Boxplot.png` | One-at-a-time sensitivity (tornado) |
+| `Fig16_Price_Model_Comparison.png` | `FigP1_Price_Model_Comparison.png` | Price-model comparison: price trajectories |
+| `Fig17_ElecNG_Price_Ratio_by_Model.png` | `FigP2_ElecNG_Ratio_by_Model.png` | Price-model comparison: electricity-to-gas price ratio |
+| `Fig18_MAC_by_Price_Model.png` | `FigP3_MAC_by_PriceModel.png` | Price-model comparison: MAC by province |
+| `Fig19a_LCOH_NG_Boiler_by_Price_Model.png` | `FigP4a_LCOH_NGBoiler_by_PriceModel.png` | Price-model comparison: NG-boiler LCOH |
+| `Fig19b_LCOH_Electrode_Boiler_by_Price_Model.png` | `FigP4b_LCOH_Electrode_by_PriceModel.png` | Price-model comparison: electrode-boiler LCOH |
+| `Fig20_MAC_vs_ElecNG_Price_Ratio.png` | `FigP5_MAC_vs_ElecNGRatio.png` | MAC vs electricity-to-gas price ratio |
+| `Fig21_ElecFossil_Price_Gap_by_Province.png` | `FigP6_ElecFossil_PriceGap_by_Province.png` | Electricity minus fossil-fuel price gap by province |
+| `Fig22_Peak_Demand_Canada.png` | `Fig_PeakDemand_Canada.png` | Peak electricity demand increase, Canada |
+| `Fig23_Electricity_Increase_Combined.png` | `Fig_ElecIncrease_Combined.png` | Electricity demand increase, combined |
+| `Fig24_Electricity_Demand_vs_Increase_by_Province.png` | `FigL_Electricity_Demand_vs_Increase_Province.png` | Baseline provincial electricity demand vs electrification increase |
+| `Fig25_Electricity_Total_vs_Literature.png` | `FigLit_ElecTotal_vs_Literature.png` | Total industrial electricity demand vs literature |
+| `Fig26_Load_Profile_by_Day_of_Week.png` | `Fig_LoadProfile_DayOfWeek.png` | Load profile by day of week |
+| `Fig27_LCOH_Context_All.png` | `FigI_LCOH_Context_All.png` | LCOH context, Canada and US |
+| `Fig28_Electrification_Potential_CA_vs_US.png` | `FigG_Electrification_Potential_CA_vs_US.png` | Electrification potential, Canada vs US |
+| `Fig29_MAC_US_by_Region.png` | `FigH_MAC_US_by_Region.png` | US MAC by region |
+| `Fig30_Electricity_Increase_Map_AllStages_AllSectors.gif` | `FigMap_ElecIncrease_AllStages_AllSectors.gif` | Electricity increase maps (animation; static and interactive maps in `Fig30_Elec_Increase_Maps/`) |
 
 ## Repository structure
 
+The pipeline files are numbered in the order `main.py` runs them. The
+"Analysis stage" column gives the stage labels used in the console output and in
+code comments (several files cover more than one stage).
+
+| File | Analysis stage | What it does |
+|---|---|---|
+| `main.py` | - | entry point: runs the 14 pipeline files below in order |
+| `01_setup_constants_and_price_lookups.py` | setup | constants, emission factors, price tables, scope |
+| `02_data_loading_and_ca_us_matching.py` | 1, 1b-1d | load CA/US GHGRP data, CHP scope decisions, CA-US matching |
+| `03a_us_proxy_model_functions.py` | 2 | US-proxy model: temperature split, boiler/process split, LCOH functions |
+| `03b_us_proxy_model_pricing_execution.py` | 2, 2d | US-proxy model: pricing, LCOH and breakeven execution |
+| `04_canada_only_model.py` | 3, 3b-3d | Canada-only fuel allocation for unmatched facilities, temperature split |
+| `05_merge_reconciliation_shared_constants.py` | 4, 4b | merge US-proxy + Canada-only results, scenario/year LCOH, provincial reconciliation, fuel/heat workbooks |
+| `06_lcoh_and_fossil_fuel_figures.py` | 5, 6 | LCOH figures, breakeven-margin heatmap, fossil-fuel displaced vs added |
+| `07_electrification_and_mac.py` | 7, 8 | electrification potential, heat-demand figures and workbook, marginal abatement cost |
+| `08_scenario_sensitivity_analysis.py` | 8b, 8c | scenario bundles (Optimistic/Pessimistic) and one-at-a-time sensitivity |
+| `09_price_model_comparison_analysis.py` | 8d | price-model comparison (GCAM vs. AEO vs. CER) |
+| `10a_load_profile_setup_naics_matching.py` | 9 | load-profile setup, NAICS / load-shape matching |
+| `10b_load_profile_peak_demand_output.py` | 9 | peak electricity demand, load-profile outputs and figures |
+| `11_us_native_and_comparison.py` | 10, 11 | US-native analysis and Canada-vs-US comparison |
+| `12_bubble_maps_and_output_manifest.py` | 12 | bubble maps and the output manifest |
+| `archetype_derivation/` | - | ISAL archetype run and end-use/temperature shares (see its README) |
+
+## Citation
+
+If you use this code or its results, please cite this repository, the paper
+describing the methodology (once published), and the two sources the method is
+built on (listed at the top of this file).
+
+```bibtex
+@software{canadian_industrial_electrification,
+  author  = {<author names>},
+  title   = {Canadian Industrial Heat Electrification Analysis},
+  year    = {<year>},
+  url     = {https://github.com/manishm211/Canadian-Industrial-Electrification},
+  note    = {Version <tag or commit>}
+}
 ```
-main.py                                          entry point - runs all 14 stage files in order
-01_setup_constants_and_price_lookups.py          constants, emission factors, price tables, scope
-02_data_loading_and_ca_us_matching.py            load CA/US GHGRP data, CHP scope, CA-US matching
-03a_us_proxy_model_functions_stage2.py           US-proxy model: temperature/boiler-process split
-03b_us_proxy_model_pricing_execution_stage2.py   US-proxy model: LCOH, breakeven, execution
-04_canada_only_model_stage3.py                   Canada-only fuel allocation (unmatched facilities)
-05_merge_reconciliation_shared_constants.py      scenario/year LCOH, merge US-proxy + Canada-only, reconciliation
-06_lcoh_and_fossil_fuel_figures_stage5_6.py       LCOH, breakeven-margin and fossil-fuel-change figures
-07_electrification_and_mac_stage7_8.py           electrification potential, heat-demand figures and province x subsector heat workbook, marginal abatement cost
-11_scenario_sensitivity_analysis.py              Stage 8b/8c - scenario-bundle (Optimistic/Pessimistic) + one-at-a-time parameter sensitivity
-12_price_model_comparison_analysis.py            Stage 8d - price-model comparison (GCAM vs. AEO vs. CER), incl. MAC bar chart with facility-level error bars
-08a_load_profile_setup_naics_matching_stage9.py  load-profile setup, NAICS/load-shape matching
-08b_load_profile_peak_demand_output_stage9.py    peak electricity demand, load-profile output, baseline-vs-increase electricity demand figure
-09_us_native_and_comparison_stage10_11.py        US-native analysis, Canada-vs-US comparison
-10_bubble_maps_and_output_manifest_stage12.py    bubble maps, output manifest
-archetype_derivation/                            ISAL archetype run + end-use/temperature shares (see its README)
-```
+
+Replace the bracketed fields with the author list, year and release tag (or
+commit hash) of the version you used. Input datasets keep the licences and
+terms of their original publishers (CER, NRCan, EIA, US EPA, NREL, Statistics
+Canada); see "Required input data" for their sources.
 
 ## Methodology notes (detailed methodology available in the paper that will be published soon)
 
@@ -379,9 +442,15 @@ share of the cell's GHGRP emissions (allocation method `EmShare_AllFacilities`,
 US_Match_Status `EMISSION_ALLOCATED`; the original status is kept in
 `US_Match_Status_Original`). Set the constant to an empty set to restore
 US-proxy matching for all subsectors. These facilities are costed through the
-same Canada-only path as other unmatched facilities. Because reported
-emissions exclude biogenic CO2 from wood burning, emissions share is only a
-proxy for how much wood a facility burns.
+same Canada-only path as other unmatched facilities. Wood Waste and Pulping
+Liquor is allocated differently: reported stationary-combustion emissions
+exclude biogenic CO2, and ECCC reporting places CO2 from biomass burned for
+energy on the separate `EC_CO2BiomassCombustion` line. Each facility's biomass
+CO2 for `CA_YEAR` is therefore attached as `bio_co2_t`, and the provincial wood
+and liquor PJ is distributed in proportion to it (allocation method
+`EmShare_BioCO2`). The provincial total is unchanged. Cells with provincial
+wood and liquor PJ but no reported biomass CO2 fall back to the GHGRP emissions
+share (`EmShare_AllFacilities_FallbackNoBioCO2`).
 
 **Biogenic CO2.** Marginal abatement cost counts all fuel CO2e displaced by
 electrification, including biogenic CO2 from wood waste and pulping liquor
@@ -420,7 +489,7 @@ the numbers come from the ISAL `archetype_*.py` models, run with
   NAICS is carved out of the facility's fuel first (the 2035 Initiative also
   excludes CHP on the supply side, from GHGRP unit types and the ORNL/DOE CHP
   database), and the archetype split describes the remaining fuel.
-  `ARCHETYPE_APPLY_NREL_CHP` in `03a_us_proxy_model_functions_stage2.py` turns
+  `ARCHETYPE_APPLY_NREL_CHP` in `03a_us_proxy_model_functions.py` turns
   this carve-out off.
 - Archetype waste-heat flows are not credited against heat demand (waste-heat
   recovery is not part of the archetypes' baseline demand).
@@ -479,7 +548,7 @@ intensity) and "Global Net-Zero" (aggressive decarbonization towards 2050
 net-zero emissions future). A further Optimistic/Pessimistic sensitivity
 bundle (Stage 8b) recombines these two trajectories' fuel-price and
 grid-EF/GDP components independently rather than reusing either baseline's
-full pairing — see `11_scenario_sensitivity_analysis.py`'s module docstring
+full pairing — see `08_scenario_sensitivity_analysis.py`'s module docstring
 for the full rationale.
 
 **Fossil-fuel cost baseline.** The fossil-fuel cost baseline used in
@@ -510,7 +579,7 @@ This is the only CER price file `get_ca_fuel_price()` reads, and only for
 that one historical row, never a forecast — a companion
 `End_-_Use_Prices_Global_Net_Zero.xlsx` file is also loaded at import time
 but is not used by `get_ca_fuel_price()`, only by the Stage 8d price-model
-comparison (`12_price_model_comparison_analysis.py`), which reads CER's own
+comparison (`09_price_model_comparison_analysis.py`), which reads CER's own
 full multi-year forecast from both files directly rather than going
 through `get_ca_fuel_price()`. Everywhere else in the pipeline, that
 CA_YEAR base level is escalated forward using a fuel-specific growth
@@ -523,7 +592,7 @@ Net-Zero) under the Current/Global Net-Zero scenarios; every other
 below) High_ZTC scenario, fall back to a US EIA AEO 2026 growth ratio
 (`_aeo_fuel_ratio()`) instead, since GCAM has no Canada-native series for
 them. See `get_ca_fuel_price()`'s own docstring in
-`03b_us_proxy_model_pricing_execution_stage2.py` for the full
+`03b_us_proxy_model_pricing_execution.py` for the full
 GCAM-vs-AEO fuel list and why the two price models embed a materially
 different carbon-price signal under Global Net-Zero. Still Gas & Petroleum Coke is priced
 as Natural Gas (same base price and trajectory), since refinery still gas
@@ -542,13 +611,13 @@ provenance); the other 2 (Coke & Coke Oven
 Gas, Wood Waste & Pulping Liquor) and Other2 have no AEO Industrial-sector
 row of their own, so AEO's own Natural Gas trajectory is used as their best
 available proxy (`_AEO_FALLBACK_FUELS`,
-`03a_us_proxy_model_functions_stage2.py`).
+`03a_us_proxy_model_functions.py`).
 
 Two of this pipeline's three price scenarios (Current Measures = AEO's
 Counterfactual Baseline/CB2026, Global Net-Zero = AEO's Low Zero-Carbon
 Technology Cost/LOWZTC) are grown from that SAME CA_YEAR CER level using a
 different AEO scenario's ratio — see `_ca_price_scenario_key()` in
-`03b_us_proxy_model_pricing_execution_stage2.py`. A third AEO ratio (High
+`03b_us_proxy_model_pricing_execution.py`. A third AEO ratio (High
 Zero-Carbon Technology Cost/HIGHZTC, `scenario="High_ZTC"`) is implemented
 in the same function and available for use, but no current stage's
 scenario bundle calls it. The Stage 8b Optimistic/Pessimistic bundles
@@ -557,7 +626,7 @@ a third price path: Optimistic prices fuel under Current Measures'
 trajectory while its grid-EF/GDP trajectory follows Global Net-Zero;
 Pessimistic prices fuel under Global Net-Zero's trajectory while its
 grid-EF/GDP trajectory follows Current Measures — see the module docstring
-in `11_scenario_sensitivity_analysis.py` for the full rationale.
+in `08_scenario_sensitivity_analysis.py` for the full rationale.
 
 Note: AEO's Henry Hub Natural Gas price is a wholesale spot price and its
 Electricity price is an economy-wide blended average (not Canadian, not
@@ -584,8 +653,8 @@ the code:
   which is flagged in the reconciliation log rather than silently dropped.
 - In the emission-allocated subsectors (Pulp and Paper, Iron and Steel),
   facility fuel is proportional to reported GHGRP emissions within each
-  province and fuel by construction. Reported emissions exclude biogenic CO2,
-  so wood-fuel use in particular is only roughly proportional to emissions.
+  province and fuel by construction, except Wood Waste and Pulping Liquor,
+  which is proportional to reported biomass CO2 (`bio_co2_t`).
   These facility-level fuel values reconcile to provincial totals but are not
   facility estimates. They also carry no US-proxy unit-level detail, so the
   US-proxy comparison and breakeven analyses cover the other subsectors only.
