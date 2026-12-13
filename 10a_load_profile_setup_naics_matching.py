@@ -506,10 +506,10 @@ print("✓ Stage 9 complete.")
 # Outputs (written in 10b_load_profile_peak_demand_output.py)
 # --------------------------------------------------------------------
 #   electricity_demand_and_peak_results.xlsx
-#   Fig_PeakDemand_Province.png
 #   Fig22_Peak_Demand_Canada.png
 #   Fig23_Electricity_Increase_Combined.png
-#   Fig25_ElecIncrease_vs_Literature.png
+#   Fig24_Electricity_Demand_vs_Increase_by_Province.png
+#   Fig25_Electricity_Total_vs_Literature.png
 #   Fig26_Load_Profile_by_Day_of_Week.png
 # ── colour palette ─────────────────────────────────────────────────────────
 STAGE_COLORS = {1: "#2196F3", 2: "#FF9800", 3: "#4CAF50"}
