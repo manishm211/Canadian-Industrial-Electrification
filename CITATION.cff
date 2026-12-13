@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata below."
+title: "Canadian Industrial Electrification"
+type: software
+authors:
+  - family-names: Mosalpuri
+    given-names: Manish
+  - family-names: Sleep
+    given-names: Sylvia
+repository-code: "https://github.com/manishm211/Canadian-Industrial-Electrification"
