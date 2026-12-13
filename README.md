@@ -214,7 +214,7 @@ Place these files in the directory you run the pipeline from (already available 
 | `ghgp_data_2023.xlsx` | [US EPA GHGRP facility-level data](https://www.epa.gov/ghgreporting/data-sets) |
 | `emissions_by_unit_and_fuel_type_c_d_aa.xlsb` | US EPA GHGRP unit-level data (same source as above) |
 | `chp_installations.xlsx` | [DOE/ICF CHP Installation Database](https://www.onsite-energy-installations.ornl.gov/content/dl/xlsx/chp_installations.xlsx) |
-| `End_-_Use_Prices_Current.xlsx` | Canada Energy Regulator, *Canada's Energy Future 2026*, Industrial "End-Use Prices" appendix (2025-real C$/GJ, by province) - used ONLY for its CA_YEAR (2023) row, a real observed price, NOT a forecast (https://apps.cer-rec.gc.ca/ftrppndc/dflt.aspx?GoCTemplateCulture=en-CA) |
+| `End_-_Use_Prices_Current.xlsx` | Canada Energy Regulator, *Canada's Energy Future 2023*, Industrial "End-Use Prices" appendix (C$/GJ, by province) - used ONLY for its CA_YEAR (2023) row, a real observed price, NOT a forecast (https://apps.cer-rec.gc.ca/ftrppndc/dflt.aspx?GoCTemplateCulture=en-CA) |
 | `Table_1__Total_Energy_Supply_Disposition_and_Price_Summary.csv` | US EIA Annual Energy Outlook 2026 (https://www.eia.gov/outlooks/aeo/data/browser/#/?id=1-AEO2026&region=0-0&cases=cb2026~lowZTC&start=2025&end=2050&f=A&sourcekey=0) |
 | `Table_3__Energy_Prices_by_Sector_and_Source.csv` | US EIA Annual Energy Outlook 2026 (https://www.eia.gov/outlooks/aeo/data/browser/#/?id=3-AEO2026&region=1-0&cases=cb2026~lowZTC&start=2025&end=2050&f=A&sourcekey=0) |
 | `energy-mapping-canada.xlsx` | NRCan sub-process fossil fuel mapping (https://open.canada.ca/data/en/dataset/a9409f3b-e00e-4b95-bc33-510ad8eb25d2) |
@@ -394,25 +394,27 @@ code comments (several files cover more than one stage).
 | `10b_load_profile_peak_demand_output.py` | 9 | peak electricity demand, load-profile outputs and figures |
 | `11_us_native_and_comparison.py` | 10, 11 | US-native analysis and Canada-vs-US comparison |
 | `12_bubble_maps_and_output_manifest.py` | 12 | bubble maps and the output manifest |
+| `CITATION.cff` | - | citation metadata (GitHub "Cite this repository") |
 | `archetype_derivation/` | - | ISAL archetype run and end-use/temperature shares (see its README) |
 
 ## Citation
 
 If you use this code or its results, please cite this repository, the paper
 describing the methodology (once published), and the two sources the method is
-built on (listed at the top of this file).
+built on (listed at the top of this file). GitHub's "Cite this repository"
+button reads the same information from `CITATION.cff`.
 
 ```bibtex
-@software{canadian_industrial_electrification,
-  author  = {Manish Mosalpuri, Sylvia Sleep},
+@software{mosalpuri_canadian_industrial_electrification_2026,
+  author  = {Mosalpuri, Manish and Sleep, Sylvia},
   title   = {Canadian Industrial Electrification},
   year    = {2026},
   url     = {https://github.com/manishm211/Canadian-Industrial-Electrification},
 }
 ```
 
-Replace the bracketed fields with the author list, year and release tag (or
-commit hash) of the version you used. Input datasets keep the licences and
+If you use a specific version, add its release tag or commit hash (for example
+`version = {<tag or commit hash>}`). Input datasets keep the licences and
 terms of their original publishers (CER, NRCan, EIA, US EPA, NREL, Statistics
 Canada); see "Required input data" for their sources.
 
