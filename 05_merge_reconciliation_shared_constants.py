@@ -23,7 +23,7 @@ into the same namespace.
 # ═════════════════════════════════════════════════════════════════════════
 # AUTO-CHAIN — makes this file independently runnable.
 #
-# Executes only the immediate predecessor ('04_canada_only_model_stage3.py') via exec(), directly
+# Executes only the immediate predecessor ('04_canada_only_model.py') via exec(), directly
 # into THIS module's globals() dict (not runpy.run_path, which would build a
 # separate globals dict per stage — that breaks any function defined in an
 # earlier stage that reads a name only assigned in a later one, e.g.
@@ -38,7 +38,7 @@ into the same namespace.
 import pathlib as _pathlib
 
 _STAGE_DIR = _pathlib.Path(__file__).resolve().parent
-_PREV_STAGE = _STAGE_DIR / '04_canada_only_model_stage3.py'
+_PREV_STAGE = _STAGE_DIR / '04_canada_only_model.py'
 
 _REQUIRED_NAMES = [
     'ANALYSIS_YEARS_CA',
@@ -118,7 +118,7 @@ _missing = [] if _RUNNING_UNDER_PIPELINE else [n for n in _REQUIRED_NAMES if n n
 if _missing:
     raise ImportError(
         f"Auto-chain for 05_merge_reconciliation_shared_constants.py did not produce required name(s): {_missing}. "
-        f"Check 04_canada_only_model_stage3.py and its ancestors."
+        f"Check 04_canada_only_model.py and its ancestors."
     )
 del _missing
 # ═════════════════════════════════════════════════════════════════════════
@@ -312,7 +312,7 @@ def gdp_scale(gdp_series, base_year, target_year):
         return 1.0
     return float(gdp_series.loc[target_year]) / float(gdp_series.loc[base_year])
 
-# Fuel EF helper for Stage 8. Defined in 04_canada_only_model_stage3.py,
+# Fuel EF helper for Stage 8. Defined in 04_canada_only_model.py,
 # right after _get_ng_ef_for_province_s3(), because compute_blended_wef_eta_ca()
 # (Stage 3/4 breakeven, called before this point in the pipeline) already
 # needs it. See the NOTE there for details. Still available here under the
@@ -351,7 +351,7 @@ for _prefix in ("NG_Boiler_LCOH_CAD_", "Electrode_Boiler_LCOH_CAD_"):
 #
 # Column naming: NG_Boiler_LCOH_CAD_GJ_{scenario}_{year}
 #                Electrode_Boiler_LCOH_CAD_GJ_{scenario}_{year}
-# Component columns (capital/fixed O&M/variable), needed for the FigJ-style
+# Component columns (capital/fixed O&M/variable), needed for the Fig02-style
 # stacked bar charts by year/scenario, are written for all three years
 # (2030/2040/2050) so the combined 3-year x 2-scenario LCOH grid figure
 # (Stage 5) has a full component breakdown at every panel:
@@ -511,7 +511,7 @@ out_cols = ["facility_id", prov_col, ca_naics_col, "Sector", "US_Match_Status",
             ] + _scenario_lcoh_cols
 out_cols = [c for c in out_cols if c in ghgrp.columns]
 # Written to lcoh_results.xlsx (sheet Facility_LCOH_Combined) in Stage 5,
-# alongside the FigJ / FigJ2 LCOH tables.
+# alongside the Fig02 / Fig03 LCOH tables.
 lcoh_facility_df = ghgrp[out_cols].copy()
 
 # ── NAICS boiler/process split reference sheet ───────────────────────────
@@ -585,7 +585,7 @@ alloc_report_cols = (
     ["facility_id", prov_col, ca_naics_col, "Sector",
      "US_Match_Status", "US_Facility_ID", "Stage3_Alloc_Method"]
     + [c for c in TEMP_FUELS if c in ghgrp.columns]
-    + [c for c in ghgrp.columns if c == "emissions_t"]
+    + [c for c in ghgrp.columns if c in ("emissions_t", "bio_co2_t")]
 )
 alloc_report_cols = [c for c in alloc_report_cols if c in ghgrp.columns]
 fuel_alloc_report_df = ghgrp[alloc_report_cols].copy()
@@ -790,7 +790,7 @@ print("\n" + "=" * 70); print("STAGE 4 - Merge US-proxy + CA-only results"); pri
 #   3. Compute absolute difference and % difference.
 #   4. Write the result to the Provincial_Fuel_Reconciliation sheet of
 #      facility_matching_and_fuel_allocation.xlsx and to
-#      Fig_Provincial_Reconciliation.png (one panel per province).
+#      Fig01_Provincial_Fuel_Reconciliation.png (one panel per province).
 #
 # NOTE: sizing_df["province"] is UPPERCASE; PROVINCE_FILES keys match.
 #       sizing_df["sector"]   is lowercase; TABLE_MAP keys are title-case
@@ -903,6 +903,14 @@ for _prov4b, _wb4b in _PROV4B_FILES.items():
                 _note4b += ("reported provincial total to reconcile against — Reported_PJ ")
                 _note4b += ("here may itself be incomplete/unavailable rather than the ")
                 _note4b += ("calculated total being wrong.")
+            elif _alloc_method4b == "EmShare_BioCO2":
+                _note4b = ("Emission-allocated subsector: wood waste and pulping liquor were "
+                           "distributed across the cell's facilities in proportion to each "
+                           "facility's reported biomass CO2 (bio_co2_t).")
+            elif _alloc_method4b == "EmShare_AllFacilities_FallbackNoBioCO2":
+                _note4b = ("Emission-allocated subsector: no facility in this cell reports biomass "
+                           "CO2, so wood waste and pulping liquor were distributed by the "
+                           "fossil-emissions share instead.")
             elif _alloc_method4b == "AllUnmatched_EmShare":
                 _note4b = ("EF-derived fuel use for Applicable facilities alone would have ")
                 _note4b += ("exceeded the remaining budget after US-matched facilities, so ")
@@ -957,7 +965,8 @@ write_multisheet_workbook(FACILITY_MATCHING_FILE, [
     ("Other_Emissions_Disentangled", other_em_df,
      "Stage 1d: 'other' emissions disentangled into fuel-specific emissions using US EPA emission factors"),
     ("Fuel_Allocation_Report", fuel_alloc_report_df,
-     "Per-facility fuel (PJ) allocated to each of the nine fossil-fuel categories, with the allocation method"),
+     "Per-facility fuel (PJ) allocated to each of the nine fuel categories (wood waste and pulping liquor keyed on "
+     "reported biomass CO2 in Pulp and Paper), with the allocation method, reported emissions and biomass CO2 (bio_co2_t)"),
     ("Provincial_Fuel_Reconciliation", recon4b_df,
      "Stage 4b: province x sector x fuel, reported vs calculated fuel (PJ) after facility allocation"),
     ("Stage3_Provincial_Recon", s3_recon_df,
@@ -1030,9 +1039,9 @@ if not recon4b_df.empty:
         axes4b[_ai2].set_visible(False)
 
     plt.tight_layout()
-    plt.savefig(OUTPUT_DIR / "Fig_Provincial_Reconciliation.png", dpi=300, bbox_inches="tight")
+    plt.savefig(OUTPUT_DIR / "Fig01_Provincial_Fuel_Reconciliation.png", dpi=300, bbox_inches="tight")
     plt.close()
-    print("  Saved: Fig_Provincial_Reconciliation.png")
+    print("  Saved: Fig01_Provincial_Fuel_Reconciliation.png")
 
     # ── Summary statistics ───────────────────────────────────────────────
     _nonzero4b = recon4b_df[recon4b_df["Reported_PJ"] != 0]
@@ -1048,7 +1057,7 @@ else:
 
 # NOTE: facilities whose implied capacity exceeds the largest commercially-
 # reported unit size (335 MMBtu/hr = 98,181.7 kW = MAX_UNIT_CAPACITY_KW,
-# 03a_us_proxy_model_functions_stage2.py) are not excluded here. All
+# 03a_us_proxy_model_functions.py) are not excluded here. All
 # capacity-based costing (_scale_cost(), used by Stage 3d LCOH above and by
 # Stage 8/Stage 10 MAC) models any equipment above that size as multiple
 # parallel units instead, keeping every facility in the analysis and
