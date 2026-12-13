@@ -139,6 +139,31 @@ ca_stat["naics_crosswalked"] = crosswalk_results.apply(lambda t: t[1])
 ca_stat["Sector"] = ca_stat["naics_original"].apply(map_sector)
 ca_stat = ca_stat[ca_stat["Sector"].isin(IN_SCOPE_SECTORS)].copy()
 
+# Biogenic CO2 from biomass combustion (EC_CO2BiomassCombustion), per facility.
+# Per ECCC technical guidance, CO2 from biomass burned for energy is reported
+# ONLY on this line (CH4/N2O go under stationary combustion), so it is the best
+# available facility-level key for how much wood waste / pulping liquor each
+# facility burns. Used in Stage 3 (04) to allocate the provincial "Wood Waste
+# and Pulping Liquor" PJ in EMISSION_ALLOCATED_SECTORS; the provincial total
+# itself is unchanged.
+_bio_col = next((c for c in ca_raw.columns if str(c).startswith("CO2 from biomass combustion")), None)
+if _bio_col is None:
+    print("  [WARNING] No 'CO2 from biomass combustion' column in CA GHGRP sheet; "
+          "wood/liquor allocation falls back to fossil emissions share.")
+    ca_stat["bio_co2_t"] = 0.0
+else:
+    _bio_by_fac = (ca_raw[ca_raw[em_src_col] == "EC_CO2BiomassCombustion"]
+                   .assign(_b=lambda d: _to_numeric(d[_bio_col]).fillna(0.0))
+                   .groupby(ca_id_col)["_b"].sum())
+    ca_stat["bio_co2_t"] = ca_stat[ca_id_col].map(_bio_by_fac).fillna(0.0)
+    _n_bio = int((ca_stat["bio_co2_t"] > 0).sum())
+    print(f"  Biomass CO2 attached: {_n_bio} in-scope facilities, "
+          f"{ca_stat['bio_co2_t'].sum()/1e6:.2f} Mt")
+    _orphan = set(_bio_by_fac[_bio_by_fac > 0].index) - set(ca_stat[ca_id_col])
+    if _orphan:
+        print(f"  [INFO] {len(_orphan)} facilities report biomass CO2 but are out of scope "
+              f"or have no stationary-combustion row (not attached).")
+
 # Attach lat/lon if available
 if lat_col:
     ca_stat["Latitude"]  = _to_numeric(ca_stat[lat_col])
