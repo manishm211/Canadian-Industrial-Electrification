@@ -334,42 +334,41 @@ Related tables are grouped into one workbook per topic, and provinces are spelle
 
 ## Figure index
 
-Figures are numbered in the order the pipeline produces them. The previous names
-are listed so earlier drafts and notes can be matched to the current files.
+Figures are numbered in the order the pipeline produces them.
 
-| Figure file | Previous name | Content |
-|---|---|---|
-| `Fig01_Provincial_Fuel_Reconciliation.png` | `Fig_Provincial_Reconciliation.png` | Provincial fuel-use reconciliation (reported vs calculated) |
-| `Fig02_LCOH_NG_vs_Electrode_Boiler.png` | `FigJ_LCOH_NGvsElectrode_Canada_Grid.png` | LCOH, natural-gas boiler vs electrode boiler (heat-weighted bars) |
-| `Fig03_LCOH_Boxplot_by_Subsector.png` | `FigJ2_LCOH_Boxplot_by_Sector.png` | LCOH boxplots by subsector (facility-level spread) |
-| `Fig04_Breakeven_Margin_Heatmap.png` | `fig2_breakeven_margin_heatmap.png` | Breakeven grid-EF margin heatmap by province and year |
-| `Fig05_Fossil_Fuel_Displaced_vs_Added.png` | `FigA_FF_Displaced_vs_Added.png` | Fossil fuel displaced vs added by province |
-| `Fig06_Heat_Demand_by_Temperature.png` | `FigF_CA_Heat_Demand_by_Temperature.png` | Canadian heat demand by temperature tier |
-| `Fig07_Heat_Demand_by_Subsector_and_Province.png` | `Fig_CA_Heat_Demand_by_Subsector_and_Province.png` | Canadian heat demand by subsector and province |
-| `Fig08_MAC_by_Subsector.png` | `FigM1_MAC_by_Subsector.png` | MAC by subsector (aggregated bars, facility P25-P75 whiskers) |
-| `Fig09_MAC_by_Province.png` | `FigM2_MAC_by_Province.png` | MAC by province (aggregated bars, facility P25-P75 whiskers) |
-| `Fig10_Price_and_EF_Trajectories.png` | `FigT_Price_and_EF_Trajectories.png` | Price and grid emission-factor trajectories |
-| `Fig11_MAC_Curve_by_Subsector.png` | `FigM3_MAC_Curve_Sector.png` | MAC curve by subsector |
-| `Fig12_MAC_Curve_by_Province.png` | `FigM4_MAC_Curve_Province.png` | MAC curve by province |
-| `Fig13_Scenario_Sensitivity_MAC_by_Stage.png` | `FigS1_Scenario_Sensitivity_MAC_by_Stage.png` | Scenario-bundle sensitivity of MAC by stage |
-| `Fig14_Scenario_Sensitivity_MAC_Boxplot.png` | `FigS2_Scenario_Sensitivity_MAC_Boxplot.png` | Scenario-bundle sensitivity, facility-level MAC boxplots |
-| `Fig15_OAT_Sensitivity_MAC_Tornado.png` | `FigS3_OAT_Sensitivity_MAC_Boxplot.png` | One-at-a-time sensitivity (tornado) |
-| `Fig16_Price_Model_Comparison.png` | `FigP1_Price_Model_Comparison.png` | Price-model comparison: price trajectories |
-| `Fig17_ElecNG_Price_Ratio_by_Model.png` | `FigP2_ElecNG_Ratio_by_Model.png` | Price-model comparison: electricity-to-gas price ratio |
-| `Fig18_MAC_by_Price_Model.png` | `FigP3_MAC_by_PriceModel.png` | Price-model comparison: MAC by province |
-| `Fig19a_LCOH_NG_Boiler_by_Price_Model.png` | `FigP4a_LCOH_NGBoiler_by_PriceModel.png` | Price-model comparison: NG-boiler LCOH |
-| `Fig19b_LCOH_Electrode_Boiler_by_Price_Model.png` | `FigP4b_LCOH_Electrode_by_PriceModel.png` | Price-model comparison: electrode-boiler LCOH |
-| `Fig20_MAC_vs_ElecNG_Price_Ratio.png` | `FigP5_MAC_vs_ElecNGRatio.png` | MAC vs electricity-to-gas price ratio |
-| `Fig21_ElecFossil_Price_Gap_by_Province.png` | `FigP6_ElecFossil_PriceGap_by_Province.png` | Electricity minus fossil-fuel price gap by province |
-| `Fig22_Peak_Demand_Canada.png` | `Fig_PeakDemand_Canada.png` | Peak electricity demand increase, Canada |
-| `Fig23_Electricity_Increase_Combined.png` | `Fig_ElecIncrease_Combined.png` | Electricity demand increase, combined |
-| `Fig24_Electricity_Demand_vs_Increase_by_Province.png` | `FigL_Electricity_Demand_vs_Increase_Province.png` | Baseline provincial electricity demand vs electrification increase |
-| `Fig25_Electricity_Total_vs_Literature.png` | `FigLit_ElecTotal_vs_Literature.png` | Total industrial electricity demand vs literature |
-| `Fig26_Load_Profile_by_Day_of_Week.png` | `Fig_LoadProfile_DayOfWeek.png` | Load profile by day of week |
-| `Fig27_LCOH_Context_All.png` | `FigI_LCOH_Context_All.png` | LCOH context, Canada and US |
-| `Fig28_Electrification_Potential_CA_vs_US.png` | `FigG_Electrification_Potential_CA_vs_US.png` | Electrification potential, Canada vs US |
-| `Fig29_MAC_US_by_Region.png` | `FigH_MAC_US_by_Region.png` | US MAC by region |
-| `Fig30_Electricity_Increase_Map_AllStages_AllSectors.gif` | `FigMap_ElecIncrease_AllStages_AllSectors.gif` | Electricity increase maps (animation; static and interactive maps in `Fig30_Elec_Increase_Maps/`) |
+| Figure file | Content |
+|---|---|
+| `Fig01_Provincial_Fuel_Reconciliation.png` | Provincial fuel-use reconciliation (reported vs calculated) |
+| `Fig02_LCOH_NG_vs_Electrode_Boiler.png` | LCOH, natural-gas boiler vs electrode boiler (heat-weighted bars) |
+| `Fig03_LCOH_Boxplot_by_Subsector.png` | LCOH boxplots by subsector (facility-level spread) |
+| `Fig04_Breakeven_Margin_Heatmap.png` | Breakeven grid-EF margin heatmap by province and year |
+| `Fig05_Fossil_Fuel_Displaced_vs_Added.png` | Fossil fuel displaced vs added by province |
+| `Fig06_Heat_Demand_by_Temperature.png` | Canadian heat demand by temperature tier |
+| `Fig07_Heat_Demand_by_Subsector_and_Province.png` | Canadian heat demand by subsector and province |
+| `Fig08_MAC_by_Subsector.png` | MAC by subsector (aggregated bars, facility P25-P75 whiskers) |
+| `Fig09_MAC_by_Province.png` | MAC by province (aggregated bars, facility P25-P75 whiskers) |
+| `Fig10_Price_and_EF_Trajectories.png` | Price and grid emission-factor trajectories |
+| `Fig11_MAC_Curve_by_Subsector.png` | MAC curve by subsector |
+| `Fig12_MAC_Curve_by_Province.png` | MAC curve by province |
+| `Fig13_Scenario_Sensitivity_MAC_by_Stage.png` | Scenario-bundle sensitivity of MAC by stage |
+| `Fig14_Scenario_Sensitivity_MAC_Boxplot.png` | Scenario-bundle sensitivity, facility-level MAC boxplots |
+| `Fig15_OAT_Sensitivity_MAC_Tornado.png` | One-at-a-time sensitivity (tornado) |
+| `Fig16_Price_Model_Comparison.png` | Price-model comparison: price trajectories |
+| `Fig17_ElecNG_Price_Ratio_by_Model.png` | Price-model comparison: electricity-to-gas price ratio |
+| `Fig18_MAC_by_Price_Model.png` | Price-model comparison: MAC by province |
+| `Fig19a_LCOH_NG_Boiler_by_Price_Model.png` | Price-model comparison: NG-boiler LCOH |
+| `Fig19b_LCOH_Electrode_Boiler_by_Price_Model.png` | Price-model comparison: electrode-boiler LCOH |
+| `Fig20_MAC_vs_ElecNG_Price_Ratio.png` | MAC vs electricity-to-gas price ratio |
+| `Fig21_ElecFossil_Price_Gap_by_Province.png` | Electricity minus fossil-fuel price gap by province |
+| `Fig22_Peak_Demand_Canada.png` | Peak electricity demand increase, Canada |
+| `Fig23_Electricity_Increase_Combined.png` | Electricity demand increase, combined |
+| `Fig24_Electricity_Demand_vs_Increase_by_Province.png` | Baseline provincial electricity demand vs electrification increase |
+| `Fig25_Electricity_Total_vs_Literature.png` | Total industrial electricity demand vs literature |
+| `Fig26_Load_Profile_by_Day_of_Week.png` | Load profile by day of week |
+| `Fig27_LCOH_Context_All.png` | LCOH context, Canada and US |
+| `Fig28_Electrification_Potential_CA_vs_US.png` | Electrification potential, Canada vs US |
+| `Fig29_MAC_US_by_Region.png` | US MAC by region |
+| `Fig30_Electricity_Increase_Map_AllStages_AllSectors.gif` | Electricity increase maps (animation; static and interactive maps in `Fig30_Elec_Increase_Maps/`) |
 
 ## Repository structure
 
