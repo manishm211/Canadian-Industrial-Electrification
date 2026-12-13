@@ -1,0 +1,8 @@
+# Normalise line endings so diffs are clean on Windows, macOS and Linux.
+* text=auto
+*.py text eol=lf
+*.md text eol=lf
+*.xlsx binary
+*.xlsb binary
+*.gzip binary
+*.png binary
