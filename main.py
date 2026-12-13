@@ -38,18 +38,18 @@ Files
 -----
   01_setup_constants_and_price_lookups.py
   02_data_loading_and_ca_us_matching.py
-  03a_us_proxy_model_functions_stage2.py
-  03b_us_proxy_model_pricing_execution_stage2.py
-  04_canada_only_model_stage3.py
+  03a_us_proxy_model_functions.py
+  03b_us_proxy_model_pricing_execution.py
+  04_canada_only_model.py
   05_merge_reconciliation_shared_constants.py
-  06_lcoh_and_fossil_fuel_figures_stage5_6.py
-  07_electrification_and_mac_stage7_8.py
-  11_scenario_sensitivity_analysis.py
-  12_price_model_comparison_analysis.py
-  08a_load_profile_setup_naics_matching_stage9.py
-  08b_load_profile_peak_demand_output_stage9.py
-  09_us_native_and_comparison_stage10_11.py
-  10_bubble_maps_and_output_manifest_stage12.py
+  06_lcoh_and_fossil_fuel_figures.py
+  07_electrification_and_mac.py
+  08_scenario_sensitivity_analysis.py
+  09_price_model_comparison_analysis.py
+  10a_load_profile_setup_naics_matching.py
+  10b_load_profile_peak_demand_output.py
+  11_us_native_and_comparison.py
+  12_bubble_maps_and_output_manifest.py
 """
 
 import sys
@@ -58,20 +58,20 @@ import pathlib
 
 # ── Stage file order ──────────────────────────────────────────────────────────
 PIPELINE = [
-    ("01_setup_constants_and_price_lookups.py",         "Setup — constants, price lookups, scope"),
-    ("02_data_loading_and_ca_us_matching.py",           "Stages 0–1d — data loading & CA/US matching"),
-    ("03a_us_proxy_model_functions_stage2.py",          "Stage 2 — US-proxy model functions"),
-    ("03b_us_proxy_model_pricing_execution_stage2.py",  "Stage 2 — US-proxy pricing & execution"),
-    ("04_canada_only_model_stage3.py",                  "Stage 3 — Canada-only model (a/b/c)"),
-    ("05_merge_reconciliation_shared_constants.py",     "Stages 3d/4/4b — merge & reconciliation"),
-    ("06_lcoh_and_fossil_fuel_figures_stage5_6.py",     "Stages 5/6 — LCOH & fossil-fuel figures"),
-    ("07_electrification_and_mac_stage7_8.py",          "Stages 7/8 — electrification & MAC"),
-    ("11_scenario_sensitivity_analysis.py",             "Stages 8b/8c — scenario-bundle sensitivity (Optimistic/Pessimistic) + one-at-a-time (OAT) parameter sensitivity"),
-    ("12_price_model_comparison_analysis.py",           "Stage 8d — price-model comparison (GCAM vs. AEO vs. CER)"),
-    ("08a_load_profile_setup_naics_matching_stage9.py", "Stage 9a — load-profile setup & NAICS matching"),
-    ("08b_load_profile_peak_demand_output_stage9.py",   "Stage 9b — peak demand & output"),
-    ("09_us_native_and_comparison_stage10_11.py",       "Stages 10/11 — US-native & comparison"),
-    ("10_bubble_maps_and_output_manifest_stage12.py",   "Stage 12 — bubble maps & output manifest"),
+    ("01_setup_constants_and_price_lookups.py",     "Setup — constants, price lookups, scope"),
+    ("02_data_loading_and_ca_us_matching.py",       "Stages 0–1d — data loading & CA/US matching"),
+    ("03a_us_proxy_model_functions.py",             "Stage 2 — US-proxy model functions"),
+    ("03b_us_proxy_model_pricing_execution.py",     "Stage 2 — US-proxy pricing & execution"),
+    ("04_canada_only_model.py",                     "Stage 3 — Canada-only model (a/b/c)"),
+    ("05_merge_reconciliation_shared_constants.py", "Stages 3d/4/4b — merge & reconciliation"),
+    ("06_lcoh_and_fossil_fuel_figures.py",          "Stages 5/6 — LCOH & fossil-fuel figures"),
+    ("07_electrification_and_mac.py",               "Stages 7/8 — electrification & MAC"),
+    ("08_scenario_sensitivity_analysis.py",         "Stages 8b/8c — scenario-bundle sensitivity (Optimistic/Pessimistic) + one-at-a-time (OAT) parameter sensitivity"),
+    ("09_price_model_comparison_analysis.py",       "Stage 8d — price-model comparison (GCAM vs. AEO vs. CER)"),
+    ("10a_load_profile_setup_naics_matching.py",    "Stage 9a — load-profile setup & NAICS matching"),
+    ("10b_load_profile_peak_demand_output.py",      "Stage 9b — peak demand & output"),
+    ("11_us_native_and_comparison.py",              "Stages 10/11 — US-native & comparison"),
+    ("12_bubble_maps_and_output_manifest.py",       "Stage 12 — bubble maps & output manifest"),
 ]
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
