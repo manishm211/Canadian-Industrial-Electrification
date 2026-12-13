@@ -1,5 +1,5 @@
 """
-04_canada_only_model_stage3.py
+04_canada_only_model.py
 
 STAGE 3 / 3c — Canada-only model for facilities that did NOT match a US proxy:
 provincial-reconciled fuel allocation against ECCC energy-balance workbooks, plus
@@ -18,7 +18,7 @@ into the same namespace.
 # ═════════════════════════════════════════════════════════════════════════
 # AUTO-CHAIN — makes this file independently runnable.
 #
-# Executes only the immediate predecessor ('03b_us_proxy_model_pricing_execution_stage2.py') via exec(), directly
+# Executes only the immediate predecessor ('03b_us_proxy_model_pricing_execution.py') via exec(), directly
 # into THIS module's globals() dict (not runpy.run_path, which would build a
 # separate globals dict per stage — that breaks any function defined in an
 # earlier stage that reads a name only assigned in a later one, e.g.
@@ -33,7 +33,7 @@ into the same namespace.
 import pathlib as _pathlib
 
 _STAGE_DIR = _pathlib.Path(__file__).resolve().parent
-_PREV_STAGE = _STAGE_DIR / '03b_us_proxy_model_pricing_execution_stage2.py'
+_PREV_STAGE = _STAGE_DIR / '03b_us_proxy_model_pricing_execution.py'
 
 _REQUIRED_NAMES = [
     'ANALYSIS_YEARS_CA',
@@ -112,8 +112,8 @@ elif not all(_n in globals() for _n in _REQUIRED_NAMES):
 _missing = [] if _RUNNING_UNDER_PIPELINE else [n for n in _REQUIRED_NAMES if n not in globals()]
 if _missing:
     raise ImportError(
-        f"Auto-chain for 04_canada_only_model_stage3.py did not produce required name(s): {_missing}. "
-        f"Check 03b_us_proxy_model_pricing_execution_stage2.py and its ancestors."
+        f"Auto-chain for 04_canada_only_model.py did not produce required name(s): {_missing}. "
+        f"Check 03b_us_proxy_model_pricing_execution.py and its ancestors."
     )
 del _missing
 # ═════════════════════════════════════════════════════════════════════════
@@ -169,8 +169,9 @@ unmatched_mask = ~ghgrp["is_us_matched"]
 # Subsectors in EMISSION_ALLOCATED_SECTORS (Pulp and Paper, Iron and Steel) are
 # handled first and separately: every facility in the cell, whether or not it
 # has a US match, receives each fuel's provincial reported PJ in proportion to
-# its share of the cell's emissions (method "EmShare_AllFacilities"). The
-# cases below apply to all other subsectors.
+# its share of the cell's emissions (method "EmShare_AllFacilities"); Wood Waste
+# and Pulping Liquor is instead keyed on reported biomass CO2 ("EmShare_BioCO2").
+# The cases below apply to all other subsectors.
 #
 # For each (province × sector × fuel) cell we:
 #
@@ -223,6 +224,16 @@ unmatched_mask = ~ghgrp["is_us_matched"]
 #   "AllUnmatched_EmShare"                     – Subcase C2 (Applicable EF over-runs)
 #   "Zero_no_budget"                           – Case B (US-matched ≥ reported)
 #   "Distribution_no_workbook"                 – Case A (workbook missing)
+#   "EmShare_AllFacilities"                    – emission-allocated subsectors
+#                                                 (Pulp and Paper, Iron and Steel):
+#                                                 provincial PJ split by emission share
+#   "EmShare_BioCO2"                           – same subsectors, Wood Waste and
+#                                                 Pulping Liquor only: split by each
+#                                                 facility's reported biomass CO2
+#                                                 (bio_co2_t)
+#   "EmShare_AllFacilities_FallbackNoBioCO2"   – wood/liquor in a cell where no
+#                                                 facility reports biomass CO2:
+#                                                 falls back to emission share
 # ─────────────────────────────────────────────────────────────────────────────
 
 APPLICABLE_COL = "Emission Factors / Coefficients d'\u00e9mission"
@@ -331,8 +342,8 @@ def _read_sector_fuels_s3(workbook, sheet, sector_title=None):
 # loop allocates combustion emissions to individual facilities). Facility-
 # level electricity use has no equivalent in the GHGRP/US-proxy data, so
 # this province-level total is the only electricity baseline available in
-# this pipeline; it is used downstream (07_electrification_and_mac_stage7_8.py,
-# FigL) as the pre-electrification electricity demand to compare against the
+# this pipeline; it is used downstream (07_electrification_and_mac.py,
+# Fig24) as the pre-electrification electricity demand to compare against the
 # electrification-driven increase. Some (province, sector, year) cells report
 # electricity as "n.a." rather than a number; _read_sector_fuels_s3's
 # pd.to_numeric(..., errors="coerce") turns those into 0 for that cell, the
@@ -446,13 +457,27 @@ for prov_name, workbook in PROVINCE_FILES.items():
         # ── Emission-allocated subsectors ────────────────────────────────────
         # Every facility in the cell receives each fuel's provincial reported
         # PJ in proportion to its share of the cell's reported emissions (no
-        # US proxy, no Applicable-EF step).
+        # US proxy, no Applicable-EF step). Wood Waste and Pulping Liquor is
+        # keyed on each facility's reported biomass CO2 (bio_co2_t) instead.
         if sector_title in EMISSION_ALLOCATED_SECTORS and sector_fuels is not None:
+            _WOOD_FUEL = "Wood Waste and Pulping Liquor"
+            _bio_cell_t = (pd.to_numeric(ghgrp.loc[all_unmatched_idx, "bio_co2_t"], errors="coerce")
+                           .fillna(0).sum()
+                           if "bio_co2_t" in ghgrp.columns else 0.0)
             for fuel in TEMP_FUELS:
                 _rep_em = float(sector_fuels.get(fuel, 0.0) or 0.0)
+                if fuel == _WOOD_FUEL and _bio_cell_t > 0:
+                    # Wood/liquor CO2 is biogenic and absent from em_col, so
+                    # allocate by each facility's reported biomass CO2 instead.
+                    if _rep_em > 0:
+                        _distrib_by_em_share_s3(ghgrp, all_unmatched_idx, "bio_co2_t", fuel, _rep_em)
+                    stage3_method_log[(prov_name, sector_title, fuel)] = "EmShare_BioCO2"
+                    continue
                 if _rep_em > 0:
                     _distrib_by_em_share_s3(ghgrp, all_unmatched_idx, em_col, fuel, _rep_em)
-                stage3_method_log[(prov_name, sector_title, fuel)] = "EmShare_AllFacilities"
+                stage3_method_log[(prov_name, sector_title, fuel)] = (
+                    "EmShare_AllFacilities_FallbackNoBioCO2" if fuel == _WOOD_FUEL
+                    else "EmShare_AllFacilities")
             continue
 
         for fuel in TEMP_FUELS:
@@ -607,6 +632,9 @@ print("                  to non-Applicable facilities by GHGRP emissions share."
 print("    EmShare_AllFacilities")
 print("      Emission-allocated subsectors: every facility gets the provincial reported")
 print("                  fuel in proportion to its GHGRP emissions share (no US proxy).")
+print("    EmShare_BioCO2")
+print("      Emission-allocated subsectors, Wood Waste and Pulping Liquor: provincial")
+print("                  reported fuel in proportion to each facility's GHGRP biomass CO2.")
 print("    Applicable_EF_then_SelfEmShare")
 print("      Subcase C1: same as above, but no non-Applicable unmatched facilities")
 print("                  existed in the cell; leftover distributed back across the")
@@ -896,7 +924,7 @@ for idx, row in ghgrp[unmatched_mask].iterrows():
     sector = row["Sector"]
     shares_map = {f: None for f in TEMP_FUELS}
     # Archetype-covered NAICS (ARCHETYPE_TEMP_SHARES, built from ISAL's archetype_*.py
-    # CSV outputs -- see 03a_us_proxy_model_functions_stage2.py): the archetype split is
+    # CSV outputs -- see 03a_us_proxy_model_functions.py): the archetype split is
     # used for every fuel for the Low/Medium/High (boiler+process) split, and NRCan / NREL
     # tier splits / sector fallbacks are NOT consulted. The archetypes have no CHP, so NREL's
     # CHP share is carved out first (archetype_shares_with_chp). Keyed on naics_us like the
