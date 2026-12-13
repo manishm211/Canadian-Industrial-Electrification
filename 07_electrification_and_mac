@@ -1,12 +1,12 @@
 """
-07_electrification_and_mac_stage7_8.py
+07_electrification_and_mac.py
 
 STAGE 7 / 8 — Electrification potential by sector/province (writes
-electrification_and_fossil_fuel_results.xlsx; FigF Canadian heat demand by temperature
+electrification_and_fossil_fuel_results.xlsx; Fig06 Canadian heat demand by temperature
 tier), then marginal abatement cost
-(MAC) calculation and figures (FigM1-M4) by facility/scenario/stage; writes
-mac_results.xlsx. Also produces the Canadian heat-demand figures (FigF by
-temperature tier, FigF2 by subsector and province) and the province x subsector
+(MAC) calculation and figures (Fig08, Fig09, Fig11 and Fig12) by facility/scenario/stage; writes
+mac_results.xlsx. Also produces the Canadian heat-demand figures (Fig06 by
+temperature tier, Fig07 by subsector and province) and the province x subsector
 useful-heat workbook (industrial_heat_demand_results.xlsx).
 
 CORE LOGIC: compute_facility_mac(), which combines grid emission factors,
@@ -22,7 +22,7 @@ by automatically executing predecessor stages into the same namespace.
 # ═════════════════════════════════════════════════════════════════════════
 # AUTO-CHAIN — makes this file independently runnable.
 #
-# Executes only the immediate predecessor ('06_lcoh_and_fossil_fuel_figures_stage5_6.py') via exec(), directly
+# Executes only the immediate predecessor ('06_lcoh_and_fossil_fuel_figures.py') via exec(), directly
 # into THIS module's globals() dict (not runpy.run_path, which would build a
 # separate globals dict per stage — that breaks any function defined in an
 # earlier stage that reads a name only assigned in a later one, e.g.
@@ -37,7 +37,7 @@ by automatically executing predecessor stages into the same namespace.
 import pathlib as _pathlib
 
 _STAGE_DIR = _pathlib.Path(__file__).resolve().parent
-_PREV_STAGE = _STAGE_DIR / '06_lcoh_and_fossil_fuel_figures_stage5_6.py'
+_PREV_STAGE = _STAGE_DIR / '06_lcoh_and_fossil_fuel_figures.py'
 
 _REQUIRED_NAMES = [
     'BASE_YEAR',
@@ -116,8 +116,8 @@ elif not all(_n in globals() for _n in _REQUIRED_NAMES):
 _missing = [] if _RUNNING_UNDER_PIPELINE else [n for n in _REQUIRED_NAMES if n not in globals()]
 if _missing:
     raise ImportError(
-        f"Auto-chain for 07_electrification_and_mac_stage7_8.py did not produce required name(s): {_missing}. "
-        f"Check 06_lcoh_and_fossil_fuel_figures_stage5_6.py and its ancestors."
+        f"Auto-chain for 07_electrification_and_mac.py did not produce required name(s): {_missing}. "
+        f"Check 06_lcoh_and_fossil_fuel_figures.py and its ancestors."
     )
 del _missing
 # ═════════════════════════════════════════════════════════════════════════
@@ -286,7 +286,7 @@ write_multisheet_workbook(OUTPUT_DIR / "electrification_and_fossil_fuel_results.
 print("  Saved: electrification_and_fossil_fuel_results.xlsx")
 
 
-# ── FigF: Canadian sector heat demand by temperature tier ───────────────────
+# ── Fig06: Canadian sector heat demand by temperature tier ───────────────────
 # Stacked bar chart of USEFUL HEAT DEMAND (not fuel input) by temperature
 # tier, per subsector. Fuel input and heat demand differ by the fuel-to-
 # heat conversion efficiency of the equipment burning it, so summing
@@ -363,17 +363,17 @@ ax.grid(axis="y", alpha=0.3)
 ax.spines["top"].set_visible(False); ax.spines["right"].set_visible(False)
 ax.legend(frameon=True, edgecolor="black", facecolor="white", framealpha=1, loc="upper right")
 plt.tight_layout()
-plt.savefig(OUTPUT_DIR / "FigF_CA_Heat_Demand_by_Temperature.png", dpi=300, bbox_inches="tight")
+plt.savefig(OUTPUT_DIR / "Fig06_Heat_Demand_by_Temperature.png", dpi=300, bbox_inches="tight")
 plt.close()
-print("  Saved: FigF_CA_Heat_Demand_by_Temperature.png")
+print("  Saved: Fig06_Heat_Demand_by_Temperature.png")
 
-# ── FigF2: Canadian sector heat demand by province ───────────────────────────
-# Companion to FigF: same x-axis (subsectors, sorted by total), same facility
+# ── Fig07: Canadian sector heat demand by province ───────────────────────────
+# Companion to Fig06: same x-axis (subsectors, sorted by total), same facility
 # scope and the same per-facility useful-heat calculation (_figf_heat_pj_by_tier,
 # summed over Low/Medium/High), but each bar is stacked by PROVINCE instead of
 # temperature tier -- showing how each subsector's heat demand is distributed
-# across provinces. Bar totals therefore equal FigF's. Font sizes are inherited
-# from the plt.rcParams block at the top of Stage 5/6, as in FigF.
+# across provinces. Bar totals therefore equal Fig06's. Font sizes are inherited
+# from the plt.rcParams block at the top of Stage 5/6, as in Fig06.
 _figf2_scope = _figf_scope.copy()
 _figf2_scope["_prov_abbr"] = (_figf2_scope["province"].astype(str).str.upper()
                               .map(PROVINCE_TO_ABBR_BY_UPPER).fillna(_figf2_scope["province"]))
@@ -411,17 +411,17 @@ ax.grid(axis="y", alpha=0.3)
 ax.spines["top"].set_visible(False); ax.spines["right"].set_visible(False)
 ax.legend(frameon=True, edgecolor="black", facecolor="white", framealpha=1, loc="upper right")
 plt.tight_layout()
-plt.savefig(OUTPUT_DIR / "Fig_CA_Heat_Demand_by_Subsector_and_Province.png", dpi=300, bbox_inches="tight")
+plt.savefig(OUTPUT_DIR / "Fig07_Heat_Demand_by_Subsector_and_Province.png", dpi=300, bbox_inches="tight")
 plt.close()
-print("  Saved: Fig_CA_Heat_Demand_by_Subsector_and_Province.png")
+print("  Saved: Fig07_Heat_Demand_by_Subsector_and_Province.png")
 
 # ── Industrial heat-demand workbook ───────────────────────────────────────────
-# One workbook for the heat-demand tables: the FigF / FigF2 data tables plus the
+# One workbook for the heat-demand tables: the Fig06 / Fig07 data tables plus the
 # province x subsector useful-heat summary built here. Same heat-demand analysis
-# as FigF / FigF2 above, so it lives with them: total
+# as Fig06 / Fig07 above, so it lives with them: total
 # useful heat (boiler + process, Low/Medium/High tiers, PJ/yr) per province and
 # industrial subsector, from the SAME per-facility calculation (_figf2_tiers), so
-# the workbook, FigF and FigF2 always agree. Boiler_Useful_Heat_PJ is a subset of
+# the workbook, Fig06 and Fig07 always agree. Boiler_Useful_Heat_PJ is a subset of
 # that total, so process heat = total - boiler.
 from openpyxl import Workbook as _Workbook
 from openpyxl.styles import Alignment as _Align, Border as _Border, Font as _Font, PatternFill as _Fill, Side as _Side
@@ -516,10 +516,10 @@ for _j in range(3, 10):
 _w2.row_dimensions[1].height = 32
 _w2.freeze_panes = "C2"
 
-# FigF / FigF2 data tables, as plain data sheets (the same numbers the two
+# Fig06 / Fig07 data tables, as plain data sheets (the same numbers the two
 # figures plot).
-for _title, _df_sheet in [("FigF Heat by Tier", _figf_export),
-                          ("FigF2 Heat by Subsector-Prov", _figf2_export)]:
+for _title, _df_sheet in [("Fig06 Heat by Tier", _figf_export),
+                          ("Fig07 Heat by Subsector-Prov", _figf2_export)]:
     _wd = _wbh.create_sheet(_title)
     for _j, _h in enumerate(_df_sheet.columns):
         _c = _wd.cell(1, 1 + _j, str(_h))
@@ -536,8 +536,8 @@ for _title, _df_sheet in [("FigF Heat by Tier", _figf_export),
 
 _wn = _wbh.create_sheet("Notes")
 for _i, _t in enumerate([
-    "Sheets: 'Heat by Province' (province x subsector totals), 'Tier Detail' (temperature tier, boiler and process heat per province x subsector), 'FigF Heat by Tier' (data behind FigF_CA_Heat_Demand_by_Temperature.png), 'FigF2 Heat by Subsector-Prov' (data behind Fig_CA_Heat_Demand_by_Subsector_and_Province.png).",
-    "Source: same per-facility useful-heat calculation as FigF / FigF2 (Stage 7): fuel PJ x boiler/process share x efficiency, by tier; Boiler PJ = Boiler_Useful_Heat_PJ (a subset of the total).",
+    "Sheets: 'Heat by Province' (province x subsector totals), 'Tier Detail' (temperature tier, boiler and process heat per province x subsector), 'Fig06 Heat by Tier' (data behind Fig06_Heat_Demand_by_Temperature.png), 'Fig07 Heat by Subsector-Prov' (data behind Fig07_Heat_Demand_by_Subsector_and_Province.png).",
+    "Source: same per-facility useful-heat calculation as Fig06 / Fig07 (Stage 7): fuel PJ x boiler/process share x efficiency, by tier; Boiler PJ = Boiler_Useful_Heat_PJ (a subset of the total).",
     "Heat is USEFUL heat delivered to the process, not fuel input (fuel input divides by boiler eff., 0.80 steam-distribution eff., 0.75 direct-process eff.).",
     "CHP / non-process fuel is excluded (carried as NPH downstream), so values are well below total reported industrial energy use.",
     "Provinces: AB, BC, MB, ON, QC, SK (as modelled). Subsectors: the pipeline's Sector groupings.",
@@ -564,7 +564,7 @@ def compute_facility_mac(sizing_df, ef_cur, ef_nz, gdp_cur, gdp_nz,
                           scenario_defs=None, price_scenario_map=None):
     """scenario_defs / price_scenario_map let a caller decouple the grid-EF/
     GDP trajectory from the fuel-price trajectory for a one-at-a-time
-    sensitivity run (11_scenario_sensitivity_analysis.py): scenario_defs
+    sensitivity run (08_scenario_sensitivity_analysis.py): scenario_defs
     overrides the {output_label: (ef_df, gdp)} mapping normally built from
     ef_cur/ef_nz/gdp_cur/gdp_nz below, and price_scenario_map optionally
     maps an output_label to a DIFFERENT scenario string ("Current" or
@@ -708,7 +708,7 @@ def compute_facility_mac(sizing_df, ef_cur, ef_nz, gdp_cur, gdp_nz,
                 #     dedicated NG-dryer/oven curve is used here); electrified
                 #     side uses LOW_PROCESS_OVEN_PARAMS (Table A9 electric
                 #     resistance oven — see its definition,
-                #     03a_us_proxy_model_functions_stage2.py), not the
+                #     03a_us_proxy_model_functions.py), not the
                 #     electrode-boiler curve. Efficiency, likewise, is
                 #     LOW_PROCESS_ELEC_EFF, not ELECTRODE_EFF (see below).
                 #   "MED_HIGH_ELEC" bucket = the PROCESS-share of Medium
@@ -795,7 +795,7 @@ def compute_facility_mac(sizing_df, ef_cur, ef_nz, gdp_cur, gdp_nz,
                 # ov_cap_low_process below) is intentionally left untouched,
                 # since Low-tier electrification tech (e-boilers, resistance
                 # ovens) is considered established. Used by
-                # 11_scenario_sensitivity_analysis.py to represent
+                # 08_scenario_sensitivity_analysis.py to represent
                 # Optimistic/Pessimistic electrification-equipment cost
                 # conditions for Medium/High-tier tech specifically. O&M
                 # (eb_om) is intentionally left unscaled, consistent with how
@@ -1023,7 +1023,7 @@ def flag_large_negative_macs(mac_df, mac_col, label, threshold=-100,
     sign, so a bare row count/range is not self-explanatory. This splits
     the flagged rows into those two quadrants so the console output makes
     the same distinction the MAC figures already make visually (see the
-    hatching in FigM1/M2/M3/M4)."""
+    hatching in Fig08/09/11/12)."""
     big_neg = mac_df[mac_df[mac_col] < threshold]
     if big_neg.empty:
         return
@@ -1053,7 +1053,7 @@ def _quadrant_breakdown(mac_df, group_cols):
     combinations within each group. Only the 'cost up, em up (abated)'
     quadrant is a normal, comparable abatement-cost figure; the other three
     mix into a MAC ratio whose sign does not mean what it normally means
-    (see FigM1/M2 hatching, and FigM3/M4's existing hatch convention)."""
+    (see Fig08/09 hatching, and Fig11/12's existing hatch convention)."""
     df = mac_df.dropna(subset=["delta_cost_CAD", "delta_em_t_CO2e"]).copy()
     df["quadrant"] = np.select(
         [(df["delta_cost_CAD"] >= 0) & (df["delta_em_t_CO2e"] > 0),
@@ -1085,7 +1085,7 @@ quadrant_by_sector    = _quadrant_breakdown(mac_df, ["scenario", "stage", "secto
 # Straight Σdelta_cost/Σdelta_em across every facility, no outlier handling.
 # Kept for transparency/audit (written to the *_Raw sheets below) but this is
 # NOT what any MAC figure plots — see the IQR-filtered aggregates immediately
-# after, which are what FigM1-M4 actually draw and also what the primary
+# after, which are what Fig08, Fig09, Fig11 and Fig12 actually draw and also what the primary
 # Sector_MAC / Province_MAC sheets are built from, so the spreadsheet numbers
 # match what's on the charts.
 sector_summary_raw   = aggregate_mac(mac_df, ["scenario", "stage", "sector"])
@@ -1164,7 +1164,7 @@ def _iqr_filter_mac(df, mac_col="MAC_CAD_per_tCO2e", group_cols=("scenario","sta
     return filtered, n_removed, n_small_groups
 
 # IQR-filtered facility data is used for ALL MAC figures (bar charts
-# FigM1/M2 and MAC curves FigM3/M4) so every figure is
+# Fig08/09 and MAC curves Fig11/12) so every figure is
 # built from the same filtered facility set — consistent across the whole
 # MAC section rather than mixing filtered and unfiltered data between
 # figure types.
@@ -1196,7 +1196,7 @@ province_summary_filt = aggregate_mac(mac_df_filtered_province, ["scenario","sta
 
 # ── mac_results.xlsx ─────────────────────────────────────────────────────────
 # Sector_MAC / Province_MAC hold the SAME IQR-filtered aggregates that
-# FigM1/M2 (bars) and FigM3/M4 (MAC curves) are drawn
+# Fig08/09 (bars) and Fig11/12 (MAC curves) are drawn
 # from (sector_summary_filt / province_summary_filt, built off
 # mac_df_filtered_sector / _province above) — so a value read off a chart
 # matches the value in this sheet for the same (scenario, stage, sector/
@@ -1222,7 +1222,7 @@ with pd.ExcelWriter(OUTPUT_DIR / "mac_results.xlsx", engine="openpyxl") as xw:
     standardize_province_labels(quadrant_by_sector).to_excel(xw, sheet_name="Quadrant_by_Sector", index=False)
     _n_removed_by_group.to_excel(xw, sheet_name="IQR_Filter_Summary", index=False)
 print("  Saved: mac_results.xlsx")
-print("    Sector_MAC / Province_MAC       = IQR-filtered, matches FigM1-M4")
+print("    Sector_MAC / Province_MAC       = IQR-filtered, matches Fig08, Fig09, Fig11 and Fig12")
 print("    Sector_MAC_Raw / Province_MAC_Raw = unfiltered Σdelta_cost/Σdelta_em")
 print("    Facility_MAC                    = complete unfiltered facility-level rows")
 print("    Quadrant_by_Province / _Sector, IQR_Filter_Summary = diagnostic sheets")
@@ -1235,7 +1235,7 @@ def _facility_mac_iqr_bounds(filtered_df, group_cols, mac_col="MAC_CAD_per_tCO2e
     group, not a statistical confidence interval on the aggregate
     (total-cost / total-abatement) estimate itself. Every facility counts
     equally toward the percentile (no abatement-weighting). Plotted as
-    whiskers on FigM1/M2 spanning exactly [p25, p75], independent of the
+    whiskers on Fig08/09 spanning exactly [p25, p75], independent of the
     aggregated bar height (the aggregate can sit outside this range when
     many facilities in a group have net emission increases).
     """
@@ -1293,12 +1293,12 @@ def _iqr_errorbar(ax, x, p25, p75):
 
 def plot_mac_figures_aggregated(sector_summary, province_summary, stages,
                                  fname_m1, fname_m2, title_suffix=""):
-    """M1/M2: grouped bar charts of IQR-filtered aggregated MAC by subsector/province.
+    """Fig08/Fig09: grouped bar charts of IQR-filtered aggregated MAC by subsector/province.
     stages: list of stage numbers to include (e.g. [1,2,3] for the SI version,
     [3] for the paper's Stage-3/complete-electrification version)."""
     bar_w   = 0.10 if len(stages) == 3 else 0.30
     offsets = _bar_offsets(stages, bar_w=bar_w)
-    # ── M1: Subsector ──────────────────────────────────────────────────────
+    # ── Fig08: Subsector ──────────────────────────────────────────────────────
     fig, ax = plt.subplots(figsize=(14, 7))
     tmp = sector_summary.copy()
     tmp["Subsector"] = tmp["sector"].map(SECTOR_DISPLAY).fillna(tmp["sector"]).replace(LABEL_WRAP_MAC)
@@ -1321,7 +1321,7 @@ def plot_mac_figures_aggregated(sector_summary, province_summary, stages,
                           sub_idx["mac_p25"].values, sub_idx["mac_p75"].values)
             # Hatch bars whose group-level MAC is driven by a net *increase*
             # in emissions (delta_em_total < 0) — same convention as the
-            # FigM3/M4 waterfall curves. These MAC values do not represent
+            # Fig11/12 waterfall curves. These MAC values do not represent
             # cost-per-tonne-abated; the sign is not comparable to a normal
             # abatement-cost bar.
             for bar_patch, is_neg in zip(bars, neg_abatement.values):
@@ -1340,7 +1340,7 @@ def plot_mac_figures_aggregated(sector_summary, province_summary, stages,
     plt.tight_layout()
     plt.savefig(OUTPUT_DIR / fname_m1, dpi=300, bbox_inches="tight")
     plt.close(); print(f"  Saved: {fname_m1}")
-    # ── M2: Province ───────────────────────────────────────────────────────
+    # ── Fig09: Province ───────────────────────────────────────────────────────
     # One or more provinces' MAC values can run far larger in magnitude than
     # the rest, which crushes everyone else down near zero on a shared
     # y-axis. Rather than hardcoding which province that is, detect it from
@@ -1415,7 +1415,7 @@ def plot_mac_figures_aggregated(sector_summary, province_summary, stages,
 
 # SI version: all three stages
 plot_mac_figures_aggregated(sector_summary_filt, province_summary_filt, [1, 2, 3],
-                             "FigM1_MAC_by_Subsector.png", "FigM2_MAC_by_Province.png")
+                             "Fig08_MAC_by_Subsector.png", "Fig09_MAC_by_Province.png")
 
 def _bold_caption_xlabel(unit_label, caption_text):
     """Build a two-line xlabel where the top line (axis unit, e.g.
@@ -1539,7 +1539,7 @@ PROVINCE_COLORS_MAC = {
 }
 
 # ══════════════════════════════════════════════════════════════════════════════
-# FigT — Grid emission factor and fuel price trajectories, Current Measures vs
+# Fig10 — Grid emission factor and fuel price trajectories, Current Measures vs
 # Global Net-Zero. These are the underlying scenario assumptions behind every
 # MAC/electrification figure above: under the VINTAGE-YEAR timing used
 # throughout this pipeline, a tier's cost and emissions are locked to the
@@ -1550,7 +1550,7 @@ PROVINCE_COLORS_MAC = {
 # provinces and between the two scenarios.
 # ══════════════════════════════════════════════════════════════════════════════
 print("\n" + "="*70)
-print("FigT — Price / grid-EF trajectories (Current Measures vs Global Net-Zero)")
+print("Fig10 — Price / grid-EF trajectories (Current Measures vs Global Net-Zero)")
 print("="*70)
 
 _figt_years  = list(range(BASE_YEAR, 2051))
@@ -1642,11 +1642,11 @@ for row_idx, (row_title, row_ylabel, row_fn) in enumerate(_figt_rows):
 
 handles, labels = axes[0, 0].get_legend_handles_labels()
 fig.legend(handles, labels, loc="outside lower center", ncol=6, fontsize=18, frameon=True)
-plt.savefig(OUTPUT_DIR / "FigT_Price_and_EF_Trajectories.png", dpi=300, bbox_inches="tight")
+plt.savefig(OUTPUT_DIR / "Fig10_Price_and_EF_Trajectories.png", dpi=300, bbox_inches="tight")
 plt.close()
-# Written in Stage 8d to price_model_and_trajectory_results.xlsx (FigT sheet).
+# Written in Stage 8d to price_model_and_trajectory_results.xlsx (Fig10 sheet).
 figt_export_df = pd.DataFrame(_figt_export_rows)
-print("  Saved: FigT_Price_and_EF_Trajectories.png")
+print("  Saved: Fig10_Price_and_EF_Trajectories.png")
 
 def plot_mac_curves(sector_summary, province_summary, stages,
                      fname_suffix="", title_suffix=""):
@@ -1683,11 +1683,11 @@ def plot_mac_curves(sector_summary, province_summary, stages,
         #  every panel they appear in, so their names are dropped from the
         #  bars themselves and shown only via the legend)
         (sector_summary,   "sector",   SECTOR_COLORS_MAC,   SECTOR_LABEL_MAP,
-         f"FigM3{fname_suffix}_MAC_Curve_Sector.png",   "By Subsector",
+         f"Fig11{fname_suffix}_MAC_Curve_by_Subsector.png",   "By Subsector",
          dict(fs_axis=20, fs_title=23, fs_bar=17, fs_tick=18),
          {"chemicals", "smelting and refining", "cement"}),
         (province_summary, "province", PROVINCE_COLORS_MAC, PROVINCE_LABEL_MAP,
-         f"FigM4{fname_suffix}_MAC_Curve_Province.png", "By Province",
+         f"Fig12{fname_suffix}_MAC_Curve_by_Province.png", "By Province",
          dict(fs_axis=20, fs_title=23, fs_bar=17, fs_tick=18),
          {"alberta"}),
     ]
@@ -1695,10 +1695,10 @@ def plot_mac_curves(sector_summary, province_summary, stages,
     for agg_df, label_col, color_map, label_map, fname, grouping, fsz, no_label_groups in configs:
         split_alberta = label_col == "province"
         scenarios = [("Current", "Current Measures"), ("Global_Net_Zero", "Global Net-Zero")]
-        # Rows = stage (n, up to 3); columns = scenario (2), plus (FigM4
+        # Rows = stage (n, up to 3); columns = scenario (2), plus (Fig12
         # only) a 3rd Alberta-only column: Alberta's own aggregate MAC runs
         # far larger in magnitude than every other province (same pattern
-        # documented on FigM2/FigS1 panel d), so sharing FigM4's
+        # documented on Fig09/Fig13 panel d), so sharing Fig12's
         # cheapest-to-priciest waterfall axis with it would flatten every
         # other province's bar to a hairline. No header row — scenario/
         # stage/year are all folded into each panel's own lettered caption
@@ -1726,7 +1726,7 @@ def plot_mac_curves(sector_summary, province_summary, stages,
                     f"{letter}. Stage {stage} {STAGE_YEARS_MAC[stage]} ({sc_label})"),
                     fontsize=fsz["fs_axis"])
                 if label_col == "sector":
-                    # FigM3 only: the auto-placed x-tick at 0 duplicates
+                    # Fig11 only: the auto-placed x-tick at 0 duplicates
                     # information the y-axis already gives (the y=0 gridline
                     # marks the same zero point) and, with narrow low-|MAC|
                     # bars near the origin, its label routinely lands right
@@ -1788,7 +1788,7 @@ def plot_mac_curves(sector_summary, province_summary, stages,
                     r"Cumulative Abatement Potential (Mt CO$_2$e)",
                     f"{letter}. Stage {stage} {STAGE_YEARS_MAC[stage]} (Alberta)"),
                     fontsize=ab_fs_axis)
-            # Neither FigM3 (sector) nor FigM4 (province) harmonizes the
+            # Neither Fig11 (sector) nor Fig12 (province) harmonizes the
             # Current Measures / Global Net-Zero columns' y-limits: each
             # scenario's own MAC range sets its own axis with
             # sharey=False (needed across ROWS regardless, since cost
@@ -1801,7 +1801,7 @@ def plot_mac_curves(sector_summary, province_summary, stages,
         # — the legend here is just the no_label_groups (dropped from the
         # bars above) plus the hatching explanation, all on one line (the
         # hatch label has no internal line break, and ncol == item count).
-        # FigM4 (split_alberta=True) excludes Alberta here: it has its own
+        # Fig12 (split_alberta=True) excludes Alberta here: it has its own
         # dedicated "(Alberta)" column instead of sharing a panel/colour
         # with the other provinces, so a gold Alberta swatch in this
         # legend would be stale (pointing at a panel Alberta isn't in).
