@@ -404,11 +404,10 @@ built on (listed at the top of this file).
 
 ```bibtex
 @software{canadian_industrial_electrification,
-  author  = {<author names>},
-  title   = {Canadian Industrial Heat Electrification Analysis},
-  year    = {<year>},
+  author  = {Manish Mosalpuri, Sylvia Sleep},
+  title   = {Canadian Industrial Electrification},
+  year    = {2026},
   url     = {https://github.com/manishm211/Canadian-Industrial-Electrification},
-  note    = {Version <tag or commit>}
 }
 ```
 
