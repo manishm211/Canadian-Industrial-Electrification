@@ -1,5 +1,5 @@
 """
-03a_us_proxy_model_functions_stage2.py
+03a_us_proxy_model_functions.py
 
 STAGE 2 (functions, part 1/2) — US-proxy model building blocks: fuel-share
 resolution for US comparator facilities, NAICS/NREL temperature-tier share lookups,
@@ -73,7 +73,7 @@ elif not all(_n in globals() for _n in _REQUIRED_NAMES):
 _missing = [] if _RUNNING_UNDER_PIPELINE else [n for n in _REQUIRED_NAMES if n not in globals()]
 if _missing:
     raise ImportError(
-        f"Auto-chain for 03a_us_proxy_model_functions_stage2.py did not produce required name(s): {_missing}. "
+        f"Auto-chain for 03a_us_proxy_model_functions.py did not produce required name(s): {_missing}. "
         f"Check 02_data_loading_and_ca_us_matching.py and its ancestors."
     )
 del _missing
@@ -610,7 +610,7 @@ HIGH_TEMP_CAPEX_MULTIPLIER = 2.0   # >700C
 # electrified capex (electrode-boiler Low-tier share, LOW_PROCESS_OVEN_PARAMS)
 # is NOT scaled by this constant -- that tech (e-boilers, resistance ovens)
 # is considered established. Left at 1.0 (no-op) for every baseline run;
-# 11_scenario_sensitivity_analysis.py overrides it to represent
+# 08_scenario_sensitivity_analysis.py overrides it to represent
 # Optimistic/Pessimistic cost conditions specifically for Medium/High-tier
 # electrification equipment (e.g. electric arc furnaces, induction/plasma
 # heating), which is the less-mature, more cost-uncertain tier.
@@ -776,8 +776,8 @@ def compute_boiler_heat_by_fuel_us(row):
     Used so the NG-boiler LCOH/MAC "keep burning fossil fuel" baseline can
     be costed and efficiency-converted using the facility's REAL per-fuel
     mix (see calculate_ng_boiler_lcoh_cad() in
-    03b_us_proxy_model_pricing_execution_stage2.py and compute_facility_mac()
-    in 07_electrification_and_mac_stage7_8.py), instead of assuming every
+    03b_us_proxy_model_pricing_execution.py and compute_facility_mac()
+    in 07_electrification_and_mac.py), instead of assuming every
     facility's baseline fuel is 100% Natural Gas. CAPEX/fixed O&M are
     unaffected by this — they still use the NG boiler cost curve for every
     facility regardless of actual fuel mix (see README "Known limitations"),
@@ -1012,7 +1012,7 @@ _AEO_US_GRANULAR_PRICES = {
 
 # Mapping from granular EPA fuel names → AEO granular price key
 # This enables get_us_fuel_price_ratio() and get_us_granular_fuel_price_mmbtu()
-# (in 03b_us_proxy_model_pricing_execution_stage2.py) to look up the correct
+# (in 03b_us_proxy_model_pricing_execution.py) to look up the correct
 # AEO price trajectory for each granular fuel used in the US-native analysis.
 _US_GRANULAR_TO_AEO_KEY = {
     # Natural Gas variants → Natural Gas (AEO)
