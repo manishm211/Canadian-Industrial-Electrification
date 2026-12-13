@@ -478,14 +478,14 @@ def _aeo_fuel_ratio(fuel: str, scenario: str, year: int, base_year: int = OTHER_
 
     _AEO_PRICES covers all 9 TEMP_FUELS buckets: Natural Gas, Electricity,
     and "Diesel Fuel Oil, Light Fuel Oil and Kerosene" (Oil) have their own
-    AEO series and are used for BOTH the growth trajectory AND (as of the
-    pricing methodology below) provide the only forward-looking signal for
-    those three fuels; Heavy Fuel Oil and Coal have their OWN distinct AEO
+    AEO series, which get_ca_fuel_price() uses as the growth ratio only
+    where GCAM has no series (High_ZTC); Heavy Fuel Oil and Coal have their OWN distinct AEO
     trajectories; and LPG, Still Gas and Petroleum Coke, Coke and Coke Oven
     Gas, Wood Waste and Pulping Liquor, and Other2 inherit the AEO Natural
     Gas trajectory as their best available proxy (_AEO_FALLBACK_FUELS in
-    03a) — i.e. every TEMP_FUELS bucket is escalated from the SAME AEO 2026
-    outlook the US-native analysis uses, not a separately-sourced CA ratio."""
+    03a) — the same AEO 2026 outlook the US-native analysis uses. On the
+    Canadian side, get_ca_fuel_price() prefers GCAM's Canada-native ratio
+    over this one for Natural Gas, Electricity, Oil and Coal."""
     sc = _ca_price_scenario_key(scenario)
     series = _AEO_PRICES.get((sc, fuel))
     if series is None:
@@ -654,16 +654,16 @@ def get_ca_fuel_price(province: str, fuel: str, scenario: str, year: int) -> flo
     case -- see below), used for BOTH Current Measures ('Current' ->
     GCAM's 'Current Policies') and Global Net-Zero
     ('Net_Zero'/'Global_Net_Zero' -> GCAM's 'Net Zero 2050'). Still Gas
-    and Petroleum Coke follows Natural Gas. The other 4 TEMP_FUELS buckets
-    (Heavy Fuel Oil, LPG, Coke, Wood Waste/Other2) have no GCAM series and
+    and Petroleum Coke follows Natural Gas. The other 5 TEMP_FUELS buckets
+    (Heavy Fuel Oil, LPG, Coke, Wood Waste, Other2) have no GCAM series and
     use the AEO ratio, as does
     every fuel under the 'High_ZTC' scenario (Stage 11's Pessimistic
     only -- no GCAM counterpart exists for it).
 
-    AEO's Net-Zero side case (used for the 4 non-GCAM buckets and
+    AEO's Net-Zero side case (used for the 5 non-GCAM buckets and
     High_ZTC) represents a wellhead/commodity price under faster
     clean-tech cost decline and does not embed a rising carbon price.
-    GCAM's Net Zero 2050 series, used for the other 4 buckets, does embed
+    GCAM's Net Zero 2050 series, used for Natural Gas/Electricity/Oil/Coal, does embed
     one -- e.g. GCAM's Canada gas price rises ~40% under Net Zero 2050 by
     2050 relative to Current Policies, versus AEO's Net-Zero gas price for
     the same fuel coming out flat-to-lower than Current. Electrification's
@@ -712,9 +712,9 @@ def get_ca_fuel_price(province: str, fuel: str, scenario: str, year: int) -> flo
 # CAD/MMBtu at CA_YEAR (2023) — the base-year price used wherever a function
 # is called without an explicit scenario/year override (matched-facility
 # Stage 2c diagnostics, unmatched-facility Stage 3b baseline LCOH). Current
-# and Net_Zero are identical at CA_YEAR (both clamp to the 2025 AEO ratio of
-# 1.0 at that year, times the CER-observed 2025 province base): the base
-# price itself, not just the ratio, is defined at 2025.
+# and Net_Zero are identical at CA_YEAR (the growth ratio is 1.0 at the
+# base year in every scenario, so the price equals the CER-observed CA_YEAR
+# (2023) province base level).
 FUEL_PRICE = {
     prov: {
         "Natural_Gas": get_ca_fuel_price(prov, "Natural_Gas", "Current", CA_YEAR),
