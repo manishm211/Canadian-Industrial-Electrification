@@ -41,7 +41,8 @@ reclassification.
 
 Required input files
 ----------------------------------
-  PDGES-GHGRP-GHGEmissionsSourcesGES-2022-Present.xlsx   (Canadian GHGRP)
+  PDGES-GHGRP-GHGEmissionsSourcesGES-2022-Present.xlsx   (Canadian GHGRP: stationary-combustion
+                                                          emissions and CO2 from biomass combustion)
   ghgp_data_2023.xlsx                                    (US direct emitters)
   emissions_by_unit_and_fuel_type_c_d_aa.xlsb            (US unit+fuel data)
   chp_installations.xlsx                                 (ICF CHP database)
@@ -55,11 +56,6 @@ Required input files
                                                           get_ca_fuel_price() in 03b)
   Macro_Indicators_Current.xlsx                          (CER 2023-vintage)
   Macro_Indicators_Global_Net_Zero.xlsx                  (CER 2023-vintage)
-  Macro_Indicators_Lower_Scenario.xlsx                   (CER 2026-vintage --
-                                                          not read anywhere in
-                                                          this pipeline; kept
-                                                          in the data folder only
-                                                          for provenance/reference)
   Table_1__Total_Energy_Supply_Disposition_and_Price_Summary.csv
                                                           (US EIA AEO 2026:
                                                           https://www.eia.gov/outlooks/aeo/data/browser/#/?id=1-AEO2026&region=0-0&cases=cb2026~lowZTC&start=2025&end=2050&f=A&sourcekey=0
@@ -250,7 +246,7 @@ CHP_INSTALL_FILE = "chp_installations.xlsx"
 # Every price scenario the pipeline uses — Current Measures, Global
 # Net-Zero, and Stage 8b's Optimistic/Pessimistic bundles — takes its
 # post-2023 trajectory from AEO-based growth ratios (see
-# get_ca_fuel_price() in 03b and 11_scenario_sensitivity_analysis.py).
+# get_ca_fuel_price() in 03b and 08_scenario_sensitivity_analysis.py).
 CA_FUEL_PRICE_CURRENT_FILE  = "End_-_Use_Prices_Current.xlsx"
 CA_YEAR          = 2023
 US_YEAR          = 2023
@@ -477,7 +473,7 @@ _CA_OTHER2_EF = (_CA_NG_EF + _CA_LFO_EF + _CA_HFO_EF + _CA_SGPC_EF + _CA_LPG_EF 
 
 # ── Final dict (t CO2e / PJ) ─────────────────────────────────────────────────
 # NOTE: Natural Gas uses the Alberta default EF here. Province-specific NG EFs
-#       are applied in 04_canada_only_model_stage3.py via _get_ng_ef_for_province_s3().
+#       are applied in 04_canada_only_model.py via _get_ng_ef_for_province_s3().
 #       In this model, CA EFs are used only for unmatched facilities where
 #       province-level resolution is unavailable, so the Alberta default is
 #       an appropriate national proxy.
@@ -602,7 +598,7 @@ TEMP_FUELS = [f for f in FUELS if f != "Electricity"]
 # fuel actually available for process-heat combustion, and is therefore the
 # only share of the provincial-reported Chemicals-sector fossil fuel total
 # that Stage 3 allocates to facility-level process heat demand
-# (see _read_sector_fuels_s3() in 04_canada_only_model_stage3.py, used
+# (see _read_sector_fuels_s3() in 04_canada_only_model.py, used
 # consistently by Stage 3 allocation, Stage 3c, and the Stage 4b reconciliation
 # summary so the feedstock discount is applied once, in one place, and stays
 # consistent everywhere the Chemicals-sector reported total is read). This
@@ -948,7 +944,7 @@ def _interp_year_series(series: dict, year: int) -> float:
     years (e.g. CER's 2005-2050 grid, or AEO's 2025/2030/2040/2050 grid) --
     see get_ca_fuel_price(), _aeo_fuel_ratio(), get_price_ratio(),
     get_us_fuel_price_ratio(), get_us_ca_bucket_fuel_price() (all in
-    03b_us_proxy_model_pricing_execution_stage2.py) and
+    03b_us_proxy_model_pricing_execution.py) and
     us_grid_ef_scenario() below."""
     if year in series:
         return series[year]
