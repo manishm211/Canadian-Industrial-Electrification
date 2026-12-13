@@ -37,7 +37,7 @@ instead of calling the three export functions yourself; no edit to ISAL's files 
 
 | File | Content |
 |---|---|
-| `archetype_naics_shares.csv` | per NAICS: Low/Medium/High fuel shares, boiler vs. process share per tier (read by `03a_us_proxy_model_functions_stage2.py`) |
+| `archetype_naics_shares.csv` | per NAICS: Low/Medium/High fuel shares, boiler vs. process share per tier (read by `03a_us_proxy_model_functions.py`) |
 | `archetype_enduse_temp_fuel.csv` | NAICS x end use x tier fuel (kJ/hr) |
 | `archetype_unit_detail.csv` | unit-level audit trail (fuel, steam, temperature, source of temperature) |
 | `archetype_build_report.txt` | parameters, flagged units, totals |
@@ -66,7 +66,7 @@ The archetypes are demand-side process models. None contains a CHP unit; the "he
 columns of every `baseline_results_utilites.csv` are zero, and heat-recovery units only emit "Waste heat" flows.
 The 2035 Initiative's report removes CHP on the supply side, by classifying GHGRP units and using the ORNL/DOE CHP
 database. The pipeline therefore removes NREL/MECS's CHP share of each NAICS from the facility fuel first and applies the
-archetype split to the remaining fuel (`ARCHETYPE_APPLY_NREL_CHP` in `03a_us_proxy_model_functions_stage2.py`).
+archetype split to the remaining fuel (`ARCHETYPE_APPLY_NREL_CHP` in `03a_us_proxy_model_functions.py`).
 
 ## Scope
 
