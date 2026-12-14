@@ -14,8 +14,8 @@ CORE LOGIC: sizing_df construction (the single source of truth downstream) and
 the GDP-scaling helper gdp_scale(), since every later stage's facility heat growth
 depends on it.
 
-This file is one of the 14 stage files (01-10, with 03 and 08 split into a/b
-parts, plus the 11_ and 12_ analysis stages). Normally it is executed by main.py. However, the AUTO-CHAIN mechanism
+This file is one of the 14 stage files (01-12, with 03 and 10 split
+into a/b parts). Normally it is executed by main.py. However, the AUTO-CHAIN mechanism
 below allows it to be run directly by automatically executing predecessor stages
 into the same namespace.
 """
