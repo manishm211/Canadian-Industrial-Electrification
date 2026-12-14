@@ -81,7 +81,7 @@ entirely and reports GCAM vs AEO only.
 #
 # Executes only the immediate predecessor ('08_scenario_sensitivity_analysis.py')
 # via exec(), directly into THIS module's globals() dict -- same pattern as
-# every other stage file in this pipeline (see e.g. 08b's header comment
+# every other stage file in this pipeline (see e.g. 10b's header comment
 # for the full rationale). Names this file specifically relies on:
 #   ABBR_TO_PROV, CA_END_USE_PRICES_GJ, CA_YEAR, FUEL_PRICE, GJ_PER_MMBTU,
 #   PROVINCE_TO_ABBR_BY_UPPER, _CA_FUEL_TO_AEO_KEY, _CA_OTHER_FUEL_BASE_PRICE_MMBTU_BY_PROVINCE,
