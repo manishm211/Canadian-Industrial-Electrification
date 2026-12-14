@@ -5,14 +5,14 @@ STAGE 9 (part 2/2) — Peak demand increase calculations (build_peak_profile,
 applied to the GDP-scaled, scenario-specific electricity increase from
 ff_all), monthly/representative-hour load profiles, figures, and writes
 electricity_demand_and_peak_results.xlsx (peak demand + Fig24 + Fig05 data;
-the monthly load-profile workbook is written by 08a).
+the monthly load-profile workbook is written by 10a).
 
 CORE LOGIC: build_peak_profile(), which applies the electricity increase
 per-stage and per-scenario, consistent with the Stage 6 electrification
 figures (ff_all / Fig24).
 
-This file is one of the 14 stage files (01-10, with 03 and 08 split into a/b
-parts, plus the 11_ and 12_ analysis stages). Normally it is executed by main.py. However, the AUTO-CHAIN mechanism
+This file is one of the 14 stage files (01-12, with 03 and 10 split
+into a/b parts). Normally it is executed by main.py. However, the AUTO-CHAIN mechanism
 below allows it to be run directly by automatically executing predecessor stages
 into the same namespace.
 """
@@ -317,7 +317,7 @@ print("="*70)
 plt.rcParams.update({"font.size": 12, "axes.titlesize": 13, "axes.labelsize": 12,
                      "figure.dpi": 150})
 
-# ── Figure 2: National baseline hourly & monthly load profile ─────────────
+# ── Fig22: National baseline hourly & monthly load profile ─────────────
 if not nat_hourly.empty:
     fig, axes = plt.subplots(2, 1, figsize=(14, 10))
     fig.subplots_adjust(bottom=0.10, hspace=0.45)
@@ -353,14 +353,11 @@ if not nat_hourly.empty:
     plt.close()
     print("  Saved: Fig22_Peak_Demand_Canada.png")
 
-# Figures 3 ("Fig_ElecIncrease_Province"), 4 ("Fig_ElecIncrease_Canada") and
-# 5 ("Fig_ElecIncrease_Subsector_Canada") are folded into the single
-# Figure 6 ("Fig23_Electricity_Increase_Combined") below — same national/province/
-# subsector electricity-increase data (nat_peak_df/prov_peak_df/
-# sec_peak_df, already assembled above), as three rows of one figure
-# instead of three separate files.
+# Fig23 shows the national, province and subsector electricity increase
+# (nat_peak_df/prov_peak_df/sec_peak_df, assembled above) as three rows of
+# one figure.
 
-# ── Figure 6: Combined national + province + subsector electricity
+# ── Fig23: Combined national + province + subsector electricity
 # increase, one figure — 3 rows (Canada / Province / Subsector, top to
 # bottom) x 2 columns (Current Measures / Global Net-Zero). Reuses the same
 # nat_peak_df/prov_peak_df/sec_peak_df already assembled above, and a single
@@ -488,7 +485,7 @@ if not nat_peak_df.empty and not prov_peak_df.empty and not sec_peak_df.empty:
     print("  Saved: Fig23_Electricity_Increase_Combined.png")
 
 # ══════════════════════════════════════════════════════════════════════════════
-# Fig L — Baseline (GDP-scaled) electricity demand vs. projected increase,
+# Fig24 — Baseline (GDP-scaled) electricity demand vs. projected increase,
 # by province and scenario.
 # ══════════════════════════════════════════════════════════════════════════════
 # "Baseline" = each facility's current (BASE_YEAR) electricity draw, scaled
@@ -500,9 +497,8 @@ if not nat_peak_df.empty and not prov_peak_df.empty and not sec_peak_df.empty:
 # the two shows how much of future demand is just economic growth of
 # existing consumption vs. the incremental load added by electrifying
 # industrial heat.
-# Fig24 was designed under the global font settings in force at Stage 8 (it used
-# to live in 07); they are pinned for this block and restored right after it so
-# the later 08b figures keep the settings they already use.
+# Fig24 uses its own font settings; they are pinned for this block and restored
+# right after it so the later figures keep the settings set above.
 _figl_rc_saved = plt.rcParams.copy()
 plt.rcParams.update({"axes.labelsize": 11.0, "axes.titlesize": 12.0, "figure.dpi": 200.0, "font.size": 11.0})
 _FIGL_STAGE_YEAR = STAGE_TERMINAL_YEAR  # shared (05_merge_reconciliation_shared_constants.py)
@@ -629,12 +625,26 @@ plt.rcParams.update(_figl_rc_saved)
 # Measures, "Net-Zero, SSP2, Low CDR" <-> Global Net-Zero. Industry total =
 # the 5 O'Keefe subsector variables (Cement/Chemicals & Fertilizers/Iron &
 # Steel/Non-Ferrous Metals/Other Industry, all "...|Electricity", 2050
-# column) summed per scenario, read from the uploaded results sheet -- not
+# column) summed per scenario, read from the study's results sheet -- not
 # hand-typed off O'Keefe's own published summary table, which doesn't
 # exactly reconcile with a fresh sum of that sheet's underlying rows.
 _OKEEFE_EJ_TO_TWH = 277.7778
 okeefe_optimistic_twh = 1.427404180892 * _OKEEFE_EJ_TO_TWH   # Optimistic_Policies_SSP2
 okeefe_netzero_twh    = 2.484103262945342 * _OKEEFE_EJ_TO_TWH  # Net-zero_SSP2_w_Low_CDR
+
+# ESMIA (NATEM-Canada; NRCan project "A robust analysis of uncertainty in
+# technology deployment to guide optimal investment priorities in industrial
+# innovation for a net-zero Canada") -- Canada, industrial-sector electricity
+# final energy consumption in 2050, "Most likely" parameter values
+# (Dashboard data file, sheet "All industry", table "Final energy consumption
+# by fuel", Fuel = Electricity, Region = CAN, Year = 2050):
+#   REF        (baseline)   = 798.957 PJ  -> 221.9 TWh  <-> our Current Measures
+#   NZ50_0001  (net-zero)   = 1136.262 PJ -> 315.6 TWh  <-> our Global Net-Zero
+# Scenario "NZ50_0001" is the Net-zero run with every uncertain parameter at
+# its "Most likely" value (see sheet "Scenarios and uncertainties").
+_PJ_TO_TWH = 1.0 / 3.6
+esmia_ref_twh = 798.957205 * _PJ_TO_TWH
+esmia_nz_twh  = 1136.262173 * _PJ_TO_TWH
 
 if not nat_peak_df.empty:
     _figl_year3 = _FIGL_STAGE_YEAR.get(3) if "_FIGL_STAGE_YEAR" in globals() else None
@@ -662,6 +672,11 @@ if not nat_peak_df.empty:
         # Reverse so the first row in the list above reads at the TOP of the
         # horizontal bar chart (barh plots bottom-up by default).
         _lit_rows = _lit_rows[::-1]
+        # ESMIA rows are inserted directly under the matched O'Keefe analogue.
+        _lit_rows.insert(2, ("ESMIA (NATEM-Canada)\nReference, 'Most likely'",
+                             "Canada, industrial electricity\nconsumption (industry sector)", esmia_ref_twh, False))
+        _lit_rows.insert(0, ("ESMIA (NATEM-Canada)\nNet-zero, 'Most likely'",
+                           "Canada, industrial electricity\nconsumption (industry sector)", esmia_nz_twh, False))
 
         _lit_labels  = [r[0] for r in _lit_rows]
         _lit_details = [r[1] for r in _lit_rows]
@@ -670,9 +685,11 @@ if not nat_peak_df.empty:
 
         _THIS_STUDY_COLOR = "#2E7D32"   # darker green, distinct from STAGE_COLORS[3]
         _LIT_COLOR        = "#90A4AE"   # neutral grey-blue, matches fallback province colour
-        _lit_colors = [_THIS_STUDY_COLOR if is_ours else _LIT_COLOR for is_ours in _lit_ours]
+        _ESMIA_COLOR = "#E69F00"        # orange, distinct from O'Keefe's grey-blue
+        _lit_colors = [_THIS_STUDY_COLOR if is_ours else (_ESMIA_COLOR if lbl.startswith("ESMIA") else _LIT_COLOR)
+                       for is_ours, lbl in zip(_lit_ours, _lit_labels)]
 
-        fig, ax = plt.subplots(figsize=(12, 7))
+        fig, ax = plt.subplots(figsize=(12, 9))
         _y_pos = np.arange(len(_lit_rows))
         ax.barh(_y_pos, _lit_values, color=_lit_colors, edgecolor="white", linewidth=0.8, height=0.5)
 
@@ -716,7 +733,7 @@ if not nat_peak_df.empty:
         plt.close()
         print("  Saved: Fig25_Electricity_Total_vs_Literature.png")
 
-# ── Figure 7: Average hourly profile by day-of-week ───────────────────────
+# ── Fig26: Average hourly profile by day-of-week ───────────────────────
 if not df_calendar.empty:
     fig, axes = plt.subplots(2, 4, figsize=(18, 8), sharey=True)
     axes_flat = axes.flatten()
