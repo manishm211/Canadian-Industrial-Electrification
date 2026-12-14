@@ -10,8 +10,8 @@ CORE LOGIC: the STATE_TO_ISO_REGION mapping, the EF/price tables themselves
 (hardcoded reference data), and _state_lookup_key(), which resolves both
 full state names and abbreviations to the same lookup key.
 
-This file is one of the 14 stage files (01-10, with 03 and 08 split into a/b
-parts, plus the 11_ and 12_ analysis stages). Normally it is executed by main.py. However, the AUTO-CHAIN mechanism
+This file is one of the 14 stage files (01-12, with 03 and 10 split
+into a/b parts). Normally it is executed by main.py. However, the AUTO-CHAIN mechanism
 below allows it to be run directly by automatically executing predecessor stages
 into the same namespace.
 """
