@@ -8,8 +8,8 @@ every output file the pipeline produces.
 CORE LOGIC: mostly presentation logic — the Folium marker radius/color scaling
 that translates electricity-increase values into map visuals.
 
-This file is one of the 14 stage files (01-10, with 03 and 08 split into a/b
-parts, plus the 11_ and 12_ analysis stages). Normally it is executed by main.py. However, the AUTO-CHAIN mechanism
+This file is one of the 14 stage files (01-12, with 03 and 10 split
+into a/b parts). Normally it is executed by main.py. However, the AUTO-CHAIN mechanism
 below allows it to be run directly by automatically executing predecessor stages
 into the same namespace.
 """
@@ -758,7 +758,7 @@ print("            Fig24_Elec_Demand_by_Province, Fig05_FF_Displaced_vs_Added")
 print("  Fig22_Peak_Demand_Canada.png")
 print("  Fig23_Electricity_Increase_Combined.png")
 print("  Fig24_Electricity_Demand_vs_Increase_by_Province.png  (baseline demand vs. electrification increase)")
-print("  Fig25_Electricity_Total_vs_Literature.png     (our total industrial electricity demand vs. O'Keefe et al. 2025)")
+print("  Fig25_Electricity_Total_vs_Literature.png     (our total industrial electricity demand vs. O'Keefe et al. 2025 and ESMIA NATEM-Canada)")
 print("  Fig26_Load_Profile_by_Day_of_Week.png")
 print("  --- Stage 10 ---")
 print("  us_native_results.xlsx")
