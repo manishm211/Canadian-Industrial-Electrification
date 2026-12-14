@@ -9,8 +9,8 @@ CORE LOGIC: the NAICS matching/fallback logic, which assigns a default load
 shape to facilities with no exact NAICS match; the unmatched cases are listed
 in the Unmatched_NAICS sheet of load_profile_results.xlsx.
 
-This file is one of the 14 stage files (01-10, with 03 and 08 split into a/b
-parts, plus the 11_ and 12_ analysis stages). Normally it is executed by main.py. However, the AUTO-CHAIN mechanism
+This file is one of the 14 stage files (01-12, with 03 and 10 split
+into a/b parts). Normally it is executed by main.py. However, the AUTO-CHAIN mechanism
 below allows it to be run directly by automatically executing predecessor stages
 into the same namespace.
 """
