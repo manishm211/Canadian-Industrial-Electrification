@@ -642,6 +642,9 @@ okeefe_netzero_twh    = 2.484103262945342 * _OKEEFE_EJ_TO_TWH  # Net-zero_SSP2_w
 #   NZ50_0001  (net-zero)   = 1136.262 PJ -> 315.6 TWh  <-> our Global Net-Zero
 # Scenario "NZ50_0001" is the Net-zero run with every uncertain parameter at
 # its "Most likely" value (see sheet "Scenarios and uncertainties").
+# Public sources:
+#   Report:    https://esmia.ca/wp-content/uploads/2026/12/2026-12-07_ESMIA_NRCan_PublicReport_Final.pdf
+#   Dashboard: https://esmia.ca/en/POWER-bi
 _PJ_TO_TWH = 1.0 / 3.6
 esmia_ref_twh = 798.957205 * _PJ_TO_TWH
 esmia_nz_twh  = 1136.262173 * _PJ_TO_TWH
