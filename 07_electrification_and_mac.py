@@ -13,8 +13,8 @@ CORE LOGIC: compute_facility_mac(), which combines grid emission factors,
 GDP-scaled heat growth, and boiler capital/O&M costs into a single MAC value
 per facility. Figures apply an IQR-based outlier filter before plotting.
 
-This file is one of the 14 stage files (01-10, with 03 and 08 split into a/b
-parts, plus the 11_ and 12_ analysis stages). Normally it is executed by
+This file is one of the 14 stage files (01-12, with 03 and 10 split
+into a/b parts). Normally it is executed by
 main.py. However, the AUTO-CHAIN mechanism below allows it to be run directly
 by automatically executing predecessor stages into the same namespace.
 """
